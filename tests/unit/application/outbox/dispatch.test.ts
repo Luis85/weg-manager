@@ -213,6 +213,11 @@ describe("recording actual manual dispatch (PBI-20)", () => {
         );
         assert.deepStrictEqual(replayed, receipt);
         assert.deepInclude(duplicate, { _tag: "InvalidDispatchError", reason: "duplicate" });
+        const changedReplay = yield* Effect.flip(
+          recordDispatch(first, { ...receiptInput, channel: "mail" }),
+        );
+        assert.deepInclude(changedReplay, { _tag: "InvalidDispatchError", reason: "stale" });
+        assert.deepStrictEqual(yield* stored(receipt.path), receipt);
         const moved = yield* NoteStore.use((store) =>
           store.rename(receipt.path, "Verschobener Beleg"),
         );
@@ -227,9 +232,15 @@ describe("recording actual manual dispatch (PBI-20)", () => {
         const next = yield* recordDispatch(resend, { ...receiptInput, channel: "mail" });
         assert.notStrictEqual(next.frontmatter["id"], previous.id);
         assert.strictEqual(next.frontmatter["resend_of_id"], previous.id);
+        const blankCorrection = yield* Effect.flip(recordDispatchCorrection(previous, " \t\n "));
+        assert.deepInclude(blankCorrection, {
+          _tag: "InvalidDispatchError",
+          reason: "field",
+          issues: [{ key: "remark", code: "correction.required" }],
+        });
         const correction = yield* recordDispatchCorrection(
           previous,
-          "Korrektur des lokalen Vermerks.",
+          "  Korrektur des lokalen Vermerks. \n",
         );
         assert.deepInclude(correction.frontmatter, {
           schema: "weg-manager.dispatch-correction/v1",
@@ -312,5 +323,53 @@ describe("recording actual manual dispatch (PBI-20)", () => {
         assert.deepInclude(replay, { _tag: "InvalidDispatchError", reason: "stale" });
         assert.deepInclude(uncertain, { _tag: "InvalidDispatchError", reason: "stale" });
       }).pipe(Effect.provide(fixture({ hidden: true }).layer)),
+  );
+
+  it.effect("refuses invalid event IDs and prevents attaching a repeat to a different draft", () =>
+    Effect.gen(function* () {
+      const bundle = yield* bundleReady;
+      const primary = yield* previewBundleDispatch(bundle, review);
+      const invalidId = yield* Effect.flip(
+        recordDispatch({ ...primary, id: "ungueltig" }, receiptInput),
+      );
+      assert.deepInclude(invalidId, { _tag: "InvalidDispatchError", reason: "scope" });
+
+      yield* recordDispatch(primary, receiptInput);
+      yield* rebuildNoteIndex;
+      const other = (yield* messageBundleList).records[1];
+      assert.isDefined(other);
+      const prior = (yield* dispatchList).records[0];
+      assert.isDefined(prior);
+      const unrelated = yield* Effect.flip(previewBundleDispatch(other, review, prior));
+      assert.deepInclude(unrelated, { _tag: "InvalidDispatchError", reason: "scope" });
+      const otherEvent = yield* previewBundleDispatch(other, review);
+      const wrongSource = yield* Effect.flip(
+        recordDispatch({ ...otherEvent, resendOfId: primary.id }, receiptInput),
+      );
+      assert.deepInclude(wrongSource, { _tag: "InvalidDispatchError", reason: "scope" });
+
+      const alteredPreview = yield* Effect.flip(
+        recordDispatch({ ...otherEvent, title: "Ungeprüfter Titel" }, receiptInput),
+      );
+      assert.deepInclude(alteredPreview, { _tag: "InvalidDispatchError", reason: "stale" });
+
+      const saved = yield* recordDispatch(otherEvent, receiptInput);
+      assert.strictEqual(saved.frontmatter["message_bundle_id"], other.id);
+      assert.isUndefined(saved.frontmatter["resend_of_id"]);
+    }).pipe(Effect.provide(fixture().layer)),
+  );
+
+  it.effect("refuses to reuse a receipt with a newly malformed optional property", () =>
+    Effect.gen(function* () {
+      const bundle = yield* bundleReady;
+      const event = yield* previewBundleDispatch(bundle, review);
+      const receipt = yield* recordDispatch(event, receiptInput);
+      yield* NoteStore.use((store) =>
+        store.update(receipt.path, () => Result.succeed({ set: { attachment_paths: 42 } })),
+      );
+
+      const rejected = yield* Effect.flip(recordDispatch(event, receiptInput));
+      assert.deepInclude(rejected, { _tag: "InvalidDispatchError", reason: "stale" });
+    }).pipe(Effect.provide(fixture().layer)),
   );
 });

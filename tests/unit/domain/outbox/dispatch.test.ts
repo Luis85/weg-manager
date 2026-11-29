@@ -53,7 +53,7 @@ describe("manual dispatch fields", () => {
         {
           ...input,
           recipientConfirmed: false,
-          recipientLabel: "Verteiler Haus A",
+          recipientLabel: "\tVerteiler Haus A ",
           languages: ["en", "de"],
         },
         today,
@@ -74,5 +74,15 @@ describe("manual dispatch fields", () => {
     expect(validDispatchCorrection("Nachtrag zur lokalen Dokumentation.")).toBe(true);
     expect(dispatchType.type).toBe("dispatch");
     expect(dispatchCorrectionType.type).toBe("dispatch-correction");
+  });
+
+  it("requires at least one selected language and checks every selection against the preview", () => {
+    const fields = { ...input, recipientLabel: "Verteiler Haus A" };
+    expect(validateDispatchInput({ ...fields, languages: ["en"] }, today, owner)).toEqual([]);
+    for (const languages of [[], ["en", "fr"]]) {
+      expect(validateDispatchInput({ ...fields, languages }, today, owner)).toEqual([
+        { key: "languages", code: "versions.invalid" },
+      ]);
+    }
   });
 });

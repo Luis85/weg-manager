@@ -515,6 +515,10 @@ PBI-15 adds the `decision-card` note type to the week module's application manif
 
 `decision-cards.ts` uses the record kit to write notes. A permit serializes card writes across open views. The runtime retains the last saved row while the index holds an earlier version, so immediate reopen and concurrent create use the latest known card. A card cannot be saved with a newly selected source from a different community or an unrelated matter. A guard checks the merged fields within the atomic note write, where an external edit can remove an option or change the card's association.
 
+PBI-16 keeps preparation in the week view until the board member confirms the selected cards. Each card write records the explicit option, optional context note, UTC timestamp and status on the existing note. A batch processes cards independently and reports each outcome. The update checks the loaded association, action state and selected option within the atomic note write, where an external edit can invalidate what the board member reviewed.
+
+Deferral records a local review date. The form suggests the first day of the next configured week, and the decision selection includes a deferred card again on its review date. Reopening makes a confirmed card open and retains its most recent confirmation until the next one. The slot it confirmed keeps its wording while that choice is recorded. These actions leave the related matter notes intact.
+
 ## Repository layout
 
 | Where | What |

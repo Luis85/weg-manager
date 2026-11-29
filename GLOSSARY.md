@@ -200,6 +200,18 @@ _Avoid_: decision, resolution draft, resolution evidence
 The board member's choice of how to proceed on a decision card.
 _Avoid_: resolution, recommendation
 
+**Context note** (German: Kontextnotiz):
+Optional text that the board member confirms with the chosen option to record their intent.
+
+**Review date** (German: Prüfzeitpunkt):
+The local calendar day when a deferred decision card becomes eligible for the weekly decision selection again.
+
+**Deferral** (German: Vertagen):
+Keeping a decision card open for review on a future day while the related matters keep their current status.
+
+**Reopen** (German: Wieder öffnen):
+Returning a confirmed decision card to an open status so that the board member can explicitly confirm a revised choice.
+
 **Resolution draft** (German: Beschlussentwurf):
 Proposed wording for a possible resolution by the community.
 _Avoid_: resolution evidence, decision

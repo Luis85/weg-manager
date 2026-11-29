@@ -8,6 +8,7 @@ entities:
   - "[[docs/entities/ENT-07 - Quelle]]"
 requirements:
   - "[[PBI-15 - Eine Entscheidungsvorlage prüfen]]"
+  - "[[PBI-16 - Wahl mit Kontextnotiz bestätigen]]"
 ---
 
 # DV-07 · Dateivertrag Entscheidungskarte (`weg-manager.decision-card/v1`)
@@ -56,10 +57,17 @@ status: open
 | `draft` | Text | Optional. Bearbeitbarer Empfehlungsentwurf. Ausgangspunkt kann der nächste Schritt am Vorgang sein. |
 | `resolution_draft` | Text | Optional. Wortlaut für einen möglichen Beschluss. |
 | `resolution_source_id` | Text | Optional. ID der Quelle, die den vorhandenen Beschluss belegt. |
+| `choice` | Text | Slot `option_1` bis `option_4`. Pflicht bei der Bestätigung. |
+| `note` | Text | Freiwillige Kontextnotiz zur letzten bestätigten Wahl. |
+| `decided_at` | Text | Vollständiger UTC-Zeitpunkt der letzten Bestätigung im ISO-8601-Format, etwa `2026-11-29T13:15:00.000Z`. |
+| `review_on` | Datum | Lokaler Kalendertag für die vertagte Karte. Ein neuer Prüfzeitpunkt liegt nach dem heutigen Tag. |
 
 ## Lese- und Schreibregeln
 
 - Ein belegter Optionsslot enthält eine Bezeichnung und Folgen. Leere Slots bleiben leer. Ein Entwurf darf ohne fertige Option gespeichert werden. Die Ansicht weist darauf hin.
 - Neue Quellenbezüge wählen Quellen derselben Gemeinschaft, die zu einem beteiligten Vorgang gehören. Fehlende und ungeprüfte Nachweise bleiben in der Ansicht sichtbar. Das ist keine Prüfung der Wirksamkeit eines Beschlusses.
 - Beim Bearbeiten vergleicht das Plugin die geladenen Properties mit dem aktuellen Stand der Notiz und meldet kollidierende Änderungen. Fremde Properties und der Notiztext bleiben erhalten.
-- Die persönliche Vorgehensentscheidung wird mit PBI-16 erfasst. Entwurf und Quelle können bereits in PBI-15 bearbeitet werden.
+- Die Bestätigung schreibt den gewählten Optionsslot, die optionale Kontextnotiz, den UTC-Zeitpunkt und den Status `decided` gemeinsam. Gemeinschaft und Vorgänge stehen bereits auf derselben Karte. Sie werden gegen die beim Öffnen geladene Zuordnung geprüft.
+- Die Sammelaktion schreibt jede ausgewählte Karte einzeln und meldet das Ergebnis je Karte. Sie löst keinen Versand und keine Folgearbeit aus.
+- Vertagen schreibt `status: deferred` und `review_on`. Am Prüfdatum wird die Karte wieder für die Auswahl berücksichtigt. Der zugehörige Vorgang behält seinen Bearbeitungsstand.
+- Wiederöffnen setzt eine entschiedene Karte auf `open`. Die Angaben der letzten Bestätigung einschließlich des Wortlauts der gewählten Option bleiben bis zur nächsten ausdrücklichen Bestätigung erhalten. Vertagte Karten bleiben bis zum vorgesehenen Prüfdatum terminiert. Vorlagen aus PBI-15 bleiben ohne die neuen Properties lesbar.

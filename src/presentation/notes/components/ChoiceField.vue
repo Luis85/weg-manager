@@ -11,6 +11,7 @@ defineProps<{
   options: readonly { readonly value: string; readonly label: string }[];
   error: string | false;
   testId: string;
+  required?: boolean;
 }>();
 const emit = defineEmits<{ change: [value: string]; blur: [] }>();
 const id = useId();
@@ -25,6 +26,7 @@ const errorId = useId();
       class="dropdown wm:w-full"
       :value="value"
       :aria-invalid="error ? 'true' : undefined"
+      :aria-required="required ? 'true' : undefined"
       :aria-describedby="error ? errorId : undefined"
       :data-testid="testId"
       @change="(event) => emit('change', (event.target as HTMLSelectElement).value)"

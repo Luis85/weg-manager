@@ -1,18 +1,41 @@
 <script setup lang="ts">
+import { shallowRef, useTemplateRef, watch } from "vue";
 import type { Matter, Source } from "../../../application/matters";
+import type { UserMessage } from "../../../application/shell";
 import type { DecisionCard } from "../../../application/week";
+import type { CalendarDay } from "../../../domain/shell";
 import { OpenNoteButton, RecordSheet, type RecordSheetState } from "../../notes";
-import { useMessages } from "../../shell";
+import { ErrorNotice, useMessages } from "../../shell";
+import type { StagedDecision } from "../use-decision-batch";
+import DecisionActionPanel from "./DecisionActionPanel.vue";
 import DecisionCardForm from "./DecisionCardForm.vue";
 
-defineProps<{
+const props = defineProps<{
   state: RecordSheetState;
   matter: Matter | undefined;
   card: DecisionCard | undefined;
   sources: readonly Source[];
+  today: CalendarDay;
+  defaultReviewOn: CalendarDay;
+  staged: StagedDecision | undefined;
+  draftVersion: number;
+  draftError: UserMessage | undefined;
 }>();
-const emit = defineEmits<{ done: []; cancel: [] }>();
+const emit = defineEmits<{
+  done: [];
+  cancel: [];
+  stage: [entry: { choice: string; note: string }];
+  changed: [status: "open" | "deferred"];
+  actionDirty: [value: boolean];
+}>();
 const t = useMessages().week.decisionCard;
+const draftDirty = shallowRef(false);
+const body = useTemplateRef<HTMLElement>("body");
+watch(
+  () => props.draftVersion,
+  () => body.value?.querySelector<HTMLElement>("[data-testid=decision-choice]")?.focus(),
+  { flush: "post" },
+);
 </script>
 
 <template>
@@ -22,14 +45,29 @@ const t = useMessages().week.decisionCard;
         <p tabindex="-1" data-autofocus>{{ t.readOnly }}</p>
         <OpenNoteButton :path="card.path" :name="card.values.title ?? card.fileName" />
       </div>
-      <DecisionCardForm
-        v-else-if="matter"
-        :matter="matter"
-        :card="card"
-        :sources="sources"
-        @done="emit('done')"
-        @cancel="emit('cancel')"
-      />
+      <div v-else-if="matter" ref="body">
+        <ErrorNotice v-if="draftError" :message="draftError" />
+        <DecisionCardForm
+          :key="draftVersion"
+          :matter="matter"
+          :card="card"
+          :sources="sources"
+          @done="emit('done')"
+          @cancel="emit('cancel')"
+          @dirty="draftDirty = $event"
+        />
+        <DecisionActionPanel
+          v-if="card"
+          :card="card"
+          :today="today"
+          :default-review-on="defaultReviewOn"
+          :staged="staged"
+          :draft-dirty="draftDirty"
+          @stage="emit('stage', $event)"
+          @changed="emit('changed', $event)"
+          @dirty="emit('actionDirty', $event)"
+        />
+      </div>
     </template>
   </RecordSheet>
 </template>

@@ -10,7 +10,14 @@ import {
   todoListChanges,
 } from "../../application/matters";
 import { today, todayChanges } from "../../application/shell";
-import { saveWeekText, weekList, weekListChanges, weekText } from "../../application/week";
+import {
+  decisionCardList,
+  decisionCardListChanges,
+  saveWeekText,
+  weekList,
+  weekListChanges,
+  weekText,
+} from "../../application/week";
 import { shownNumber } from "../../domain/matters";
 import { decisionSelection, weekBriefing, type Sentence } from "../../domain/week";
 import { useCommand, useMessages, useQuery, useSettings, useStream } from "../shell";
@@ -27,6 +34,7 @@ export const useWeek = () => {
   const sources = useStream(sourceList, sourceListChanges);
   const communities = useStream(communityList, communityListChanges);
   const weeks = useStream(weekList, weekListChanges);
+  const decisionCards = useStream(decisionCardList, decisionCardListChanges);
   const day = useStream(today, todayChanges);
   const settings = useSettings();
   /** When the screen computed the briefing first: shown, so nobody takes it for a background run. */
@@ -74,6 +82,7 @@ export const useWeek = () => {
       acuteDays: settings.value.acuteDays,
       budget: settings.value.weekDecisions,
       matters: matters.value.records,
+      decisionCards: decisionCards.value.records,
     }),
   );
   /** A matter's next step by id, on its decision card. */
@@ -116,6 +125,7 @@ export const useWeek = () => {
     t,
     briefing,
     selection,
+    decisionCards,
     matters,
     sources,
     steps,

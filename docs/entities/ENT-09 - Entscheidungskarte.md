@@ -16,7 +16,7 @@ Eine Entscheidung im Wochenlauf, die der Beirat über sein nächstes Vorgehen tr
 
 ## Felder
 
-Der erste Schnitt zu PBI-15 schreibt die Felder aus [[DV-07 - Entscheidungskarte v1]]. Gruppe, Fälligkeit der Karte, Wahl, Kontextnotiz und Verarbeitung gehören zum späteren Ausbau der Entität.
+[[DV-07 - Entscheidungskarte v1]] beschreibt die Vorlage aus PBI-15 und die persönliche Wahl aus PBI-16. Gruppe, Fälligkeit der Karte und Verarbeitung gehören zum späteren Ausbau der Entität.
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
@@ -37,9 +37,10 @@ Der erste Schnitt zu PBI-15 schreibt die Felder aus [[DV-07 - Entscheidungskarte
 | Beschlussentwurf | `resolution_draft` | Text | O | Möglicher Wortlaut für einen späteren Beschluss. |
 | Beschlussnachweis | `resolution_source_id` | Text | O | Verweis auf eine Quelle für einen vorhandenen Beschluss. |
 | Status | `status` | Text | P | WCS `status`. Kartenstatus (siehe Wertelisten). |
-| Wahl | `choice` | Text | O | WCS `wahl`. Key der gewählten Option: die Entscheidung. |
-| Notiz | `note` | Text | O | WCS `notiz`. Kontextnotiz, Nuance des Beirats. |
-| Entschieden am | `decided_on` | Datum | O | WCS `entschiedenAm`. |
+| Wahl | `choice` | Text | O | WCS `wahl`. Der Beirat wählt den Slot einer ausgearbeiteten Option ausdrücklich. Pflicht bei der Bestätigung. |
+| Notiz | `note` | Text | O | WCS `notiz`. Freiwillige Kontextnotiz zur bestätigten Wahl. |
+| Bestätigt am | `decided_at` | Text | O | UTC-Zeitpunkt der letzten Bestätigung im ISO-8601-Format. |
+| Prüfzeitpunkt | `review_on` | Datum | O | Lokaler Kalendertag. Beim Vertagen Pflicht, vorgeschlagen wird der erste Tag der nächsten Woche. |
 | Abgeschickt | `submitted` | Checkbox | A | WCS `abgeschickt`. Die Entscheidung ist zur Verarbeitung abgegeben. |
 | Verarbeitet | `processed` | Checkbox | A | WCS `verarbeitet`. Folgearbeit ist erzeugt. |
 | Überholt | `superseded` | Checkbox | O | Unsere Ergänzung: Folgetexte einer geänderten Entscheidung sind prüfbedürftig. |
@@ -61,7 +62,8 @@ Bezieht sich auf Vorgänge derselben Gemeinschaft. Kann mehrere passende Nachric
 - Die Entscheidung ist ein interner Arbeitsschritt: kein Versand, kein Auftrag, keine Zahlung, kein Gemeinschaftsbeschluss ([[DF-01 - Beiratsarbeit und Befugnis]], [[DF-15 - Entscheidungskarte und Beschluss]]).
 - Wiederholte Verarbeitung erzeugt keine doppelte Folgearbeit ([[DF-07 - Wahl, Entwurf und Versand]]).
 - Eine Änderung der Entscheidung macht alte Folgetexte prüfbedürftig, verändert aber keinen bereits dokumentierten Versand rückwirkend.
-- Übergänge: offen → entschieden, vertagt oder geparkt; vertagt und geparkt → offen. Nur der Beirat entscheidet.
+- PBI-16 unterstützt die ausdrückliche Bestätigung, das Vertagen und das Wiederöffnen. Die Auswahl kann mehrere vorbereitete Karten bestätigen und meldet das Ergebnis je Karte. Jede Bestätigung erfasst Wahl, optionale Kontextnotiz und Zeitpunkt auf derselben Karte wie Gemeinschaft und Vorgänge.
+- Eine vertagte Karte kommt am Prüfdatum wieder für die Auswahl infrage. Der Bearbeitungsstand der Vorgänge bleibt bestehen. Beim Wiederöffnen bleiben die Angaben der letzten Bestätigung bis zur nächsten Bestätigung gespeichert.
 
 ## Datenschutz
 
@@ -79,7 +81,7 @@ Kontext, Optionen und Entwurf enthalten keine Daten anderer Eigentümer. Bewertu
 - **O-ENT09-1 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: Eine Karte darf mehrere Vorgänge derselben Gemeinschaft bündeln, etwa die Eskalationen der Woche. Abweichung vom WCS.
 - **O-ENT09-2 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: sieben reguläre Karten plus sichtbarer dringender Überlauf ([[K-05 - Sieben reguläre Entscheidungen mit sichtbarem Überlauf]]). Dringendes wird nie versteckt. Abweichung vom WCS.
 - **O-ENT09-3 (erledigt):** Entschieden am 29.11.2026 vom Produktverantwortlichen. Bis zu vier Optionen stehen in flachen Obsidian-Properties. Jede echte Option hat Folgen. Eine echte Option reicht. [[DV-07 - Entscheidungskarte v1]] beschreibt die Felder.
-- **O-ENT09-4:** Unterschied zwischen „vertagt“ und „geparkt“ festlegen, etwa vertagt = nächste Woche wieder, geparkt = ohne Termin.
+- **O-ENT09-4 (erledigt):** Entschieden am 29.11.2026 vom Produktverantwortlichen. Vertagen braucht einen Prüfzeitpunkt und schlägt die nächste Woche vor. Parken bleibt terminlos und folgt später.
 
 ## Herkunft und Anforderungen
 

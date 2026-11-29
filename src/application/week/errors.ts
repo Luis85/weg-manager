@@ -32,7 +32,14 @@ export class DecisionCardAssociationError extends Schema.TaggedError<DecisionCar
   {},
 ) {}
 
+/** The card or selected option changed after the user opened it. */
+export class DecisionCardChangedError extends Schema.TaggedError<DecisionCardChangedError>()(
+  "DecisionCardChangedError",
+  {},
+) {}
+
 export type WeekError =
+  | DecisionCardChangedError
   | DecisionCardAssociationError
   | WeekChangedError
   | InvalidDecisionCardError
@@ -46,4 +53,5 @@ export const WEEK_ERROR_TAG_KEYS = {
   DecisionCardDuplicateError: true,
   DecisionCardUnavailableError: true,
   DecisionCardAssociationError: true,
+  DecisionCardChangedError: true,
 } satisfies Record<WeekError["_tag"], true>;

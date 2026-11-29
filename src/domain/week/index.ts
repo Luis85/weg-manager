@@ -23,9 +23,13 @@ export {
 export {
   DECISION_OPTION_SLOTS,
   DecisionCardIssue,
+  canChooseDecision,
   decisionCardType,
   decisionCardValues,
+  decisionOptionFields,
   validateDecisionCard,
+  validateDecisionChoice,
+  validateReviewOn,
   type DecisionCardFields,
   type DecisionCardInput,
 } from "./decision-card";

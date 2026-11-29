@@ -80,9 +80,30 @@ export type WeekCatalog = {
     readonly noSource: string;
     readonly missingSource: string;
     unchecked(count: number): string;
-    readonly personalDecision: string;
-    readonly personalDecisionPending: string;
     readonly record: RecordTexts<DecisionCardIssue>;
+  };
+  readonly decisionAction: {
+    readonly title: string;
+    readonly choose: string;
+    readonly saveDraft: string;
+    readonly saveFirst: string;
+    readonly stage: string;
+    readonly defer: string;
+    readonly reopen: string;
+    readonly editLocked: string;
+    confirmedAt(at: string): string;
+    deferredUntil(day: string): string;
+    readonly history: string;
+    readonly batchTitle: string;
+    readonly batchResults: string;
+    confirm(count: number): string;
+    removeFor(title: string): string;
+    readonly remove: string;
+    readonly confirmed: string;
+    readonly failed: string;
+    readonly states: Readonly<Record<"open" | "decided" | "deferred" | "parked", string>>;
+    readonly choiceIssues: Readonly<Record<"choice.required" | "choice.option-missing", string>>;
+    readonly reviewIssues: Readonly<Record<"review-on.invalid" | "review-on.past", string>>;
   };
   readonly errors: {
     readonly changed: Text;
@@ -90,5 +111,6 @@ export type WeekCatalog = {
     readonly decisionDuplicate: Text;
     readonly decisionUnavailable: Text;
     readonly decisionAssociation: Text;
+    readonly decisionChanged: Text;
   };
 };

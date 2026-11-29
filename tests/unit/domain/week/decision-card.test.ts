@@ -4,7 +4,10 @@ import {
   DECISION_OPTION_SLOTS,
   decisionCardType,
   decisionCardValues,
+  decisionOptionFields,
   validateDecisionCard,
+  validateDecisionChoice,
+  validateReviewOn,
   type DecisionCardInput,
 } from "../../../../src/domain/week";
 
@@ -144,5 +147,63 @@ describe("the decision card rules (PBI-15)", () => {
       { key: "matter_ids", code: "field.missing" },
       { key: "title", code: "field.missing" },
     ]);
+  });
+});
+
+describe("decision confirmation and review (PBI-16)", () => {
+  it("requires an explicitly chosen complete option, even with a recommendation", () => {
+    const card = input({
+      option_1_label: "Vergleichsangebot einholen",
+      option_1_consequences: "Eine Grundlage für den Vergleich.",
+      option_2_label: "Folgen fehlen",
+      option_3_label: " ",
+      option_3_consequences: "Folgen ohne Text",
+      recommendation: "option_1",
+    });
+    expect(validateDecisionChoice(card, " ")).toBe("choice.required");
+    expect(validateDecisionChoice(card, "option_2")).toBe("choice.option-missing");
+    expect(validateDecisionChoice(card, "option_3")).toBe("choice.option-missing");
+    expect(validateDecisionChoice(card, "option_9")).toBe("choice.option-missing");
+    expect(validateDecisionChoice(card, "option_1")).toBeUndefined();
+    expect(decisionOptionFields("option_1")).toEqual([
+      "option_1_label",
+      "option_1_detail",
+      "option_1_consequences",
+    ]);
+    expect(decisionOptionFields("option_9")).toEqual([]);
+  });
+
+  it("checks the UTC confirmation moment and accepts older drafts without action fields", () => {
+    const draft = decisionCardValues(input());
+    expect(decisionCardType.check(draft)).toEqual([]);
+    expect(
+      decisionCardType.check({
+        ...draft,
+        choice: "option_1",
+        decided_at: "2026-11-29T23:08:57.123Z",
+        review_on: "2026-12-01",
+      }),
+    ).toEqual([]);
+    expect(
+      decisionCardType.check({
+        ...draft,
+        choice: "option_5",
+        decided_at: "2026-02-30T00:00:00Z",
+        review_on: "2026-02-30",
+      }),
+    ).toEqual([
+      { key: "choice", code: "choice.unknown" },
+      { key: "decided_at", code: "decided-at.invalid" },
+      { key: "review_on", code: "field.date" },
+    ]);
+  });
+
+  it("requires a valid future local day for deferral", () => {
+    const today = "2026-11-29";
+    expect(validateReviewOn("", today)).toBe("review-on.invalid");
+    expect(validateReviewOn("2027-02-29", today)).toBe("review-on.invalid");
+    expect(validateReviewOn("2026-11-28", today)).toBe("review-on.past");
+    expect(validateReviewOn(today, today)).toBe("review-on.past");
+    expect(validateReviewOn("2026-11-30", today)).toBeUndefined();
   });
 });

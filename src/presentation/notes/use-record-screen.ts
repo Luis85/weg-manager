@@ -53,6 +53,8 @@ export const useRecordScreen = <F extends NoteFields, Row extends ScreenRecord>(
   /** The list as the screen follows it (`useStream` of the feature's list and changes). */
   readonly list: () => RecordList<Row>;
   readonly root: () => HTMLElement | undefined;
+  /** Unsaved input from another action sharing the sheet. */
+  readonly additionalDirty?: () => boolean;
 }) => {
   const catalog = useMessages();
   const settings = useSettings();
@@ -74,9 +76,10 @@ export const useRecordScreen = <F extends NoteFields, Row extends ScreenRecord>(
   });
   const empty = computed(() => options.list().ready && options.list().records.length === 0);
   /** The open form holds unsaved input, as it reports (`useRecordForm`). */
-  const dirty = shallowRef(false);
+  const draftDirty = shallowRef(false);
+  const dirty = computed(() => draftDirty.value || options.additionalDirty?.() === true);
   provideSheetGuard((next) => {
-    dirty.value = next;
+    draftDirty.value = next;
   });
   /** The question whether to discard that input is open. */
   const discarding = shallowRef(false);

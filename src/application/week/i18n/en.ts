@@ -5,6 +5,15 @@ const matters = (count: number, one: string, many: string) =>
   count === 1 ? `1 matter ${one}` : `${count} matters ${many}`;
 
 /** English, sentence case: first the cause, then the action. */
+const choiceIssues = {
+  "choice.required": "You have yet to choose an option. Choose a complete option.",
+  "choice.option-missing": "This option is incomplete. Choose a complete option.",
+};
+const reviewIssues = {
+  "review-on.invalid": "The review date is missing or invalid. Enter a date.",
+  "review-on.past": "The review date is too early. Choose a date after today.",
+};
+
 export const weekEn: WeekCatalog = {
   route: "Week",
   screen: {
@@ -93,8 +102,6 @@ export const weekEn: WeekCatalog = {
     none: "No selection",
     noSource: "No source assigned.",
     missingSource: "The source is missing or unavailable for this card.",
-    personalDecision: "Personal decision on how to proceed",
-    personalDecisionPending: "You confirm your choice in a separate step.",
     reviewFor: (title) => `Review draft for ${title}`,
     option: (number) => `Option ${number}`,
     unchecked: (count) => `${count} unchecked and unassigned in this community`,
@@ -111,6 +118,10 @@ export const weekEn: WeekCatalog = {
         draft: "Recommendation draft",
         resolution_draft: "Resolution draft",
         resolution_source_id: "Resolution evidence",
+        choice: "Choice",
+        note: "Context note",
+        decided_at: "Confirmation time",
+        review_on: "Review date",
         status: "Card status",
         option_1_label: "Option 1: Label",
         option_1_detail: "Option 1: Details",
@@ -126,6 +137,16 @@ export const weekEn: WeekCatalog = {
         option_4_consequences: "Option 4: Consequences",
       },
       issues: {
+        "choice.required": () => choiceIssues["choice.required"],
+        "choice.option-missing": () => choiceIssues["choice.option-missing"],
+        "review-on.invalid": () => reviewIssues["review-on.invalid"],
+        "review-on.past": () => reviewIssues["review-on.past"],
+        "choice.unknown": () => "This choice is unknown. Choose an available option.",
+        "decided-at.invalid": () => "The confirmation time is invalid. Check the card note.",
+        "decision.action-unavailable": () =>
+          "This action is unavailable in the current state. Reopen the card.",
+        "decision.confirmed-option-locked": () =>
+          "The selected option’s wording is retained. Add another option if needed.",
         "title.invalid": () => "The question does not fit on one line. Use up to 300 characters.",
         "option.label-required": () => "This option is missing a label. Give it a name.",
         "option.consequences-required": () =>
@@ -139,7 +160,34 @@ export const weekEn: WeekCatalog = {
       },
     },
   },
+  decisionAction: {
+    title: "Personal decision on how to proceed",
+    choose: "Choose an option",
+    saveDraft: "Save the draft to stage your choice or defer the decision.",
+    saveFirst: "Save your changes to the draft first.",
+    stage: "Stage choice",
+    defer: "Defer",
+    reopen: "Reopen",
+    editLocked: "This option keeps the wording of the previous decision.",
+    confirmedAt: (at) => `Confirmed on ${at}`,
+    deferredUntil: (day) => `Review again on ${day}`,
+    history: "Decision history",
+    batchTitle: "Staged decisions",
+    batchResults: "Confirmation results",
+    confirm: (count) => (count === 1 ? "Confirm 1 decision" : `Confirm ${count} decisions`),
+    removeFor: (title) => `Remove the staged choice for ${title}`,
+    remove: "Remove",
+    confirmed: "Confirmed",
+    failed: "Not confirmed",
+    states: { open: "Open", decided: "Confirmed", deferred: "Deferred", parked: "Parked" },
+    choiceIssues,
+    reviewIssues,
+  },
   errors: {
+    decisionChanged: {
+      title: "Decision card changed",
+      detail: "Reopen the draft, review its current state and try again.",
+    },
     decisionAssociation: {
       title: "The card's links are inconsistent",
       detail: "Check the community and matters in the note, then reopen the draft.",

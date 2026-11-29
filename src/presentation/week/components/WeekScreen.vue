@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addDays } from "../../../domain/week";
 import { useWeek } from "../use-week";
 import WeekBriefing from "./WeekBriefing.vue";
 import WeekCoverage from "./WeekCoverage.vue";
@@ -43,6 +44,9 @@ const { sentenceText, computedText, note, savedText, reload } = week;
       :steps="steps"
       :matters="week.matters.value"
       :sources="week.sources.value.records"
+      :cards="week.decisionCards.value.records"
+      :today="week.day.value"
+      :default-review-on="addDays(briefing.coverage.weekOf, 7)"
     />
     <WeekLists :briefing="briefing" :labels="labels" :outcomes="outcomes" />
   </div>

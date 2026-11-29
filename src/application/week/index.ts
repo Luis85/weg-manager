@@ -10,6 +10,7 @@ export {
   decisionCardListChanges,
   findDecisionCard,
   updateDecisionCard,
+  withDecisionCardPermit,
   type DecisionCard,
 } from "./decision-cards";
 export { describeDecisionCardIssue } from "./user-messages";

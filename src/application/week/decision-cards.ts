@@ -383,3 +383,7 @@ export const writeDecisionCardAction = (
       ),
     ),
   );
+
+/** Keeps confirmed card revisions stable while an outbox bundle is checked and saved. */
+export const withDecisionCardPermit = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+  DecisionCardWrites.use(({ lock }) => lock.withPermit(effect));

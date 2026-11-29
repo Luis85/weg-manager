@@ -1,5 +1,5 @@
 import { parseRecordId } from "../notes";
-import { communityType } from "./community-type";
+import { BOARD_PROFILE_KEYS, communityType } from "./community-type";
 
 /** What the selection rule needs to know of a community: its id and whether it has an issue. */
 type SelectionCandidate = {
@@ -7,15 +7,22 @@ type SelectionCandidate = {
   readonly issues: readonly unknown[];
 };
 
+const isProfileIssue = (issue: unknown): boolean =>
+  typeof issue === "object" &&
+  issue !== null &&
+  "key" in issue &&
+  BOARD_PROFILE_KEYS.some((key) => key === issue.key);
+
 /**
- * The communities that can be selected (owner decision, 22.11.2026): each one without any issue,
- * once, in the order given. A read-only note always has an issue (a newer version, no valid id, a
- * duplicate id), and so does an editable one with a broken field or a duplicate short code: it is
- * listed with its issue, but no view works in it until it is repaired.
+ * Selectable communities in their given order. Identity and classification issues bar selection
+ * (owner decision 22.11.2026). An optional board profile can be repaired while the community stays
+ * available.
  */
 export const selectableIds = (communities: readonly SelectionCandidate[]): string[] => [
   ...new Set(
-    communities.flatMap(({ id, issues }) => (id === undefined || issues.length > 0 ? [] : [id])),
+    communities.flatMap(({ id, issues }) =>
+      id === undefined || issues.some((issue) => !isProfileIssue(issue)) ? [] : [id],
+    ),
   ),
 ];
 

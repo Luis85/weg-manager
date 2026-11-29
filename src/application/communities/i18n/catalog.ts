@@ -1,4 +1,5 @@
 import type {
+  BOARD_PROFILE_KEYS,
   CommunityColor,
   CommunityFieldIssue,
   CommunityKey,
@@ -7,6 +8,7 @@ import type {
 import type { IssueSentences } from "../../notes";
 
 type Text = { readonly title: string; readonly detail: string };
+type RequiredCommunityKey = Exclude<CommunityKey, (typeof BOARD_PROFILE_KEYS)[number]>;
 
 /**
  * Every text of the communities module the user sees, for one language: the module's part of the
@@ -36,6 +38,7 @@ export type CommunitiesCatalog = {
   };
   /** The label of each field, also used to word its issues. */
   readonly fields: Readonly<Record<CommunityKey, string>>;
+  readonly boardProfile: string;
   /** What a badge shows for a community without a valid short code. */
   readonly noShortCode: string;
   /** Beside the short code: the form it takes. */
@@ -70,7 +73,7 @@ export type CommunitiesCatalog = {
     readonly unavailable: string;
   };
   /** What a missing field asks for, per field. */
-  readonly missing: Readonly<Record<CommunityKey, string>>;
+  readonly missing: Readonly<Record<RequiredCommunityKey, string>>;
   /** One sentence per issue code of this module; the issue's data and the field's label fill it. */
   readonly issues: IssueSentences<CommunityFieldIssue>;
   readonly errors: { readonly invalid: Text };

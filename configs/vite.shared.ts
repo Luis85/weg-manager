@@ -36,6 +36,7 @@ export const SHELL_ICONS = [
   "lucide:history",
   "lucide:paperclip",
   "lucide:calendar-days",
+  "lucide:mail",
 ];
 
 export type SharedOptions = {

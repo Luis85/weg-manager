@@ -218,6 +218,18 @@ A board to-do and, if explicitly requested, a message draft based on a confirmed
 **Message draft** (German: Nachrichtenentwurf):
 An editable proposed message for an explicitly selected recipient of the decision card's community, stored as its own note.
 
+**Message bundle** (German: Sammelentwurf):
+A separate draft note for selected individual message drafts of one community and recipient, under a board-defined occasion.
+
+**Outbox** (German: Postausgang):
+The view for selecting, reviewing, saving and copying message bundles.
+
+**Board profile** (German: Beiratsprofil):
+The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
+
+**Attachment** (German: Anlage):
+An original file explicitly selected for a bundle from a source of one of its matters.
+
 **Withdraw** (German: Entscheidung zurücknehmen):
 Explicitly retracting the recorded choice on a card, which makes its prior follow-up superseded.
 

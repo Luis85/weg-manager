@@ -56,6 +56,10 @@ const rendered = (catalog: CommunitiesCatalog) => {
         { key: "unit_label", code: "unit-label.invalid" },
         "Feld",
       ),
+      "board-profile.invalid": issues["board-profile.invalid"](
+        { key: "board_name", code: "board-profile.invalid" },
+        "Feld",
+      ),
     },
   };
 };
@@ -89,7 +93,12 @@ describe("the communities catalog", () => {
         color: "Farbe",
         kind: "Art",
         unit_label: "Einheitenbezeichnung",
+        board_name: "Name des Beirats",
+        board_role: "Rolle des Beirats",
+        closing_de: "Grußformel auf Deutsch",
+        closing_en: "Grußformel auf Englisch",
       },
+      boardProfile: "Beiratsprofil für neue Sammelentwürfe",
       noShortCode: "?",
       shortCodeHint: "2 bis 5 Buchstaben oder Ziffern, z. B. AW.",
       unitLabelHelp: "Wie die Einheiten heißen, z. B. Einheiten oder Stellplätze.",
@@ -145,6 +154,7 @@ describe("the communities catalog", () => {
         "color.taken": "Eine andere Gemeinschaft hat diese Farbe schon. Wähle eine andere.",
         "kind.invalid": "Gib für „Feld“ eine Zeile mit höchstens 50 Zeichen ein.",
         "unit-label.invalid": "Gib für „Feld“ eine Zeile mit höchstens 50 Zeichen ein.",
+        "board-profile.invalid": "Gib für „Feld“ eine Zeile mit höchstens 100 Zeichen ein.",
       },
       errors: {
         invalid: {
@@ -180,7 +190,12 @@ describe("the communities catalog", () => {
         color: "Color",
         kind: "Kind",
         unit_label: "Unit label",
+        board_name: "Board member name",
+        board_role: "Board role",
+        closing_de: "German closing",
+        closing_en: "English closing",
       },
+      boardProfile: "Board profile for new message bundles",
       noShortCode: "?",
       shortCodeHint: "2–5 letters or digits, e.g. AW.",
       unitLabelHelp: "What the units are called, e.g. units or parking spaces.",
@@ -236,6 +251,7 @@ describe("the communities catalog", () => {
         "color.taken": "Another community already uses this color. Choose another one.",
         "kind.invalid": "Enter one line of at most 50 characters for “Feld”.",
         "unit-label.invalid": "Enter one line of at most 50 characters for “Feld”.",
+        "board-profile.invalid": "Enter one line of at most 100 characters for “Feld”.",
       },
       errors: {
         invalid: {

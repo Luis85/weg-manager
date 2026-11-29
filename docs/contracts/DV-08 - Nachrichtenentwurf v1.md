@@ -54,3 +54,4 @@ Bitte lege das Angebot zur Prüfung vor.
 - Die Identität des Entwurfs ist vom Dateinamen unabhängig. Die Vorbereitung verwendet den vorhandenen Entwurf erneut, wenn Entscheidung, Bestätigungsstand und Empfänger übereinstimmen. Der bereits gespeicherte Notiztext bleibt dabei erhalten.
 - Die Ansicht berechnet den Prüfstand aus der Entscheidung. Wiederöffnen macht die aktuelle Folgearbeit prüfbedürftig. Eine neue Bestätigung oder ausdrückliche Rücknahme macht frühere Folgearbeit überholt.
 - Entwurf und Versand sind getrennte Vorgänge. Die Notiz dokumentiert den vorbereiteten Text. Die tatsächlich gesendete Fassung gehört zur separaten Versanddokumentation.
+- PBI-18 verknüpft ausgewählte aktuelle Einzelentwürfe mit einem eigenen Sammelentwurf ([[DV-09 - Sammelentwurf v1]]). Die Einzelentwürfe bleiben als Herkunft erhalten.

@@ -51,6 +51,10 @@ Kann als Original einer Quelle dienen und bewusst als Anlage einer Nachricht ode
 - Überholte Fassungen gehen ins Archiv, nicht in den Papierkorb.
 - Dokumentverwaltung begründet weder ein Rechnungsmodul noch eine vollständige Beschlusssammlung.
 
+## Anlagen im Postausgang
+
+Für [[PBI-18 - Nachrichten je Gemeinschaft bündeln]] sind vorhandene Originale aus Quellen der enthaltenen Vorgänge derselben Gemeinschaft auswählbar. Jede Anlage wird in der Vorschau einzeln gewählt. Der Sammelentwurf hält die Auswahl als Anlagenliste fest, siehe [[DV-09 - Sammelentwurf v1]].
+
 ## Datenschutz
 
 Dokumente können Daten anderer Eigentümer enthalten (Einzelabrechnungen, Protokolle mit Namen). Sie werden getrennt abgelegt und in „Private Daten“ geführt. Aus Abrechnungen werden nur gemeinschaftsweite Zahlen übernommen. Solche Dokumente gehen nie in Entwürfe, Karten, Berichte oder ein öffentliches Repository.

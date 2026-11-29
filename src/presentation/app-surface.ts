@@ -10,6 +10,7 @@ import { contactsScreens } from "./contacts/screens";
 import { mattersScreens } from "./matters/screens";
 import { weekScreens } from "./week/screens";
 import { notesScreens } from "./notes/screens";
+import { outboxScreens } from "./outbox/screens";
 import type {
   ModuleScreens,
   ScreenLoader,
@@ -32,6 +33,7 @@ export const MODULE_SCREENS: { readonly [Name in AppModuleName]: ModuleScreens<N
   contacts: contactsScreens,
   matters: mattersScreens,
   week: weekScreens,
+  outbox: outboxScreens,
 };
 
 /** The modules' screens in module order (`APP_MODULES`). */

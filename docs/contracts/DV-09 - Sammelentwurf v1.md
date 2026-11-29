@@ -61,7 +61,7 @@ Beirat
 ## Lese- und Schreibregeln
 
 - Der geprüfte Nachrichtentext steht im Notiztext. Text und Anlagendateinamen lassen sich getrennt kopieren. Die vollständigen Vault-Pfade sind in der Vorschau prüfbar.
-- Die Grußformel stammt aus dem gespeicherten Beiratsprofil. Die Texte der Einzelentwürfe werden in diesem Schritt in ihrem Wortlaut übernommen. Sprachfassungen sind Gegenstand von PBI-19.
+- Die Grußformel stammt aus dem gespeicherten Beiratsprofil. Die Texte der Einzelentwürfe werden in diesem Schritt in ihrem Wortlaut übernommen. Eigentümerinformationen mit zwei Sprachfassungen haben den eigenen Dateivertrag [[DV-10 - Eigentümerinformation v1]].
 - Die Vorschau zeigt den Empfänger und jede auswählbare Anlage. Eine Anlage bleibt bis zur ausdrücklichen Auswahl außen vor. Zuordnung und Verfügbarkeit werden beim Speichern geprüft.
 - Beim Speichern wird der geprüfte Stand erneut kontrolliert. Hat sich ein Einzelentwurf, die Zuordnung, eine gewählte Anlage oder das Profil seit der Vorschau geändert, muss der Beirat die Vorschau aktualisieren.
 - Beim Kopieren vergleicht der Postausgang die sichtbare Fassung mit der gespeicherten Notiz. Er prüft den Empfänger, die ausgewählten Anlagen und die Zuordnung zu aktuellen Einzelentwürfen. Bei einer Änderung ist eine neue Prüfung erforderlich.

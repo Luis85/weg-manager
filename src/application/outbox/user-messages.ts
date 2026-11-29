@@ -1,8 +1,13 @@
 import type { UserMessage } from "../shell";
-import type { InvalidMessageBundleError } from "./errors";
+import type { InvalidMessageBundleError, InvalidOwnerInformationError } from "./errors";
 import type { OutboxCatalog } from "./i18n/catalog";
 
 export const describeOutboxError = (
-  error: InvalidMessageBundleError,
+  error: InvalidMessageBundleError | InvalidOwnerInformationError,
   catalog: OutboxCatalog,
-): UserMessage => ({ severity: "warning", ...catalog.errors[error.reason] });
+): UserMessage => ({
+  severity: "warning",
+  ...(error._tag === "InvalidOwnerInformationError"
+    ? catalog.owner.errors[error.reason]
+    : catalog.errors[error.reason]),
+});

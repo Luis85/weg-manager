@@ -11,9 +11,9 @@ import { validateMessageBundleInput } from "../../../domain/outbox";
 import { TextField } from "../../notes";
 import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
 import type { DraftGroup } from "../group";
-import BundleDraftPicker from "./BundleDraftPicker.vue";
 import BundleReview from "./BundleReview.vue";
 import OutboxAttachments from "./OutboxAttachments.vue";
+import OutboxChoiceList from "./OutboxChoiceList.vue";
 
 const props = defineProps<{ group: DraftGroup }>();
 const emit = defineEmits<{ save: [id: string]; cancel: []; dirty: [value: boolean] }>();
@@ -142,8 +142,10 @@ const save = async () => {
         :validators="{ onChange: invalidDrafts, onSubmit: invalidDrafts }"
       >
         <template #default="{ field }">
-          <BundleDraftPicker
-            :drafts="group.drafts"
+          <OutboxChoiceList
+            :items="group.drafts"
+            :label="t.drafts"
+            test-id="outbox-draft-choice"
             :selected="field.state.value"
             :error="field.state.meta.errors[0] ?? false"
             @change="field.handleChange"

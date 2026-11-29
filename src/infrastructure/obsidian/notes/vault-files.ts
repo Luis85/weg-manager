@@ -8,6 +8,7 @@ import {
   type PickedFile,
 } from "../../../application/notes";
 import { planNewFile, writeCommand } from "../../../application/notes/adapter";
+import { VaultReadError } from "../../../application/shell";
 import { openInTab, vaultTree } from "./vault-tree";
 
 /**
@@ -24,6 +25,15 @@ export const vaultFilesLayer = (app: App): Layer.Layer<VaultFiles> => {
 
   return Layer.succeed(VaultFiles)({
     exists: (path) => Effect.sync(() => fileAt(path) !== null),
+    read: (path) =>
+      Effect.suspend(() => {
+        const file = fileAt(path);
+        if (file === null) return Effect.succeed(undefined);
+        return Effect.tryPromise({
+          try: async () => new Uint8Array(await vault.readBinary(file)),
+          catch: (cause) => new VaultReadError({ cause }),
+        });
+      }),
     resolve: (linkpath, from) =>
       Effect.sync(
         () => app.metadataCache.getFirstLinkpathDest(linkpath, normalizePath(from))?.path,

@@ -200,4 +200,76 @@ describe("outbox", function () {
     expect(attachments).not.toContain("WEG Manager/");
     expect(await pluginProblems()).toEqual([]);
   });
+
+  it("copies each owner text only after both reviews and requires both again after an edit", async function () {
+    await copyCapture();
+    const root = browser.$(ROOT);
+    const owner = (name: string) => root.$(`[data-testid="outbox-owner-${name}"]`);
+    const german = "Die Arbeiten beginnen am Montag.";
+    const english = "Work begins on Monday.";
+    const updated = "Work starts on Monday.";
+    const reviewBoth = async (first: "de" | "en") => {
+      const second = first === "de" ? "en" : "de";
+      await expect(owner(`copy-${first}`)).toHaveAttribute("aria-disabled", "true");
+      await owner(`review-${first}`).click();
+      await expect(owner(`copy-${second}`)).toHaveAttribute("aria-disabled", "true");
+      await owner(`review-${second}`).click();
+      await expect(owner(`copy-${first}`)).not.toHaveAttribute("aria-disabled", "true");
+    };
+
+    await owner("add").click();
+    await owner("community").selectByAttribute("value", AW.id);
+    await owner("title").setValue("Hinweis zu Arbeiten");
+    await owner("facts").setValue("Die Arbeiten sind beauftragt.");
+    await owner("deadlines").setValue("Beginn am Montag.");
+    await owner("actions").setValue("Bitte Zugang freihalten.");
+    await owner("body-de").setValue(german);
+    await owner("body-en").setValue(english);
+    await root.$(`[data-testid="outbox-owner-matter"][value="${id("matter", 1)}"]`).click();
+    await owner("load-originals").click();
+    await root.$(`[data-testid="outbox-owner-attachment"][value="${ORIGINAL}"]`).click();
+    await owner("save").click();
+    await expect(owner("form")).not.toExist();
+    await owner("open").click();
+
+    await reviewBoth("de");
+    await owner("copy-de").click();
+    await browser.waitUntil(async () => (await copied()).length === 1);
+    await expect(owner("copy-en")).not.toHaveAttribute("aria-disabled", "true");
+    await owner("copy-en").click();
+    await browser.waitUntil(async () => (await copied()).length === 2);
+    expect(await copied()).toEqual([german, english]);
+
+    await owner("edit").click();
+    await owner("body-en").setValue(updated);
+    await owner("save").click();
+    await expect(owner("form")).not.toExist();
+    await owner("open").click();
+    await reviewBoth("en");
+    await owner("copy-en").click();
+    await browser.waitUntil(async () => (await copied()).length === 3);
+    expect(await copied()).toEqual([german, english, updated]);
+
+    await browser.executeObsidian(async ({ app }, path) => {
+      const file = app.vault.getFileByPath(path);
+      if (file === null) throw new Error("original is missing");
+      const previous = new Uint8Array(await app.vault.readBinary(file));
+      const changed = new Uint8Array(previous.length + 1);
+      changed.set(previous);
+      changed[previous.length] = 42;
+      await app.vault.modifyBinary(file, changed.buffer);
+    }, ORIGINAL);
+    await owner("open").click();
+    await expect(owner("copy-de")).not.toExist();
+    await owner("open").click();
+    await expect(owner("copy-de")).toHaveAttribute("aria-disabled", "true");
+    await expect(owner("copy-en")).toHaveAttribute("aria-disabled", "true");
+
+    const [path] = await filesIn("WEG Manager/Eigentümerinformationen");
+    if (path === undefined) throw new Error("owner information note is missing");
+    const saved = (await fileText(path)) ?? "";
+    expect(saved).toContain("schema: weg-manager.owner-information/v1");
+    expect(saved).not.toContain("recipient_id");
+    expect(await pluginProblems()).toEqual([]);
+  });
 });

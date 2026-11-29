@@ -67,3 +67,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-07 - Wahl, Entwurf und Versand]], [[DF-11 - Sachstand und Bewertung]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - Im „Postausgang“ gibt es einen eigenen Entwurf für den Eigentümerkreis genau einer Gemeinschaft. Die Empfängerliste bleibt Teil der manuellen Kanalübergabe.
+  - Deutsch und Englisch werden in einer gemeinsamen Markdown-Notiz bearbeitet. Fakten, Fristen und geplante Handlungen stehen daneben als gemeinsame Prüfgrundlage.
+  - Jede gespeicherte Änderung eines Sprachtexts, der gemeinsamen Prüfgrundlage oder der Anlagen setzt beide Fassungen auf „Erneut prüfen“.
+  - Der „Postausgang“ gibt das Kopieren frei, sobald der Beirat beide Fassungen ausdrücklich geprüft hat. Anschließend kann er jede Sprache separat kopieren. Die Prüfung erfolgt durch den Beirat.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterium 1: Beide Texte und die gemeinsame Prüfgrundlage stehen in einer Eigentümerinformation. Der Beirat kann sie beim Prüfen vergleichen und ausgewählte Originale öffnen. Die Gemeinschaft legt den Eigentümerkreis fest. Die personenbezogene Empfängerliste gehört zur manuellen Übergabe.
+  - Kriterium 2: Beide Prüfbelege sind an denselben Stand gebunden. Gespeicherte relevante Änderungen setzen beide zurück. Änderungen außerhalb des Plugins, einschließlich ersetzter Anlagen am selben Pfad, machen alte Prüfbelege ungültig.
+  - Kriterium 3: Zwei ausdrückliche menschliche Prüfungen geben das getrennte Kopieren frei. Der Postausgang prüft den aktuellen Stand vor jedem Kopieren und übernimmt den geprüften Text der gewählten Sprache.
+  - Tests: `tests/unit/domain/outbox/owner-information.test.ts`, `tests/unit/application/outbox/owner-information.test.ts`, `tests/dom/presentation/outbox/owner-information.test.ts`, `tests/e2e/specs/outbox.e2e.ts` und der Vertragstest für `VaultFiles`.

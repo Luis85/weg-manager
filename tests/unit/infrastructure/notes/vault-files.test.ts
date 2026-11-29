@@ -37,6 +37,21 @@ const BYTES = new Uint8Array([37, 80, 68, 70]);
 /** What every `VaultFiles` adapter promises (ADR 0007, amendment 26.11.2026). */
 const vaultFilesContract = (name: string, make: () => Fixture) => {
   describe(`VaultFiles contract: ${name}`, () => {
+    it.effect("reads the exact selected original without sharing mutable bytes", () => {
+      const fixture = make();
+      return Effect.gen(function* () {
+        const files = yield* VaultFiles;
+        const binary = new Uint8Array([0, 255, 128, 7]);
+        const path = yield* files.write("Q", "Angebot.pdf", binary);
+        const read = yield* files.read(path);
+        assert.deepStrictEqual(read, binary);
+        assert.isDefined(read);
+        read.fill(0);
+        assert.deepStrictEqual(yield* files.read(path), binary);
+        assert.isUndefined(yield* files.read("Q/Fehlt.pdf"));
+      }).pipe(Effect.provide(fixture.layer));
+    });
+
     it.effect("writes a new file into a missing folder and finds it", () => {
       const fixture = make();
       return Effect.gen(function* () {

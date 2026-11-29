@@ -7,6 +7,7 @@ import { ErrorNotice, useCommand, useMessages } from "../../shell";
 const props = defineProps<{
   choices: MessageBundlePreview["attachments"];
   selected: readonly string[];
+  testId?: string;
 }>();
 const emit = defineEmits<{ change: [paths: string[]] }>();
 const t = useMessages().outbox;
@@ -37,7 +38,7 @@ const openOriginal = (path: string) => {
           type="checkbox"
           :checked="selected.includes(item.path)"
           :value="item.path"
-          data-testid="outbox-attachment-choice"
+          :data-testid="testId ?? 'outbox-attachment-choice'"
           @change="toggle(item.path, $event)"
         />
         <span class="wm:wrap-anywhere">{{ item.path }}</span>

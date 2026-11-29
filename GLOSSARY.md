@@ -224,6 +224,15 @@ A separate draft note for selected individual message drafts of one community an
 **Outbox** (German: Postausgang):
 The view for selecting, reviewing, saving and copying message bundles.
 
+**Owner information** (German: Eigentümerinformation):
+A single draft for the owners of one community, with a German and English version and one common review basis. The board chooses the recipients when handling the message outside the plugin.
+
+**Review basis** (German: Prüfgrundlage):
+The facts, deadlines and planned actions shared by both versions of an owner information draft.
+
+**Language review** (German: Prüfung einer Sprachfassung):
+An explicit human check of one version against the common basis and the other version. Its proof belongs to the exact saved state of both texts, their basis and attachments.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

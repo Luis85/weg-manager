@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { OwnerInformationIssue } from "../../domain/outbox";
 
 export class InvalidMessageBundleError extends Schema.TaggedError<InvalidMessageBundleError>()(
   "InvalidMessageBundleError",
@@ -14,6 +15,17 @@ export class InvalidMessageBundleError extends Schema.TaggedError<InvalidMessage
   },
 ) {}
 
+export class InvalidOwnerInformationError extends Schema.TaggedError<InvalidOwnerInformationError>()(
+  "InvalidOwnerInformationError",
+  {
+    reason: Schema.Literals(["field", "scope", "attachment", "stale", "incomplete", "unreviewed"]),
+    issues: Schema.Array(OwnerInformationIssue),
+  },
+) {}
+
+type OutboxError = InvalidMessageBundleError | InvalidOwnerInformationError;
+
 export const OUTBOX_ERROR_TAGS = {
   InvalidMessageBundleError: true,
-} satisfies Record<InvalidMessageBundleError["_tag"], true>;
+  InvalidOwnerInformationError: true,
+} satisfies Record<OutboxError["_tag"], true>;

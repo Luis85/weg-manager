@@ -133,6 +133,7 @@ export class Vault
       | "getFiles"
       | "getMarkdownFiles"
       | "read"
+      | "readBinary"
       | "cachedRead"
       | "create"
       | "createBinary"
@@ -209,6 +210,10 @@ export class Vault
     return text;
   }
 
+  async readBinary(file: TFile): Promise<ArrayBuffer> {
+    return Uint8Array.from(this.textOf(file), (byte) => byte.charCodeAt(0)).buffer;
+  }
+
   /**
    * The text Obsidian keeps of the file, else `read`. Obsidian keeps a Markdown file's text (up to
    * 64 KiB) once it has read it: `read`, `process` and the metadata cache's indexing read do. So
@@ -234,9 +239,12 @@ export class Vault
     return file;
   }
 
-  /** As `create`, for a file that is no note: it keeps a text of the data's length. */
+  /** As `create`, for a file that is no note: each character stores one byte. */
   createBinary(path: string, data: ArrayBuffer): Promise<TFile> {
-    return this.create(path, "\u0000".repeat(data.byteLength));
+    return this.create(
+      path,
+      Array.from(new Uint8Array(data), (byte) => String.fromCharCode(byte)).join(""),
+    );
   }
 
   getResourcePath(file: TFile): string {

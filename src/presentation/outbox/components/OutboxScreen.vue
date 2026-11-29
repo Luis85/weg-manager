@@ -16,6 +16,7 @@ import { ErrorNotice, useMessages, useStream } from "../../shell";
 import { groupDrafts, type DraftGroup } from "../group";
 import OutboxBundleCard from "./OutboxBundleCard.vue";
 import OutboxBundleForm from "./OutboxBundleForm.vue";
+import OutboxOwnerInformation from "./OutboxOwnerInformation.vue";
 import OutboxSuggestions from "./OutboxSuggestions.vue";
 
 const t = useMessages().outbox;
@@ -75,6 +76,7 @@ const recipient = (bundle: MessageBundle) => {
         />
       </ul>
     </section>
+    <OutboxOwnerInformation :communities="communities.records" />
     <RecordSheet :title="t.compose" :state="screen">
       <template #body>
         <OutboxBundleForm

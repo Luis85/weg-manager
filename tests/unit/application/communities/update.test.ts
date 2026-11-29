@@ -54,6 +54,32 @@ const loaded = (
 
 describe("updateCommunity", () => {
   it.effect(
+    "saves a board profile for new bundles and keeps it when an older caller omits it",
+    () => {
+      const fixture = communitiesFixture();
+      return Effect.gen(function* () {
+        const original = yield* loaded(fixture);
+        const profile = {
+          board_name: "Beirat",
+          board_role: "Vertretung",
+          closing_de: "Viele Grüße",
+          closing_en: "Kind regards",
+        };
+        const written = yield* updateCommunity(original, inputOf(original, profile));
+        assert.deepInclude(written.frontmatter, profile);
+        yield* indexed;
+        const indexedCommunity = yield* first;
+        assert.deepInclude(indexedCommunity.values, profile);
+        const updated = yield* updateCommunity(
+          indexedCommunity,
+          inputOf(indexedCommunity, { kind: "Haus" }),
+        );
+        assert.deepInclude(updated.frontmatter, profile);
+      }).pipe(Effect.provide(fixture.layer));
+    },
+  );
+
+  it.effect(
     "writes the changed fields and keeps an outside change, unknown keys and the body",
     () => {
       const fixture = communitiesFixture();

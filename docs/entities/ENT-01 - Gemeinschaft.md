@@ -16,7 +16,7 @@ Die Gemeinschaft ist der eindeutige fachliche Kontext jedes Datensatzes, etwa ei
 
 ## Felder
 
-Für die Felder bis `unit_label` gilt der Dateivertrag [[DV-01 - Gemeinschaft v1]]. Die übrigen Zeilen sind Vorschläge aus dem WCS und unserem bisherigen Modell; sie gehören noch nicht zum Vertrag.
+Für die Felder bis zum Beiratsprofil gilt der Dateivertrag [[DV-01 - Gemeinschaft v1]]. Die übrigen Zeilen sind Vorschläge aus dem WCS und unserem bisherigen Modell; sie gehören noch nicht zum Vertrag.
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ Für die Felder bis `unit_label` gilt der Dateivertrag [[DV-01 - Gemeinschaft v1
 | Farbe | `color` | Text | P | Name aus der festen Palette, je Gemeinschaft verschieden. Trägt nie allein Bedeutung. |
 | Art | `kind` | Text | P | WCS-„typ“. Freier Text, eine Zeile, höchstens 50 Zeichen, mit Vorschlägen (siehe Wertelisten). Aus der Art folgt weder Rechtsform noch Befugnis. |
 | Einheitenbezeichnung | `unit_label` | Text | P | Wie die Gemeinschaft ihre Einheiten nennt, z. B. Einheiten, Stellplätze. |
+| Beiratsprofil | `board_name`, `board_role`, `closing_de`, `closing_en` | Text | O | Eigener Name, eigene Rolle und beide Grußformeln. Neue Sammelentwürfe übernehmen die Angaben der jeweiligen Gemeinschaft als Kopie ([[PBI-18 - Nachrichten je Gemeinschaft bündeln]]). |
 | Anzahl der Einheiten | `unit_count` | Zahl | O | Bisherige Angabe unseres Modells. Später aus [[ENT-24 - Einheit]] ableitbar. |
 | Anschrift | `address` | Text | O | Bisherige Angabe unseres Modells. Nur die Anlage selbst, keine Eigentümeranschriften. |
 | Sprachen der Eigentümer-Infos | `owner_languages` | Liste | O | Bisherige Angabe; Werte `de`, `en`. Eigentümertexte sind DE+EN ([[ENT-02 - Person und Rolle]]). |

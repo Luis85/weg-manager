@@ -6,7 +6,7 @@ import {
   type CommunityInput,
   type CommunityValues,
 } from "../../domain/communities";
-import { editedValues, type FormDraft } from "../../domain/notes";
+import { editedValues, formInput, type FormDraft } from "../../domain/notes";
 import { InvalidCommunityError } from "./errors";
 import { communityRecords, shownName, type Community } from "./list";
 
@@ -64,13 +64,9 @@ export const updateCommunity = (community: Community, input: CommunityInput) =>
   Effect.gen(function* () {
     const { records } = yield* communityList;
     const loaded = community.values;
-    const edited = editedValues(
-      communityType,
-      input,
-      communityValues(input),
-      community.frontmatter,
-    );
-    const values = yield* checked(input, { others: valuesOf(records), loaded }, edited);
+    const form = { ...formInput(communityType, community.frontmatter), ...input };
+    const edited = editedValues(communityType, form, communityValues(form), community.frontmatter);
+    const values = yield* checked(form, { others: valuesOf(records), loaded }, edited);
     return yield* communityRecords.update(community, values);
   });
 

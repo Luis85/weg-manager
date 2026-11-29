@@ -2,15 +2,17 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import UFormField from "@nuxt/ui/components/FormField.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
+import UTextarea from "@nuxt/ui/components/Textarea.vue";
 import { useId, useTemplateRef } from "vue";
 import type { Community } from "../../../application/communities";
+import { BOARD_PROFILE_KEYS } from "../../../domain/communities";
 import { RecordForm } from "../../notes";
 import { useCommunityForm } from "../use-community-form";
 import ColorField from "./ColorField.vue";
 
 /**
  * Creates a community or edits one (`community` set), in one form (handoff CommunityForm); the
- * state and rules are `useCommunityForm`. Every field is required, which each input says with
+ * state and rules are `useCommunityForm`. Required fields say so with
  * `aria-required` (no asterisk in its name). A failed submit puts a summary at the top and the
  * focus on the first invalid field; a conflict takes the focus to its heading. The buttons stay
  * in view at the bottom of the sheet, also at 200 % zoom. Save is never `disabled` while it may
@@ -184,5 +186,31 @@ const suggestionsId = useId();
         </UFormField>
       </template>
     </form.Field>
+    <fieldset v-if="props.community !== undefined" class="wm:flex wm:flex-col wm:gap-3">
+      <legend class="wm:font-semibold">{{ t.boardProfile }}</legend>
+      <form.Field
+        v-for="key in BOARD_PROFILE_KEYS"
+        :key="key"
+        :name="key"
+        :validators="validators(key)"
+      >
+        <template #default="{ field }">
+          <UFormField
+            :label="t.fields[key]"
+            :name="field.name"
+            :error="errorOf(key, field.state.meta)"
+          >
+            <UTextarea
+              :model-value="field.state.value"
+              :rows="key.startsWith('closing_') ? 2 : 1"
+              class="wm:w-full"
+              :data-testid="`field-${key}`"
+              @update:model-value="field.handleChange"
+              @blur="field.handleBlur"
+            />
+          </UFormField>
+        </template>
+      </form.Field>
+    </fieldset>
   </RecordForm>
 </template>

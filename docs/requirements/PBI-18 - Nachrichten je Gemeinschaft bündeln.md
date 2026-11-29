@@ -75,3 +75,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-07 - Wahl, Entwurf und Versand]], [[DF-12 - Gemeinschaftstrennung]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - Die Vorauswahl bündelt aktuelle Einzelentwürfe derselben Gemeinschaft für denselben Empfänger. Der Beirat benennt den gemeinsamen Anlass und kann einzelne Anliegen abwählen.
+  - „Postausgang“ zeigt die Vorschau und ermöglicht das Kopieren. Jeder gespeicherte Sammelentwurf ist eine eigene Markdown-Notiz mit Verweisen auf die Einzelentwürfe.
+  - Zur Auswahl stehen vorhandene Originale aus Quellen der enthaltenen Vorgänge derselben Gemeinschaft. Jede Anlage wird einzeln ausgewählt. Die Kopierliste enthält die ausgewählten Anlagen.
+  - Name, Rolle und Grußformeln auf Deutsch und Englisch werden je Gemeinschaft in deren Einstellungen gepflegt. Neue Sammelentwürfe übernehmen den aktuellen Stand als Kopie.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterien 1 und 2: Der Postausgang schlägt Gruppen aus aktuellen Einzelentwürfen vor. Der Beirat benennt den Anlass und wählt die enthaltenen Anliegen und Originale. Die Vorschau zeigt Text, Empfänger und Anlagen.
+  - Kriterium 3: Zwei Kopieraktionen übertragen den geprüften Text und die ausgewählten Dateinamen. Vor der Übergabe prüft das Plugin Fassung, Empfänger und Herkunft gegen den aktuellen Vault.
+  - Kriterium 4: Das optionale Beiratsprofil wird in der jeweiligen Gemeinschaft bearbeitet. Neue Sammelentwürfe speichern eine Kopie einschließlich der beiden Grußformeln. Entwürfe und Versanddokumentation behalten ihre eigene Fassung.
+  - Tests: `tests/unit/domain/outbox/`, `tests/unit/application/outbox/`, `tests/dom/presentation/outbox/` und `tests/e2e/specs/outbox.e2e.ts`. Die allgemeine Ausgabeprüfung gehört zu PBI-28. Übersetzte Texte und tatsächlicher Versand folgen in PBI-19 und PBI-20.

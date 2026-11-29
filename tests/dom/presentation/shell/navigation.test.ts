@@ -367,7 +367,7 @@ describe("the app frame", () => {
     expect(without.querySelector("[data-testid=frame-context]")).toBeNull();
   });
 
-  it("starts on the settings, after week, matters and contacts as in the sitemap, with the switch in the context area", async () => {
+  it("starts on settings after the feature entries, with the switch in the context area", async () => {
     const { runtime } = make();
     const root = newRoot();
     closes.push(mountApp(root, runtime));
@@ -375,10 +375,12 @@ describe("the app frame", () => {
     expect(navButtons(root).map((button) => button.textContent.trim())).toEqual([
       "Woche",
       "Vorgänge",
+      "Postausgang",
       "Kontakte",
       "Einstellungen",
     ]);
     expect(navButtons(root).map((button) => button.getAttribute("aria-current"))).toEqual([
+      null,
       null,
       null,
       null,
@@ -407,7 +409,7 @@ describe("the app frame", () => {
     } as const);
     closes.push(mountApp(root, runtime, { navigation }));
     await settle();
-    const settings = () => navButtons(root)[3] as HTMLButtonElement;
+    const settings = () => navButtons(root).at(-1) as HTMLButtonElement;
     expect(settings().textContent.trim()).toBe("Einstellungen");
     expect(settings().getAttribute("aria-current")).toBe("page");
     expect(barred(settings())).toBe(true);
@@ -425,6 +427,7 @@ describe("the app frame", () => {
     expect(navButtons(root).map((button) => button.textContent.trim())).toEqual([
       "Week",
       "Matters",
+      "Outbox",
       "Contacts",
       "Settings",
     ]);

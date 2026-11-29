@@ -527,6 +527,12 @@ The generated notes refer to the decision, confirmation revision, timestamp and 
 
 The Week and To-do views derive the state of each generated record from its source decision. A reopened decision calls its current follow-up back for review. New confirmation or withdrawal makes earlier follow-up superseded. The note body and its history stay available.
 
+## Outbox
+
+PBI-18 adds the `outbox` module and route. It groups current individual message drafts by community and recipient. The board names the occasion, chooses the individual drafts and reviews the assembled text. The attachment picker resolves the current originals of sources linked to the included matters. Each attachment is selected explicitly.
+
+A saved `weg-manager.message-bundle/v1` note stores the chosen sources, recipient, body, attachment paths and a copy of the community's optional board profile ([DV-09](../contracts/DV-09%20-%20Sammelentwurf%20v1.md)). Creating a bundle uses the existing decision permit to check that the sources are still current, and a stable preview identity to make retry idempotent. The Clipboard port transfers the reviewed text and the selected attachment names in separate actions. The community profile is edited in the community form.
+
 ## Repository layout
 
 | Where | What |

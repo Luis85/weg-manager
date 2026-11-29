@@ -7,6 +7,7 @@ entities:
   - "[[docs/entities/ENT-01 - Gemeinschaft]]"
 requirements:
   - "[[PBI-56 - Gemeinschaften als Notizen anlegen, bearbeiten und wechseln]]"
+  - "[[PBI-18 - Nachrichten je Gemeinschaft bündeln]]"
 ---
 
 # DV-01 · Dateivertrag Gemeinschaft (`weg-manager.community/v1`)
@@ -31,7 +32,7 @@ Darunter darf beliebiger Text stehen. Er gehört dem Menschen.
 
 ## Schlüssel
 
-Alle Schlüssel sind Pflicht. Ein leerer Wert (wie Obsidian ihn beim Leeren einer Eigenschaft schreibt) zählt als fehlend.
+Die Identität und Einordnung der Gemeinschaft sind Pflicht. Die Angaben des Beiratsprofils sind freiwillig. Ein leerer Wert zählt als fehlend.
 
 | Schlüssel | Typ | Regel | Beispiel |
 | --- | --- | --- | --- |
@@ -42,6 +43,12 @@ Alle Schlüssel sind Pflicht. Ein leerer Wert (wie Obsidian ihn beim Leeren eine
 | `color` | Text | Ein Name der Palette: `teal`, `violet`, `blue`, `rust`, `slate`, `amber`, `pink`, `olive`. Jede Gemeinschaft eine andere Farbe. Die Farbtöne je Theme legt das Plugin fest. `cyan` war bis 22.11.2026 ein Name der Palette und gilt jetzt als unbekannt (`color.unknown`): das Plugin ersetzt ihn nicht von selbst, der Mensch wählt eine Farbe und speichert neu. | `teal` |
 | `kind` | Text | Die Art in eigenen Worten. Eine Zeile, nicht leer, höchstens 50 Zeichen. Aus ihr folgt weder Rechtsform noch Befugnis. | `WEG`, `Tiefgarage` |
 | `unit_label` | Text | Wie die Gemeinschaft ihre Einheiten nennt. Eine Zeile, nicht leer, höchstens 50 Zeichen. | `Einheiten`, `Stellplätze` |
+| `board_name` | Text, optional | Eigener Name für neue Entwürfe, eine Zeile mit höchstens 100 Zeichen. | |
+| `board_role` | Text, optional | Eigene Rolle für neue Entwürfe, eine Zeile mit höchstens 100 Zeichen. | `Beirat` |
+| `closing_de` | Text, optional | Deutsche Grußformel. | `Viele Grüße` |
+| `closing_en` | Text, optional | Englische Grußformel. | `Kind regards` |
+
+Das Beiratsprofil wird in den Einstellungen der jeweiligen Gemeinschaft gepflegt. Neue Sammelentwürfe speichern eine Kopie der vorhandenen Angaben. Ältere Gemeinschaftsnotizen ohne Profil bleiben gültig. Siehe [[DV-09 - Sammelentwurf v1]].
 
 ## Identität und Version
 
@@ -60,7 +67,7 @@ Alle Schlüssel sind Pflicht. Ein leerer Wert (wie Obsidian ihn beim Leeren eine
 
 ## Was das Plugin schreibt
 
-- Beim Anlegen: `schema`, `id` und die fünf Felder in dieser Reihenfolge, der Text darunter leer.
+- Beim Anlegen: `schema`, `id` und die angegebenen Felder in dieser Reihenfolge, der Text darunter leer.
 - Beim Speichern nur die Felder, die der Mensch im Formular geändert hat. Ein Feld, das er nicht angefasst hat, bleibt, wie es in der Notiz steht, auch mit Leerzeichen am Anfang oder Ende; ein geändertes Feld schreibt das Plugin ohne sie. Wurde ein Feld inzwischen außerhalb des Plugins geändert, gilt die Änderung des Feldes, das nur eine Seite geändert hat. Haben beide Seiten dasselbe Feld verschieden geändert, schreibt das Plugin nichts und lässt den Menschen je Feld wählen ([[DF-23 - Externe Bearbeitung ohne stilles Überschreiben]]).
 - Unbekannte Schlüssel, ihre Reihenfolge und der Text unter dem Frontmatter bleiben unverändert.
 - Das Plugin ändert nur die Zeilen der Schlüssel, die es schreibt. Kommentare, Anführungszeichen und Zahlenformen (`01067`), die Zeilenenden (LF oder CRLF) und ein BOM am Dateianfang bleiben, wie sie sind. Ein Frontmatter, das es so nicht ändern kann (etwa mit Ankern oder in einer Zeile `{…}`), schreibt es nicht und sagt es dem Menschen.
@@ -72,7 +79,7 @@ Alle Schlüssel sind Pflicht. Ein leerer Wert (wie Obsidian ihn beim Leeren eine
 
 ## Was Menschen und Agenten ändern dürfen
 
-- `name`, `short_code`, `color`, `kind` und `unit_label` nach den Regeln oben.
+- Die Felder für Name, Kürzel, Farbe, Art, Einheitenbezeichnung und Beiratsprofil nach den Regeln oben.
 - Dateiname und Ordner frei; die Notiz bleibt dieselbe Gemeinschaft.
 - Den Text unter dem Frontmatter frei, und eigene zusätzliche Schlüssel.
 - Neue Gemeinschaften, mit einer neuen `id` und einem Kürzel, das noch keine andere Gemeinschaft hat.

@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { fitsFileName, trimmedValues, type FormDraft, type FormInput } from "../notes";
 import {
+  BOARD_PROFILE_KEYS,
   COMMUNITY_COLORS,
   communityType,
   type CommunityColor,
@@ -9,7 +10,10 @@ import {
 } from "./community-type";
 
 /** What the community form holds: the text of each field as typed. */
-export type CommunityInput = FormInput<CommunityFields>;
+type BoardProfileKey = (typeof BOARD_PROFILE_KEYS)[number];
+type CommunityForm = FormInput<CommunityFields>;
+export type CommunityInput = Omit<CommunityForm, BoardProfileKey> &
+  Partial<Pick<CommunityForm, BoardProfileKey>>;
 
 /** The values a form saves: trimmed, blank as unset, the short code upper-case. */
 export type CommunityDraft = FormDraft<CommunityFields>;
@@ -23,6 +27,8 @@ const PlainIssueCode = Schema.Literals([
   "color.taken",
   "kind.invalid",
   "unit-label.invalid",
+  "board-profile.invalid",
+  "field.text",
 ]);
 
 /**
@@ -82,7 +88,13 @@ export const normalizeShortCode = (value: string): string => value.trim().toUppe
 
 /** The values a form saves from what it holds: every text trimmed, the short code upper-case. */
 export const communityValues = (input: CommunityInput): CommunityDraft => {
-  const values = trimmedValues(input);
+  const values = trimmedValues({
+    board_name: "",
+    board_role: "",
+    closing_de: "",
+    closing_en: "",
+    ...input,
+  });
   return { ...values, short_code: values.short_code?.toUpperCase() };
 };
 

@@ -21,11 +21,21 @@ const decode = (frontmatter: Record<string, unknown>) =>
   communityType.decode({ path: PATH, frontmatter });
 
 describe("the community note type (weg-manager.community/v1)", () => {
-  it("is version 1 of `community` with the five keys in file order, filed in Gemeinschaften", () => {
+  it("is version 1 of `community` with its keys in file order, filed in Gemeinschaften", () => {
     expect(communityType.type).toBe("community");
     expect(communityType.version).toBe(1);
     expect(communityType.folder).toBe("Gemeinschaften");
-    expect(communityType.keys).toEqual(["name", "short_code", "color", "kind", "unit_label"]);
+    expect(communityType.keys).toEqual([
+      "name",
+      "short_code",
+      "color",
+      "kind",
+      "unit_label",
+      "board_name",
+      "board_role",
+      "closing_de",
+      "closing_en",
+    ]);
   });
 
   it("has the fixed palette of eight English colour names", () => {

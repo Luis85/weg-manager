@@ -76,6 +76,15 @@ describe("selectedCommunity: the selection rule", () => {
 const ok = (id: string | undefined) => ({ id, issues: [] });
 
 describe("selectableIds: the communities the rule may select", () => {
+  it("keeps a community selectable when only its optional board profile needs repair", () => {
+    expect(
+      selectableIds([
+        { id: "community-a", issues: [{ key: "board_name", code: "board-profile.invalid" }] },
+        { id: "community-b", issues: [{ key: "name", code: "name.invalid" }] },
+      ]),
+    ).toEqual(["community-a"]);
+  });
+
   it("is each community without an issue, once, in the list's order", () => {
     expect(selectableIds([ok("community-b"), ok("community-a"), ok("community-b")])).toEqual([
       "community-b",

@@ -23,13 +23,16 @@ export const NAME_MAX_LENGTH = 100;
 /** The longest kind and unit label. */
 export const LABEL_MAX_LENGTH = 50;
 
+export const BOARD_PROFILE_KEYS = ["board_name", "board_role", "closing_de", "closing_en"] as const;
+const boardIdentity = text({ schema: lineOfText(NAME_MAX_LENGTH), issue: "board-profile.invalid" });
+
 /** Two to five upper-case letters A–Z or digits (PBI-56). */
 const SHORT_CODE_PATTERN = /^[A-Z0-9]{2,5}$/;
 
 /**
  * The community note, `weg-manager.community/v1` (ADR 0007, PBI-56; contract page
- * `docs/contracts/DV-01 - Gemeinschaft v1.md`). Every field is required: a community has a
- * name, a short code, a colour, a kind and a unit label. Each broken value reports its own code.
+ * `docs/contracts/DV-01 - Gemeinschaft v1.md`). Identity and classification are required.
+ * The board profile is optional and used to create new message bundles.
  * New notes go to `<rootFolder>/Gemeinschaften/`.
  */
 export const communityType = defineNoteType({
@@ -49,6 +52,10 @@ export const communityType = defineNoteType({
     unit_label: required(
       text({ schema: lineOfText(LABEL_MAX_LENGTH), issue: "unit-label.invalid" }),
     ),
+    board_name: boardIdentity,
+    board_role: boardIdentity,
+    closing_de: text(),
+    closing_en: text(),
   },
   migrations: {},
 });

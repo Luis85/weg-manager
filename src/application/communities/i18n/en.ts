@@ -28,7 +28,12 @@ export const communitiesEn: CommunitiesCatalog = {
     color: "Color",
     kind: "Kind",
     unit_label: "Unit label",
+    board_name: "Board member name",
+    board_role: "Board role",
+    closing_de: "German closing",
+    closing_en: "English closing",
   },
+  boardProfile: "Board profile for new message bundles",
   noShortCode: "?",
   shortCodeHint: "2–5 letters or digits, e.g. AW.",
   unitLabelHelp: "What the units are called, e.g. units or parking spaces.",
@@ -74,6 +79,7 @@ export const communitiesEn: CommunitiesCatalog = {
   },
   issues: {
     "name.invalid": (_, label) => oneLine(label, NAME_MAX_LENGTH),
+    "board-profile.invalid": (_, label) => oneLine(label, NAME_MAX_LENGTH),
     "name.too-long": (_, label) =>
       `“${label}” makes a file name that is too long, because some characters take more space. Shorten the name.`,
     "short-code.invalid": () => "The short code needs 2–5 letters (A–Z) or digits.",

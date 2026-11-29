@@ -1,5 +1,6 @@
 // The public face of the communities domain (ADR 0006): other modules and layers import only this.
 export {
+  BOARD_PROFILE_KEYS,
   COMMUNITY_COLORS,
   LABEL_MAX_LENGTH,
   NAME_MAX_LENGTH,

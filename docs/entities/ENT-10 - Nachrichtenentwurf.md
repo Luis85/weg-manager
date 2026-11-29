@@ -16,7 +16,7 @@ Die prüfbare Fassung einer vorgesehenen externen Nachricht. Das WCS führt den 
 
 ## Felder
 
-[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Absender, Sprachfassungen, Anlagen und Versanddokumentation sind spätere Schritte.
+[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Der Sammelentwurf im „Postausgang“ hat mit [[DV-09 - Sammelentwurf v1]] einen eigenen Dateivertrag. Übersetzte Sprachfassungen und Versanddokumentation sind spätere Schritte.
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
@@ -43,6 +43,10 @@ Die prüfbare Fassung einer vorgesehenen externen Nachricht. Das WCS führt den 
 ## Erster Schnitt zu PBI-17
 
 Pro Entscheidung, Bestätigungsstand und ausdrücklich gewähltem Empfänger entsteht höchstens eine Entwurfsnotiz. Der Text gehört zur tatsächlich gewählten Option. Die interne Kontextnotiz wird im To-do festgehalten. Beim Wiederöffnen der Entscheidung ist der Text prüfbedürftig. Eine neue Bestätigung oder die Rücknahme macht die alte Fassung überholt.
+
+## Sammelentwurf aus PBI-18
+
+Der Beirat gruppiert aktuelle Einzelentwürfe derselben Gemeinschaft und desselben Empfängers unter einem benannten Anlass. Er kann Einträge abwählen und Originale aus Quellen der enthaltenen Vorgänge einzeln auswählen. Der Sammelentwurf speichert den geprüften Text, seine Einzelentwürfe, die gewählten Anlagen und eine Kopie des Beiratsprofils der Gemeinschaft. Der „Postausgang“ zeigt den Text und die Anlagenliste für die manuelle Weitergabe.
 
 ## Beziehungen
 

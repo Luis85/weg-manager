@@ -27,7 +27,12 @@ export const communitiesDe: CommunitiesCatalog = {
     color: "Farbe",
     kind: "Art",
     unit_label: "Einheitenbezeichnung",
+    board_name: "Name des Beirats",
+    board_role: "Rolle des Beirats",
+    closing_de: "Grußformel auf Deutsch",
+    closing_en: "Grußformel auf Englisch",
   },
+  boardProfile: "Beiratsprofil für neue Sammelentwürfe",
   noShortCode: "?",
   shortCodeHint: "2 bis 5 Buchstaben oder Ziffern, z. B. AW.",
   unitLabelHelp: "Wie die Einheiten heißen, z. B. Einheiten oder Stellplätze.",
@@ -73,6 +78,7 @@ export const communitiesDe: CommunitiesCatalog = {
   },
   issues: {
     "name.invalid": (_, label) => oneLine(label, NAME_MAX_LENGTH),
+    "board-profile.invalid": (_, label) => oneLine(label, NAME_MAX_LENGTH),
     "name.too-long": (_, label) =>
       `„${label}“ ergibt einen zu langen Dateinamen, weil manche Zeichen mehr Platz brauchen. Kürze den Namen.`,
     "short-code.invalid": () => "Das Kürzel braucht 2 bis 5 Buchstaben (A–Z) oder Ziffern.",

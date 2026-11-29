@@ -87,6 +87,16 @@ export const lineOfText = (max: number) =>
     ),
   );
 
+/** A whole UTC moment, accepting seconds with or without three decimal places. */
+export const utcMoment = Schema.String.check(
+  Schema.makeFilter((value: string) => {
+    const time = Date.parse(value);
+    if (!Number.isFinite(time)) return false;
+    const formatted = new Date(time).toISOString();
+    return value === formatted || value === formatted.replace(/\.000Z$/, "Z");
+  }),
+);
+
 /** Free text, kept as the user wrote it. */
 export const text = fieldKind("text", Schema.String);
 

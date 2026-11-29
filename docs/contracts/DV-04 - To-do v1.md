@@ -7,6 +7,7 @@ entities:
   - "[[docs/entities/ENT-12 - To-do]]"
 requirements:
   - "[[PBI-10 - Eigenes To-do nachhalten]]"
+  - "[[PBI-17 - Folgearbeit aus Entscheidungen vorbereiten]]"
 ---
 
 # DV-04 · Dateivertrag To-do (`weg-manager.todo/v1`)
@@ -47,11 +48,16 @@ Reihenfolge beim Anlegen wie in der Tabelle.
 | `due_on` | Datum, optional | `JJJJ-MM-TT`: wann der Schritt fällig ist. | `2026-11-30` |
 | `follow_up_on` | Datum, optional | `JJJJ-MM-TT`: Wiedervorlage. Pflicht bei `status: waiting`. | `2026-12-03` |
 | `reason` | Text, optional | Eine Zeile, höchstens 300 Zeichen. Pflicht bei `waiting` (worauf gewartet wird) und `dropped` (warum der Schritt entfällt). | |
+| `decision_card_id` | Text, optional | ID der erzeugenden Entscheidungskarte ([[DV-07 - Entscheidungskarte v1]]). | |
+| `decision_confirmed_at` | Text, optional | UTC-Zeitpunkt des Bestätigungsstands. | |
+| `decision_revision` | Zahl, optional | Bestätigungsnummer, für eine ältere Bestätigung ohne Nummer `0`. | `1` |
+| `decision_choice` | Text, optional | Kennung der ausdrücklich gewählten Option. | `option_2` |
+| `decision_context` | Text, optional | Interne Kontextnotiz des Beirats. | |
 
 ## Identität und Version
 
 - Die Identität ist allein `id`.
-- Ein To-do wird nie gelöscht; ein überholtes steht auf `dropped`.
+- To-dos bleiben in der Historie. Manuell entfallene To-dos stehen auf `dropped`. Bei erzeugter Folgearbeit leitet die Ansicht den Prüfstand aus der verknüpften Entscheidung ab.
 - `v1` ist die Version dieses Vertrags; eine Notiz mit höherer Version zeigt das Plugin schreibgeschützt.
 
 ## Ablage und Dateiname

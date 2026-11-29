@@ -35,7 +35,14 @@ export const decisionCardList = cards.list;
 export const decisionCardListChanges = cards.changes;
 
 /** New drafts cannot include a choice, confirmation date or scheduled review. */
-const NEW_CARD_STATE = { status: "open", choice: "", note: "", decided_at: "", review_on: "" };
+const NEW_CARD_STATE = {
+  status: "open",
+  choice: "",
+  note: "",
+  decided_at: "",
+  review_on: "",
+  confirmation_revision: undefined,
+};
 
 type PendingCard = {
   readonly row: DecisionCard;
@@ -64,7 +71,11 @@ const reconcile = (pending: PendingCards, records: readonly DecisionCard[]): voi
 
 class DecisionCardWrites extends Context.Service<
   DecisionCardWrites,
-  { readonly lock: Semaphore.Semaphore; readonly pending: PendingCards }
+  {
+    readonly lock: Semaphore.Semaphore;
+    readonly pending: PendingCards;
+    readonly preparedNotes: Map<string, Note>;
+  }
 >()("weg-manager/application/DecisionCardWrites") {}
 
 export const decisionCardWritesLayer = Layer.effect(
@@ -79,7 +90,7 @@ export const decisionCardWritesLayer = Layer.effect(
         }),
       ),
     );
-    return { lock, pending };
+    return { lock, pending, preparedNotes: new Map<string, Note>() };
   }),
 );
 
@@ -325,13 +336,18 @@ const findActionCard = (
     return found;
   });
 
-/** Writes action metadata with the same lock and latest known path as a content edit. */
-export const writeDecisionCardAction = (
+type LockedDecisionCard = {
+  readonly path: string;
+  readonly remember: (note: Note) => void;
+  readonly preparedNotes: Map<string, Note>;
+};
+
+/** Shares one permit and association check across decision actions and follow-up writes. */
+export const withDecisionCardWrite = <A, E, R>(
   card: DecisionCard,
-  patch: FrontmatterPatch,
-  selectedFields: readonly string[] = [],
+  use: (locked: LockedDecisionCard) => Effect.Effect<A, E, R>,
 ) =>
-  DecisionCardWrites.use(({ lock, pending }) =>
+  DecisionCardWrites.use(({ lock, pending, preparedNotes }) =>
     lock.withPermit(
       Effect.gen(function* () {
         const { community_id, matter_ids } = card.values;
@@ -342,13 +358,28 @@ export const writeDecisionCardAction = (
         const records = yield* indexedCards;
         const found = yield* findActionCard(card, matter_ids, pending, records);
         const indexed = records.find((row) => row.id === card.id);
-        const store = yield* NoteStore;
-        return yield* Effect.uninterruptible(
-          Effect.tap(
-            store.update(found.path, guardAction(card.frontmatter, patch, selectedFields)),
-            (note) => Effect.sync(() => rememberAll(pending, matter_ids, note, indexed)),
-          ),
-        );
+        return yield* use({
+          path: found.path,
+          preparedNotes,
+          remember: (note) => rememberAll(pending, matter_ids, note, indexed),
+        });
       }),
+    ),
+  );
+
+/** Writes action metadata with the same lock and latest known path as a content edit. */
+export const writeDecisionCardAction = (
+  card: DecisionCard,
+  patch: FrontmatterPatch,
+  selectedFields: readonly string[] = [],
+) =>
+  withDecisionCardWrite(card, ({ path, remember: rememberWritten }) =>
+    NoteStore.use((store) =>
+      Effect.uninterruptible(
+        Effect.tap(
+          store.update(path, guardAction(card.frontmatter, patch, selectedFields)),
+          (note) => Effect.sync(() => rememberWritten(note)),
+        ),
+      ),
     ),
   );

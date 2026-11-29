@@ -3,6 +3,7 @@ import USkeleton from "@nuxt/ui/components/Skeleton.vue";
 import { computed, shallowRef } from "vue";
 import type { Contact } from "../../../application/contacts";
 import { todoList, todoListChanges, type Matter } from "../../../application/matters";
+import { decisionCardList, decisionCardListChanges } from "../../../application/week";
 import {
   clarificationList,
   todoGroup,
@@ -12,6 +13,7 @@ import {
 } from "../../../domain/matters";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
 import { ErrorNotice, useMessages, useStream } from "../../shell";
+import { todoDecisionOrigin } from "../decision-todos";
 import ClarificationList from "./ClarificationList.vue";
 import TodoCard from "./TodoCard.vue";
 import TodoForm from "./TodoForm.vue";
@@ -34,6 +36,14 @@ const props = defineProps<{
 
 const t = useMessages().matters.todos;
 const list = useStream(todoList, todoListChanges);
+const decisions = useStream(decisionCardList, decisionCardListChanges);
+const cards = computed(() => new Map(decisions.value.records.map((card) => [card.id, card])));
+const origin = (todo: (typeof list.value.records)[number]) => todoDecisionOrigin(todo, cards.value);
+const actionable = (todo: (typeof list.value.records)[number]) => {
+  const state = origin(todo)?.state;
+  return state === undefined || state === "current";
+};
+const active = computed(() => list.value.records.filter(actionable));
 const root = shallowRef<HTMLElement>();
 const screen = useRecordScreen({ type: todoType, list: () => list.value, root: () => root.value });
 const { folder, loading, loadingShown, failure, retry, editing, edit, saved, close } = screen;
@@ -50,7 +60,7 @@ const addFor = (matter: Matter) => {
 const ORDER: readonly TodoGroup[] = ["overdue", "week", "later"];
 const grouped = computed(() => {
   const groups = new Map<TodoGroup, typeof list.value.records>();
-  for (const todo of list.value.records) {
+  for (const todo of active.value) {
     const group = todoGroup(todo.values, props.today);
     groups.set(group, [...(groups.get(group) ?? []), todo]);
   }
@@ -63,7 +73,17 @@ const shownGroups = computed(() =>
   }),
 );
 const closed = computed(() => grouped.value.get("closed") ?? []);
-const unclear = computed(() => clarificationList(props.matters, list.value.records));
+const archived = computed(() =>
+  [
+    { id: "todos-closed", label: t.groups.closed, todos: closed.value },
+    {
+      id: "todos-follow-up-history",
+      label: t.followUpHistory,
+      todos: list.value.records.filter((todo) => !actionable(todo)),
+    },
+  ].filter((group) => group.todos.length > 0),
+);
+const unclear = computed(() => clarificationList(props.matters, active.value));
 const loadingVisible = computed(() => loading.value && loadingShown.value);
 const empty = computed(() => list.value.ready && list.value.records.length === 0);
 const sheetTitle = computed(() =>
@@ -101,22 +121,24 @@ const sheetTitle = computed(() =>
           :todo="todo"
           :numbers="numbers"
           :contact-names="contactNames"
+          :decision="origin(todo)"
           :data-card-key="cardKey(todo)"
           @edit="edit(todo)"
         />
       </ul>
     </section>
-    <details v-if="closed.length > 0" data-testid="todos-closed">
+    <details v-for="part in archived" :key="part.id" :data-testid="part.id">
       <summary class="wm:cursor-pointer wm:text-sm wm:font-semibold">
-        {{ t.groups.closed }} ({{ closed.length }})
+        {{ part.label }} ({{ part.todos.length }})
       </summary>
       <ul class="wm:mt-2 wm:flex wm:flex-col wm:gap-2">
         <TodoCard
-          v-for="todo in closed"
+          v-for="todo in part.todos"
           :key="cardKey(todo)"
           :todo="todo"
           :numbers="numbers"
           :contact-names="contactNames"
+          :decision="origin(todo)"
           :data-card-key="cardKey(todo)"
           @edit="edit(todo)"
         />

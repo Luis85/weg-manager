@@ -1,6 +1,6 @@
 import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
-import { community, fileText, writeNote } from "../communities";
+import { community, filesIn, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
 import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
 import { de } from "../texts";
@@ -165,6 +165,70 @@ describe("week", function () {
     expect(deferred).toContain("status: deferred");
     expect(deferred).toContain(`review_on: ${reviewOn}`);
     expect(await fileText(matter)).toBe(before);
+  });
+
+  it("previews follow-up for the actual choice and writes a local draft on request", async function () {
+    const root = browser.$(ROOT);
+    const field = (name: string) => root.$(`[data-testid="decision-follow-up${name}"]`);
+    const cardPath = "WEG Manager/Entscheidungskarten/Lampe ersetzt.md";
+    const deferred = (await fileText(cardPath)) ?? "";
+    expect(deferred).toContain("status: deferred");
+    const cardId = deferred.match(/^id: (decision-card-[a-f0-9-]+)$/m)?.[1];
+    await writeNote(
+      cardPath,
+      deferred
+        .replace(/^review_on: .*\r?\n/m, "")
+        .replace("choice: option_1", "choice: option_2")
+        .replace(
+          "status: deferred",
+          lines(
+            "option_2_label: Angebot prüfen",
+            "option_2_detail: Bitte lege das Angebot zur Prüfung vor.",
+            "option_2_consequences: Die Kosten werden geklärt.",
+            "recommendation: option_1",
+            "status: decided",
+          ).trimEnd(),
+        ),
+    );
+    const history = root.$("[data-testid=decision-history] [data-decision-id]");
+    await expect(history).toHaveText(
+      expect.stringContaining(de.week.decisionAction.states.decided),
+    );
+    await history.$("[data-testid=decision-review]").click();
+    await field("").click();
+    await expect(field("-todo")).toHaveText(expect.stringContaining("Angebot prüfen"));
+    await field("-message").click();
+    await field("-recipient").selectByAttribute("value", MANAGER);
+    await expect(field("-message-body")).toHaveValue("Bitte lege das Angebot zur Prüfung vor.");
+    await field("-stage").click();
+
+    const todoFolder = "WEG Manager/To-dos";
+    const draftFolder = "WEG Manager/Nachrichtenentwürfe";
+    expect(await filesIn(todoFolder)).toEqual([]);
+    expect(await filesIn(draftFolder)).toEqual([]);
+    await field("-prepare").click();
+    await expect(field("-result")).toBeDisplayed();
+    const [todo] = await filesIn(todoFolder);
+    const [draft] = await filesIn(draftFolder);
+    if (todo === undefined || draft === undefined) throw new Error("follow-up notes are missing");
+    const todoText = await fileText(todo);
+    expect(todoText).toContain(`decision_card_id: ${cardId}`);
+    expect(todoText).toContain("decision_choice: option_2");
+    const draftText = (await fileText(draft)) ?? "";
+    expect(draftText).toContain("schema: weg-manager.message-draft/v1");
+    expect(draftText).toContain(`decision_card_id: ${cardId}`);
+    expect(draftText).toContain(MANAGER);
+    expect(draftText).toContain("Bitte lege das Angebot zur Prüfung vor.");
+    expect(draftText).not.toContain("Zuerst den Termin klären.");
+
+    await history.$("[data-testid=decision-review]").click();
+    await root.$("[data-testid=decision-withdraw]").click();
+    const withdraw = root.$("[data-testid=decision-withdraw-confirm]");
+    await withdraw.click();
+    await expect(withdraw).not.toExist();
+    expect(await fileText(cardPath)).toContain("status: withdrawn");
+    expect(await fileText(todo)).toBe(todoText);
+    expect(await fileText(draft)).toBe(draftText);
   });
 
   it("logged no error or warning from the plugin and no uncaught error", async function () {

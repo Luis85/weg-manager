@@ -49,12 +49,13 @@ const {
   done: (id) => emit("done", id),
 });
 const communityChoices = [{ value: "", label: t.form.choose }, ...props.communities];
+const linkedFollowUp = props.todo?.values.decision_card_id !== undefined;
 /** The choices beside the title, in file order. */
 const choices = [
-  { key: "community_id", options: () => communityChoices },
-  { key: "matter_id", options: () => matterChoices.value },
-  { key: "responsible", options: () => responsible.value },
-  { key: "status", options: () => statuses },
+  { key: "community_id", options: () => communityChoices, locked: linkedFollowUp },
+  { key: "matter_id", options: () => matterChoices.value, locked: linkedFollowUp },
+  { key: "responsible", options: () => responsible.value, locked: false },
+  { key: "status", options: () => statuses, locked: false },
 ] as const;
 const dates = ["due_on", "follow_up_on"] as const;
 </script>
@@ -98,11 +99,13 @@ const dates = ["due_on", "follow_up_on"] as const;
           :options="item.options()"
           :error="errorOf(item.key, field.state.meta)"
           :test-id="`todo-${item.key}`"
+          :disabled="item.locked"
           @change="field.handleChange"
           @blur="field.handleBlur"
         />
       </template>
     </form.Field>
+    <p v-if="linkedFollowUp" class="wm:text-xs wm:text-muted">{{ t.form.inheritedAssociation }}</p>
     <p class="wm:text-xs wm:text-muted">{{ t.form.statusHint }}</p>
     <div class="wm:grid wm:grid-cols-1 wm:gap-4 wm:sm:grid-cols-2">
       <form.Field v-for="key in dates" :key="key" :name="key" :validators="validators(key)">

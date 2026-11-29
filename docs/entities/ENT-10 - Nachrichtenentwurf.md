@@ -16,10 +16,12 @@ Die prüfbare Fassung einer vorgesehenen externen Nachricht. Das WCS führt den 
 
 ## Felder
 
+[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Absender, Sprachfassungen, Anlagen und Versanddokumentation sind spätere Schritte.
+
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
 | Technische Identität | `id` | Text | P | `message-draft-<uuid>` nach [[docs/adr/0007-vault-data-access.md\|ADR 0007]]. |
-| Schema | `schema` | Text | P | `weg-manager.message-draft/v1` (vorgeschlagen). |
+| Schema | `schema` | Text | P | `weg-manager.message-draft/v1`. Siehe [[DV-08 - Nachrichtenentwurf v1]]. |
 | Gemeinschaft | `community_id` | Text | P | Genau eine Gemeinschaft. |
 | Anlass | `decision_card_id`, `matter_ids` | Text, Liste | O | Bezug zur Entscheidungskarte und ihrer Wahl und Notiz, zu den Vorgängen. |
 | Empfänger | `recipient_ids` | Liste | P | Personen mit Rolle oder ein Verteiler ([[ENT-02 - Person und Rolle]]). |
@@ -37,6 +39,10 @@ Die prüfbare Fassung einer vorgesehenen externen Nachricht. Das WCS führt den 
 ## Wertelisten
 
 **Prüfstand (geschlossen, Vorschlag):** ungeprüft (`unreviewed`), geprüft (`reviewed`), erneut zu prüfen (`needs_review`), überholt (`superseded`).
+
+## Erster Schnitt zu PBI-17
+
+Pro Entscheidung, Bestätigungsstand und ausdrücklich gewähltem Empfänger entsteht höchstens eine Entwurfsnotiz. Der Text gehört zur tatsächlich gewählten Option. Die interne Kontextnotiz wird im To-do festgehalten. Beim Wiederöffnen der Entscheidung ist der Text prüfbedürftig. Eine neue Bestätigung oder die Rücknahme macht die alte Fassung überholt.
 
 ## Beziehungen
 
@@ -68,7 +74,7 @@ Laut [[Research - IST-Ablauf des Pilot-Beirats (Storymap)]] ist der Schritt von 
 
 ## Offene Punkte
 
-- **O-ENT10-1:** Eigene Note oder Textfelder an Karte und To-do (WCS-Form)? Bei mehreren Empfängern und zwei Sprachen spricht viel für eine eigene Note.
+- **O-ENT10-1 (erledigt):** Entschieden am 29.11.2026 vom Produktverantwortlichen. Eigene verknüpfte Notiz je Entscheidung und ausdrücklich gewähltem Empfänger. Bündelung und Sprachfassungen folgen später.
 - **O-ENT10-2:** Zusammenführung mit [[ENT-33 - Vorbereitete Aktion]] der Art „Entwurf“?
 
 ## Herkunft und Anforderungen

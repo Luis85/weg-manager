@@ -19,6 +19,7 @@ export { MATTERS } from "./routes";
 export { createMatter, matterList, matterListChanges, updateMatter } from "./use-cases";
 export {
   completeTodo,
+  createFollowUpTodo,
   createTodo,
   todoList,
   todoListChanges,

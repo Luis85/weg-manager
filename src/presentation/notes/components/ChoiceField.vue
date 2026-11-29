@@ -12,6 +12,7 @@ defineProps<{
   error: string | false;
   testId: string;
   required?: boolean;
+  disabled?: boolean;
 }>();
 const emit = defineEmits<{ change: [value: string]; blur: [] }>();
 const id = useId();
@@ -27,6 +28,7 @@ const errorId = useId();
       :value="value"
       :aria-invalid="error ? 'true' : undefined"
       :aria-required="required ? 'true' : undefined"
+      :disabled="disabled"
       :aria-describedby="error ? errorId : undefined"
       :data-testid="testId"
       @change="(event) => emit('change', (event.target as HTMLSelectElement).value)"

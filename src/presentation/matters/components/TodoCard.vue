@@ -3,7 +3,9 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import { computed } from "vue";
 import { completeTodo, describeTodoIssue, type Todo } from "../../../application/matters";
 import { BOARD_ACTOR } from "../../../domain/matters";
+import { OpenNoteButton } from "../../notes";
 import { useCommand, useMessages } from "../../shell";
+import type { TodoDecisionOrigin } from "../decision-todos";
 
 /**
  * One to-do in the list (PBI-10): its title, state, matter, next date, who and the reason; done in
@@ -13,15 +15,23 @@ const props = defineProps<{
   todo: Todo;
   numbers: ReadonlyMap<string, string>;
   contactNames: ReadonlyMap<string, string>;
+  decision: TodoDecisionOrigin | undefined;
 }>();
 const emit = defineEmits<{ edit: [] }>();
 
 const catalog = useMessages();
 const t = catalog.matters.todos;
+const followUp = catalog.week.followUp;
 const complete = useCommand(completeTodo);
 const values = computed(() => props.todo.values);
 const title = computed(() => values.value.title ?? props.todo.fileName);
 const open = computed(() => values.value.status === "open" || values.value.status === "waiting");
+const actionable = computed(
+  () => props.decision === undefined || props.decision.state === "current",
+);
+const canComplete = computed(
+  () => open.value && actionable.value && props.todo.editable && props.todo.issues.length === 0,
+);
 /** `format` of `value`, or nothing while it is unset. */
 const optional = <V,>(value: V | undefined, format: (value: V) => string) =>
   value === undefined ? undefined : format(value);
@@ -64,10 +74,16 @@ const issues = computed(() => props.todo.issues.map((issue) => describeTodoIssue
       <p class="wm:text-xs wm:text-muted wm:wrap-break-word" data-testid="todo-facts">
         {{ facts }}
       </p>
+      <div v-if="decision" class="wm:flex wm:flex-col wm:gap-1" data-testid="todo-decision-origin">
+        <p class="wm:text-sm wm:font-medium wm:wrap-break-word">
+          {{ t.fromDecision(decision.title) }} · {{ followUp.states[decision.state] }}
+        </p>
+        <OpenNoteButton v-if="decision.path" :path="decision.path" :name="decision.title" />
+      </div>
       <p v-for="issue in issues" :key="issue" class="wm:text-sm wm:text-warning">{{ issue }}</p>
     </div>
     <UButton
-      v-if="open && todo.editable && todo.issues.length === 0"
+      v-if="canComplete"
       type="button"
       size="sm"
       color="neutral"
@@ -80,7 +96,7 @@ const issues = computed(() => props.todo.issues.map((issue) => describeTodoIssue
       @click="complete.run(todo)"
     />
     <UButton
-      v-if="todo.editable"
+      v-if="todo.editable && actionable"
       type="button"
       size="sm"
       color="neutral"
@@ -92,5 +108,6 @@ const issues = computed(() => props.todo.issues.map((issue) => describeTodoIssue
       data-testid="todo-edit"
       @click="emit('edit')"
     />
+    <OpenNoteButton v-else-if="!actionable" :path="todo.path" :name="title" />
   </li>
 </template>

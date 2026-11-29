@@ -107,6 +107,7 @@ export const weekEn: WeekCatalog = {
     unchecked: (count) => `${count} unchecked and unassigned in this community`,
     record: {
       fields: {
+        confirmation_revision: "Confirmation revision",
         community_id: "Community",
         matter_ids: "Matters",
         title: "Question",
@@ -179,11 +180,71 @@ export const weekEn: WeekCatalog = {
     remove: "Remove",
     confirmed: "Confirmed",
     failed: "Not confirmed",
-    states: { open: "Open", decided: "Confirmed", deferred: "Deferred", parked: "Parked" },
+    states: {
+      open: "Open",
+      decided: "Confirmed",
+      deferred: "Deferred",
+      parked: "Parked",
+      withdrawn: "Withdrawn",
+    },
     choiceIssues,
     reviewIssues,
   },
+  followUp: {
+    action: "Prepare follow-up work",
+    preview: "Follow-up preview",
+    todo: "To-do",
+    message: "Message draft",
+    internal: "Internal context note",
+    includeMessage: "Also prepare a message draft",
+    recipient: "Recipient",
+    chooseRecipient: "Choose a contact",
+    noRecipients: "There are no active contacts in this community.",
+    body: "Message text",
+    messageHint:
+      "The text is based on the chosen option. Open existing draft notes to edit their text.",
+    stage: "Approve preview",
+    staged: "Staged follow-up work",
+    remove: "Remove",
+    results: "Preparation results",
+    existing: "Existing follow-up work",
+    withdraw: "Withdraw decision",
+    withdrawTitle: "Withdraw this decision?",
+    withdrawDetail:
+      "Earlier follow-up work will be marked as superseded. The decision card remains in the history.",
+    cancel: "Cancel",
+    recipientRequired: "Choose a contact in this community.",
+    messageRequired: "Enter text for the draft.",
+    prepare: (count) =>
+      count === 1 ? "Prepare follow-up for 1 decision" : `Prepare follow-up for ${count} decisions`,
+    removeFor: (title) => `Remove the preview for ${title}`,
+    states: {
+      current: "Current",
+      "needs-review": "Review again",
+      superseded: "Superseded",
+    },
+    outcomes: {
+      prepared: "Prepared",
+      partial: "Partially prepared",
+      failed: "Preparation failed",
+    },
+  },
   errors: {
+    followUp: {
+      confirmation: {
+        title: "Follow-up work unavailable",
+        detail: "Reopen the card and check its current confirmation.",
+      },
+      recipient: {
+        title: "Recipient unavailable",
+        detail: "Choose an active contact in this community.",
+      },
+      message: { title: "Message text missing", detail: "Enter text for the draft." },
+      duplicate: {
+        title: "Duplicate follow-up notes",
+        detail: "Resolve the duplicate notes in the vault and reopen the card.",
+      },
+    },
     decisionChanged: {
       title: "Decision card changed",
       detail: "Reopen the draft, review its current state and try again.",

@@ -1,12 +1,25 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { todoList, todoListChanges, type Matter } from "../../../application/matters";
+import { decisionCardList, decisionCardListChanges } from "../../../application/week";
 import { useMessages, useStream } from "../../shell";
+import { todoDecisionOrigin } from "../decision-todos";
 
 /** A matter's to-dos in its history panel (PBI-10): title and state, the list read-only. */
 const props = defineProps<{ matter: Matter }>();
-const t = useMessages().matters.todos;
+const catalog = useMessages();
+const t = catalog.matters.todos;
+const states = catalog.week.followUp.states;
 const list = useStream(todoList, todoListChanges);
+const decisions = useStream(decisionCardList, decisionCardListChanges);
+const cards = computed(() => new Map(decisions.value.records.map((card) => [card.id, card])));
+const facts = (todo: (typeof list.value.records)[number]): string => {
+  const status = todo.values.status === undefined ? "" : t.statuses[todo.values.status];
+  const origin = todoDecisionOrigin(todo, cards.value);
+  return origin === undefined
+    ? status
+    : `${status} · ${t.fromDecision(origin.title)} · ${states[origin.state]}`;
+};
 const todos = computed(() =>
   list.value.records.flatMap((todo) =>
     todo.values.matter_id !== undefined && todo.values.matter_id === props.matter.id
@@ -14,7 +27,7 @@ const todos = computed(() =>
           {
             key: todo.path,
             title: todo.values.title ?? todo.fileName,
-            status: todo.values.status === undefined ? "" : t.statuses[todo.values.status],
+            status: facts(todo),
           },
         ]
       : [],

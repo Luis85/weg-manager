@@ -519,6 +519,14 @@ PBI-16 keeps preparation in the week view until the board member confirms the se
 
 Deferral records a local review date. The form suggests the first day of the next configured week, and the decision selection includes a deferred card again on its review date. Reopening makes a confirmed card open and retains its most recent confirmation until the next one. The slot it confirmed keeps its wording while that choice is recorded. These actions leave the related matter notes intact.
 
+### Decision follow-up
+
+PBI-17 stages approved follow-up previews on the existing Week route. A confirmed choice proposes a board to-do, and a message draft needs an explicit recipient and text. The preview uses the recorded option and keeps the board's context note in the to-do. The separate Markdown message draft uses `weg-manager.message-draft/v1` ([DV-08](../contracts/DV-08%20-%20Nachrichtenentwurf%20v1.md)).
+
+The generated notes refer to the decision, confirmation revision, timestamp and option. The same revision has one to-do and at most one draft per recipient. The application compares the reviewed card and recipient at write time. It can resume a partial preparation and reuse successful writes even while metadata is still catching up.
+
+The Week and To-do views derive the state of each generated record from its source decision. A reopened decision calls its current follow-up back for review. New confirmation or withdrawal makes earlier follow-up superseded. The note body and its history stay available.
+
 ## Repository layout
 
 | Where | What |

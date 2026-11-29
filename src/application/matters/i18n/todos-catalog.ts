@@ -22,6 +22,8 @@ export type TodosCatalog = {
   readonly issues: IssueSentences<TodoFieldIssue>;
   readonly board: string;
   readonly noMatter: string;
+  readonly followUpHistory: string;
+  fromDecision(title: string): string;
   readonly edit: string;
   editLabel(title: string): string;
   readonly done: string;
@@ -38,6 +40,7 @@ export type TodosCatalog = {
     readonly cancel: string;
     readonly choose: string;
     readonly statusHint: string;
+    readonly inheritedAssociation: string;
   };
   /** The clarification list (PBI-10 criterion 4). */
   readonly clarification: {

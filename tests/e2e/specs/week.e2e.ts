@@ -81,6 +81,46 @@ describe("week", function () {
     expect(text).toContain(`week_of: ${monday()}\n`);
   });
 
+  it("saves one decision option and reopens the same card for the urgent matter", async function () {
+    const root = browser.$(ROOT);
+    const review = root.$("[data-testid=decision-urgent] [data-testid=decision-review]");
+    await review.click();
+    const field = (name: string) => root.$(`[data-testid="decision-card-${name}"]`);
+    await expect(field("context")).toHaveValue(expect.stringContaining("Lampe ersetzt"));
+    await expect(field("draft")).toHaveValue("Nachfragen");
+    await field("option_1_label").setValue("Termin erfragen");
+    await field("option_1_consequences").setValue("Die Begehung kann geplant werden.");
+    await field("draft").setValue("Wann kann die Begehung stattfinden?");
+    await field("save").click();
+    await expect(field("form")).not.toExist();
+    await expect(review).toBeFocused();
+
+    const path = "WEG Manager/Entscheidungskarten/Lampe ersetzt.md";
+    const saved = (await fileText(path)) ?? "";
+    expect(saved).toContain("schema: weg-manager.decision-card/v1\n");
+    expect(saved).toContain("matter-00000000-0000-4000-8000-000000000001");
+    expect(saved).toContain("option_1_consequences: Die Begehung kann geplant werden.");
+
+    await review.click();
+    await expect(field("option_1_label")).toHaveValue("Termin erfragen");
+    await expect(field("draft")).toHaveValue("Wann kann die Begehung stattfinden?");
+    await field("draft").setValue("Bitte bestätige den Termin.");
+    await field("save").click();
+    await expect(field("form")).not.toExist();
+    const updated = (await fileText(path)) ?? "";
+    expect(updated).toContain("draft: Bitte bestätige den Termin.");
+    expect(updated.split("\n").find((line) => line.startsWith("id: "))).toBe(
+      saved.split("\n").find((line) => line.startsWith("id: ")),
+    );
+    const cards = await browser.executeObsidian(({ app }) =>
+      app.vault
+        .getMarkdownFiles()
+        .filter((file) => file.path.startsWith("WEG Manager/Entscheidungskarten/"))
+        .map((file) => file.path),
+    );
+    expect(cards).toEqual([path]);
+  });
+
   it("logged no error or warning from the plugin and no uncaught error", async function () {
     expect(await pluginProblems()).toEqual([]);
   });

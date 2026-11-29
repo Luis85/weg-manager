@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, shallowRef } from "vue";
+import type { Matter, Source } from "../../../application/matters";
+import type { RecordList } from "../../../application/notes";
+import {
+  findDecisionCard,
+  type DecisionCard as StoredDecisionCard,
+} from "../../../application/week";
 import type { Candidate, Selection, SelectionReason } from "../../../domain/week";
+import { matterType } from "../../../domain/matters";
+import { cardKey, useRecordScreen } from "../../notes";
+import { ErrorNotice, useMessages, useQuery } from "../../shell";
 import DecisionCard from "./DecisionCard.vue";
-import { useMessages } from "../../shell";
+import DecisionCardSheet from "./DecisionCardSheet.vue";
 
 /**
  * The decisions of the week (PBI-14): the budget, the regular cards chosen over all communities
@@ -14,8 +23,37 @@ const props = defineProps<{
   labels: ReadonlyMap<string, string>;
   outcomes: ReadonlyMap<string, string>;
   steps: ReadonlyMap<string, string>;
+  matters: RecordList<Matter>;
+  sources: readonly Source[];
 }>();
 const t = useMessages().week.decisions;
+
+const root = shallowRef<HTMLElement>();
+const preview = shallowRef<StoredDecisionCard>();
+const lookup = useQuery(findDecisionCard);
+const screen = useRecordScreen({
+  type: matterType,
+  list: () => props.matters,
+  root: () => root.value,
+});
+const matter = computed(() => screen.editing.value?.record);
+const blocked = computed(() => lookup.pending.value || screen.sheetOpen.value);
+const matterById = computed(() => new Map(props.matters.records.map((row) => [row.id, row])));
+const review = async (id: string) => {
+  const selected = matterById.value.get(id);
+  if (selected === undefined || blocked.value) return;
+  const result = await lookup.run(id);
+  if (result._tag !== "success") return;
+  preview.value = result.value;
+  screen.edit(selected);
+};
+const saved = () => {
+  if (matter.value?.id !== undefined) screen.saved(matter.value.id);
+};
+const focusKey = (id: string) => {
+  const row = matterById.value.get(id);
+  return row === undefined ? undefined : cardKey(row);
+};
 
 /** Why a candidate is put forward, in words, by its reason. */
 const REASONS: Readonly<Record<SelectionReason, (candidate: Candidate) => string>> = {
@@ -41,7 +79,12 @@ const groups = computed(() => ({
 </script>
 
 <template>
-  <section class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.title" data-testid="week-decisions">
+  <section
+    ref="root"
+    class="wm:flex wm:flex-col wm:gap-2"
+    :aria-label="t.title"
+    data-testid="week-decisions"
+  >
     <div class="wm:flex wm:flex-wrap wm:items-baseline wm:justify-between wm:gap-2">
       <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
       <span class="wm:text-sm" data-testid="decisions-budget">
@@ -49,6 +92,7 @@ const groups = computed(() => ({
       </span>
     </div>
     <p class="wm:text-xs wm:text-muted">{{ t.hint }} {{ t.focusPending }}</p>
+    <ErrorNotice v-if="lookup.message.value" :message="lookup.message.value" />
     <p v-if="groups.selected.length === 0" class="wm:text-sm wm:text-muted">{{ t.none }}</p>
     <ol v-else class="wm:flex wm:flex-col wm:gap-2" data-testid="decisions-selected">
       <DecisionCard
@@ -57,6 +101,9 @@ const groups = computed(() => ({
         v-bind="card"
         :next-step="t.nextStep"
         :urgent="false"
+        :busy="blocked"
+        :data-card-key="focusKey(card.id)"
+        @review="review(card.id)"
       />
     </ol>
     <template v-if="groups.urgent.length > 0">
@@ -69,6 +116,9 @@ const groups = computed(() => ({
           v-bind="card"
           :next-step="t.nextStep"
           :urgent="true"
+          :busy="blocked"
+          :data-card-key="focusKey(card.id)"
+          @review="review(card.id)"
         />
       </ul>
     </template>
@@ -82,5 +132,13 @@ const groups = computed(() => ({
         </li>
       </ul>
     </details>
+    <DecisionCardSheet
+      :state="screen"
+      :matter="matter"
+      :card="preview"
+      :sources="sources"
+      @done="saved"
+      @cancel="screen.close"
+    />
   </section>
 </template>

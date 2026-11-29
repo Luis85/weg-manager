@@ -19,3 +19,13 @@ export {
   type SelectionInput,
   type SelectionReason,
 } from "./selection";
+
+export {
+  DECISION_OPTION_SLOTS,
+  DecisionCardIssue,
+  decisionCardType,
+  decisionCardValues,
+  validateDecisionCard,
+  type DecisionCardFields,
+  type DecisionCardInput,
+} from "./decision-card";

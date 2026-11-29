@@ -82,7 +82,83 @@ export const weekDe: WeekCatalog = {
     focusPending:
       "Die Schwerpunkte der letzten Woche zählen für die Auswahl, sobald es die Übergabe gibt.",
   },
+  decisionCard: {
+    review: "Vorlage prüfen",
+    title: "Entscheidungsvorlage",
+    save: "Speichern",
+    cancel: "Abbrechen",
+    readOnly: "Diese Karte ist schreibgeschützt. Öffne die Notiz, um sie zu prüfen.",
+    options: "Optionen und Folgen",
+    optionsIncomplete: "Es fehlt eine ausgearbeitete Option mit Folgen.",
+    none: "Keine Auswahl",
+    noSource: "Keine Quelle zugeordnet.",
+    missingSource: "Quelle fehlt oder ist für diese Karte nicht verfügbar.",
+    personalDecision: "Persönliche Vorgehensentscheidung",
+    personalDecisionPending: "Deine Wahl bestätigst du in einem eigenen Schritt.",
+    reviewFor: (title) => `Vorlage prüfen für ${title}`,
+    option: (number) => `Option ${number}`,
+    unchecked: (count) => `${count} ungeprüft und ohne Vorgangszuordnung in dieser Gemeinschaft`,
+    record: {
+      fields: {
+        community_id: "Gemeinschaft",
+        matter_ids: "Vorgänge",
+        title: "Frage",
+        context: "Kontext",
+        context_source_ids: "Quellen zum Kontext",
+        uncertainty: "Offene Fragen und Unsicherheit",
+        recommendation: "Empfohlene Option",
+        recommendation_source_ids: "Quellen zur Empfehlung",
+        draft: "Empfehlungsentwurf",
+        resolution_draft: "Beschlussentwurf",
+        resolution_source_id: "Beschlussnachweis",
+        status: "Kartenstatus",
+        option_1_label: "Option 1: Bezeichnung",
+        option_1_detail: "Option 1: Details",
+        option_1_consequences: "Option 1: Folgen",
+        option_2_label: "Option 2: Bezeichnung",
+        option_2_detail: "Option 2: Details",
+        option_2_consequences: "Option 2: Folgen",
+        option_3_label: "Option 3: Bezeichnung",
+        option_3_detail: "Option 3: Details",
+        option_3_consequences: "Option 3: Folgen",
+        option_4_label: "Option 4: Bezeichnung",
+        option_4_detail: "Option 4: Details",
+        option_4_consequences: "Option 4: Folgen",
+      },
+      issues: {
+        "title.invalid": () =>
+          "Die Frage passt nicht in eine Zeile. Verwende höchstens 300 Zeichen.",
+        "option.label-required": () => "Der Option fehlt ihre Bezeichnung. Gib ihr einen Namen.",
+        "option.consequences-required": () =>
+          "Für die Option fehlen die Folgen. Beschreibe, was sich durch sie ändert.",
+        "recommendation.unknown": () => "Diese Option gibt es nicht. Wähle eine vorhandene Option.",
+        "recommendation.option-missing": () =>
+          "Die empfohlene Option ist unvollständig. Ergänze ihre Bezeichnung und Folgen oder ändere die Empfehlung.",
+        "decision.reference-unavailable": () =>
+          "Dieser Verweis ist für die Karte nicht verfügbar. Wähle eine zum Vorgang gehörende Quelle.",
+        "status.unknown": () => "Der Kartenstatus ist unbekannt. Korrigiere ihn in der Notiz.",
+      },
+    },
+  },
   errors: {
+    decisionAssociation: {
+      title: "Zuordnung der Karte passt nicht",
+      detail: "Prüfe Gemeinschaft und Vorgänge in der Notiz und öffne die Vorlage erneut.",
+    },
+    decisionInvalid: {
+      title: "Vorlage nicht gespeichert",
+      detail: "Prüfe die markierten Felder und speichere erneut.",
+    },
+    decisionDuplicate: {
+      title: "Entscheidungsvorlage konnte nicht geöffnet oder gespeichert werden",
+      detail:
+        "Zu diesem Vorgang gibt es bereits eine Vorlage oder mehrere Vorlagen. Öffne sie erneut. Falls sie mehrfach vorhanden ist, bereinige die doppelten Notizen.",
+    },
+    decisionUnavailable: {
+      title: "Entscheidungsvorlage gerade nicht verfügbar",
+      detail:
+        "Die Notizen sind noch nicht verfügbar. Prüfe die Datenprobleme oder versuche es erneut, sobald die Notizen geladen sind.",
+    },
     changed: {
       title: "Lage nicht gespeichert",
       detail:

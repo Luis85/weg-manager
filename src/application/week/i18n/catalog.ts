@@ -1,4 +1,5 @@
-import type { DeadlineState, SentenceCode } from "../../../domain/week";
+import type { DeadlineState, DecisionCardIssue, SentenceCode } from "../../../domain/week";
+import type { RecordTexts } from "../../notes";
 
 type Text = { readonly title: string; readonly detail: string };
 
@@ -65,5 +66,29 @@ export type WeekCatalog = {
     /** That the last focus items count only once the handover exists (PBI-25). */
     readonly focusPending: string;
   };
-  readonly errors: { readonly changed: Text };
+  readonly decisionCard: {
+    readonly review: string;
+    reviewFor(title: string): string;
+    readonly title: string;
+    readonly save: string;
+    readonly cancel: string;
+    readonly readOnly: string;
+    readonly options: string;
+    readonly optionsIncomplete: string;
+    option(number: number): string;
+    readonly none: string;
+    readonly noSource: string;
+    readonly missingSource: string;
+    unchecked(count: number): string;
+    readonly personalDecision: string;
+    readonly personalDecisionPending: string;
+    readonly record: RecordTexts<DecisionCardIssue>;
+  };
+  readonly errors: {
+    readonly changed: Text;
+    readonly decisionInvalid: Text;
+    readonly decisionDuplicate: Text;
+    readonly decisionUnavailable: Text;
+    readonly decisionAssociation: Text;
+  };
 };

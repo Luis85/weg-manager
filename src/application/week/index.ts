@@ -3,3 +3,11 @@
 export { weekModule } from "./module";
 export { saveWeekText, weekList, weekListChanges, weekText, type WeekNote } from "./notes";
 export { WEEK } from "./routes";
+export {
+  createDecisionCard,
+  decisionCardInitial,
+  findDecisionCard,
+  updateDecisionCard,
+  type DecisionCard,
+} from "./decision-cards";
+export { describeDecisionCardIssue } from "./user-messages";

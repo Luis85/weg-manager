@@ -1,5 +1,6 @@
-import { weekType } from "../../domain/week";
+import { decisionCardType, weekType } from "../../domain/week";
 import { defineModule } from "../module";
+import { decisionCardWritesLayer } from "./decision-cards";
 import { WEEK_ERROR_TAG_KEYS } from "./errors";
 import { weekDe } from "./i18n/de";
 import { weekEn } from "./i18n/en";
@@ -15,6 +16,7 @@ export const weekModule = defineModule({
   name: "week",
   catalog: { de: weekDe, en: weekEn },
   errors: { tags: WEEK_ERROR_TAG_KEYS, describe: describeWeekError },
-  noteTypes: [weekType],
+  noteTypes: [weekType, decisionCardType],
+  services: decisionCardWritesLayer,
   routes: [WeekRoute],
 });

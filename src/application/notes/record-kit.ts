@@ -5,17 +5,19 @@ import {
   followsTitle,
   recordFileName,
   type FieldDeclaration,
+  type Frontmatter,
   type NoteFields,
   type NoteType,
   type RecordFieldIssue,
   type RecordValues,
 } from "../../domain/notes";
 import { Logger, Messages, Notifier, SettingsService } from "../shell";
-import { NoteWriteRefusedError } from "./errors";
+import { NoteWriteRefusedError, type NoteEditConflictError } from "./errors";
 import { recordFolder } from "./folders";
 import type { NotesCatalog } from "./i18n/catalog";
 import { noteChanges, noteSnapshot } from "./index-use-cases";
-import { NoteStore, type Note } from "./ports";
+import { applyPatch } from "./patch";
+import { NoteStore, type FrontmatterChange, type Note } from "./ports";
 import {
   fileNameOf,
   recordRows,
@@ -108,12 +110,12 @@ export const defineRecords = <F extends NoteFields, Issue extends KeyedIssue = R
   const nameChanges = Stream.map(noteChanges(type), namesOf);
 
   /** Where the record lives now: by its id, and refused while another note carries the id too. */
-  const pathOf = (row: Row) =>
+  const pathOf = (row: Row, recentlyWrittenPath?: string) =>
     Effect.flatMap(noteSnapshot(type), ({ byId }) => {
       const found = row.id === undefined ? undefined : byId.get(row.id);
       return found?.issues.some((issue) => issue.code === "id.duplicate")
         ? Effect.fail(new NoteWriteRefusedError({ reason: "duplicate-id" }))
-        : Effect.succeed(found?.path ?? row.path);
+        : Effect.succeed(recentlyWrittenPath ?? found?.path ?? row.path);
     });
 
   /** The file follows a new title while it carries the old one; a name the user gave it stays. */
@@ -139,15 +141,31 @@ export const defineRecords = <F extends NoteFields, Issue extends KeyedIssue = R
       return note;
     });
 
-  const update = (row: Row, values: RecordValues<F>) =>
+  const update = <E = never>(
+    row: Row,
+    values: RecordValues<F>,
+    options?: {
+      readonly guard: (merged: Frontmatter) => Result.Result<unknown, E>;
+      readonly recentlyWrittenPath: string | undefined;
+    },
+  ) =>
     Effect.gen(function* () {
-      const path = yield* pathOf(row);
+      const path = yield* pathOf(row, options?.recentlyWrittenPath);
       const store = yield* NoteStore;
+      const merge = editChange(type, row.frontmatter, values);
+      // A rule across fields needs to see the merge with the note's actual frontmatter.
+      const change: FrontmatterChange<E | NoteEditConflictError | NoteWriteRefusedError> = (
+        current,
+      ) =>
+        Result.flatMap(merge(current), (patch) => {
+          if (options === undefined) return Result.succeed(patch);
+          const merged = { ...current };
+          applyPatch(merged, patch);
+          return Result.map(options.guard(merged), () => patch);
+        });
       // One command: an unload while the save is written still lets the file follow the title.
       const note = yield* Effect.uninterruptible(
-        Effect.flatMap(store.update(path, editChange(type, row.frontmatter, values)), (written) =>
-          followTitle(written, row, values),
-        ),
+        Effect.flatMap(store.update(path, change), (written) => followTitle(written, row, values)),
       );
       yield* confirm((notices) => notices.saved(titleOf(values)));
       return note;

@@ -30,10 +30,12 @@ type Written = { readonly frontmatter: Frontmatter };
 const focusFirstInvalid = (root: HTMLElement | undefined): void => {
   const invalid = root?.querySelector<HTMLElement>("[aria-invalid=true]");
   if (invalid === undefined || invalid === null) return;
-  const target = invalid.matches("input")
+  const target = invalid.matches("input, textarea, select")
     ? invalid
     : (invalid.querySelector<HTMLElement>("input:checked") ??
       invalid.querySelector<HTMLElement>("input:not(:disabled)"));
+  const details = target?.closest("details");
+  if (details !== undefined && details !== null) details.open = true;
   target?.focus();
 };
 

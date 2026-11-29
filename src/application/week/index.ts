@@ -6,8 +6,11 @@ export { WEEK } from "./routes";
 export {
   createDecisionCard,
   decisionCardInitial,
+  decisionCardList,
+  decisionCardListChanges,
   findDecisionCard,
   updateDecisionCard,
   type DecisionCard,
 } from "./decision-cards";
 export { describeDecisionCardIssue } from "./user-messages";
+export { confirmDecisions, deferDecision, reopenDecision } from "./decision-actions";

@@ -102,3 +102,49 @@ describe("the decision selection (PBI-14)", () => {
     ).toEqual(["unclear"]);
   });
 });
+
+const card = (
+  id: string,
+  status: "open" | "decided" | "deferred" | "parked",
+  review_on?: string,
+  community_id = "aw",
+) => ({
+  values: {
+    community_id,
+    matter_ids: [id],
+    status,
+    ...(review_on === undefined ? {} : { review_on }),
+  },
+});
+
+describe("the decision selection includes open and due deferred cards (PBI-16)", () => {
+  it("keeps decided, parked, and future deferred cards out of the active selection and budget", () => {
+    const selection = decisionSelection({
+      ...input([
+        matter("decided", { due_on: "2026-11-20" }),
+        matter("future"),
+        matter("due"),
+        matter("parked"),
+        matter("open"),
+        matter("wrong-community"),
+        matter("missing-review"),
+      ]),
+      decisionCards: [
+        card("decided", "decided"),
+        card("future", "deferred", "2026-11-28"),
+        card("due", "deferred", TODAY),
+        card("parked", "parked"),
+        card("open", "open"),
+        card("wrong-community", "decided", undefined, "tg"),
+        card("missing-review", "deferred"),
+      ],
+    });
+    expect(selection.urgent).toEqual([]);
+    expect(selection.selected.map(({ id }) => id)).toEqual([
+      "due",
+      "open",
+      "wrong-community",
+      "missing-review",
+    ]);
+  });
+});

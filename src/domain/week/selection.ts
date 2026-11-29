@@ -1,8 +1,15 @@
 import { promiseAge, type MatterStatus } from "../matters";
+import type { PartialValues } from "../notes";
 import type { CalendarDay, Weekday } from "../shell";
 import { addDays, weekStartOf } from "./briefing";
+import { canChooseDecision, type DecisionCardFields } from "./decision-card";
 
-/** What the selection is computed from: the matters, the day and the week's settings. */
+type SchedulingValues = Pick<
+  PartialValues<DecisionCardFields>,
+  "community_id" | "matter_ids" | "status" | "review_on"
+>;
+
+/** What the selection is computed from: matters, saved decisions, the day and the week settings. */
 export type SelectionInput = {
   readonly today: CalendarDay;
   readonly weekStart: Weekday;
@@ -10,6 +17,8 @@ export type SelectionInput = {
   readonly acuteDays: number;
   /** The regular decisions of the week (setting `weekDecisions`, K-05). */
   readonly budget: number;
+  /** The persisted cards can keep an otherwise eligible matter out of this week's selection. */
+  readonly decisionCards?: readonly { readonly values: SchedulingValues }[] | undefined;
   readonly matters: readonly {
     readonly id: string | undefined;
     readonly values: {
@@ -77,6 +86,23 @@ const byUrgency = (a: Candidate, b: Candidate): number => {
 const isUrgent = (candidate: Candidate) =>
   candidate.reason === "overdue" || candidate.reason === "due-this-week";
 
+const matterKey = (community: string | undefined, id: string): string =>
+  JSON.stringify([community, id]);
+
+const excludesMatter = (card: SchedulingValues, day: CalendarDay): boolean =>
+  card.status === "decided" ||
+  card.status === "parked" ||
+  (card.status === "deferred" && card.review_on !== undefined && !canChooseDecision(card, day));
+
+const excludedMatters = ({ decisionCards, today }: SelectionInput): ReadonlySet<string> =>
+  new Set(
+    decisionCards?.flatMap(({ values }) =>
+      values.community_id !== undefined && excludesMatter(values, today)
+        ? (values.matter_ids ?? []).map((id) => matterKey(values.community_id, id))
+        : [],
+    ),
+  );
+
 /**
  * The decisions of the week (PBI-14, DF-09, K-05; owner decision 26.11.2026): every open or
  * unclear matter is a candidate, computed on opening and never stored. Overdue ones and those due
@@ -86,9 +112,11 @@ const isUrgent = (candidate: Candidate) =>
  */
 export const decisionSelection = (input: SelectionInput): Selection => {
   const until = urgentUntil(input);
+  const excluded = excludedMatters(input);
   const candidates = input.matters
     .flatMap((matter) =>
       matter.id !== undefined &&
+      !excluded.has(matterKey(matter.values.community_id, matter.id)) &&
       (matter.values.status === "open" || matter.values.status === "unclear")
         ? [candidateOf(matter.id, matter.values, input, until)]
         : [],

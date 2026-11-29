@@ -69,3 +69,17 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-01 - Beiratsarbeit und Befugnis]], [[DF-07 - Wahl, Entwurf und Versand]], [[DF-15 - Entscheidungskarte und Beschluss]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - Der Beirat wählt eine ausgearbeitete Option ausdrücklich. Die Empfehlung dient als Orientierung. Die Kontextnotiz ist freiwillig.
+  - Wahl und Notiz werden je Karte vorbereitet. Anschließend bestätigt der Beirat die ausgewählten Karten gemeinsam und erhält je Karte Rückmeldung. Die Aktion ist intern, die Folgearbeit wird in [[PBI-17 - Folgearbeit aus Entscheidungen vorbereiten]] umgesetzt.
+  - Beim Vertagen ist ein Prüfzeitpunkt Pflicht. Der Vorschlag ist der erste Tag der nächsten Woche gemäß „Wochenbeginn“. Parken ist terminlos und folgt später.
+  - Eine bestätigte Wahl wird korrigiert, indem der Beirat die Karte ausdrücklich wieder öffnet und die geänderte Wahl erneut bestätigt. Bis dahin bleiben die Angaben der letzten Bestätigung gespeichert.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterium 1: Der bestehende Kartendatensatz speichert die ausdrücklich gewählte Option, die freiwillige Kontextnotiz und den UTC-Zeitpunkt gemeinsam mit dem Status. Gemeinschaft und Vorgänge werden bei der Bestätigung geprüft.
+  - Kriterium 2: Vorbereitete Wahlen bleiben bis zur Bestätigung in der Wochenansicht. Die Sammelaktion meldet Erfolg oder Fehler je Karte. Fehlgeschlagene Karten bleiben zur Überarbeitung vorgemerkt. Die Folgeverarbeitung gehört zu PBI-17.
+  - Kriterium 3: Vertagen setzt einen künftigen Prüfzeitpunkt voraus. Die Karte kommt am Prüfdatum wieder für die Auswahl infrage. Die zugehörigen Vorgänge werden durch die Aktion nicht verändert.
+  - Korrekturen erfolgen über „Wieder öffnen“ und eine neue ausdrückliche Wahl. Der bisher bestätigte Optionswortlaut bleibt geschützt, solange diese Wahl gespeichert ist. Parken folgt später.
+  - Tests: `tests/unit/domain/week/decision-card.test.ts`, `tests/unit/domain/week/selection.test.ts`, `tests/unit/application/week/decision-actions.test.ts`, `tests/dom/presentation/week/decision-confirmation.test.ts` und `tests/e2e/specs/week.e2e.ts`.

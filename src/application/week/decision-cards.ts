@@ -1,6 +1,6 @@
 import { Context, Effect, Equal, Layer, Result, Semaphore, Stream } from "effect";
 import { matterType, sourceType } from "../../domain/matters";
-import { editedValues, formInput, type FormDraft, type Frontmatter } from "../../domain/notes";
+import { editedValues, formInput, type FormDraft, type FrontmatterPatch } from "../../domain/notes";
 import {
   decisionCardType,
   decisionCardValues,
@@ -13,10 +13,13 @@ import type { Matter } from "../matters";
 import { defineRecords, noteSnapshot, NoteStore, type Note, type RecordRow } from "../notes";
 import {
   DecisionCardAssociationError,
+  DecisionCardChangedError,
   DecisionCardDuplicateError,
   DecisionCardUnavailableError,
   InvalidDecisionCardError,
 } from "./errors";
+
+import { actionState, guardAction, guardMerged, lockedOptionIssues } from "./decision-card-guards";
 
 export type DecisionCard = RecordRow<DecisionCardFields, DecisionCardIssue>;
 
@@ -27,6 +30,12 @@ const cards = defineRecords({
   log: "decision-cards",
   issue: (issue) => issue as DecisionCardIssue,
 });
+
+export const decisionCardList = cards.list;
+export const decisionCardListChanges = cards.changes;
+
+/** New drafts cannot include a choice, confirmation date or scheduled review. */
+const NEW_CARD_STATE = { status: "open", choice: "", note: "", decided_at: "", review_on: "" };
 
 type PendingCard = {
   readonly row: DecisionCard;
@@ -115,9 +124,8 @@ const indexedCards = Effect.gen(function* () {
   return list.records;
 });
 
-const find = (matterId: string, pending: PendingCards) =>
+const find = (matterId: string, pending: PendingCards, records: readonly DecisionCard[]) =>
   Effect.gen(function* () {
-    const records = yield* indexedCards;
     reconcile(pending, records);
     const matches = records.filter((card) => includesMatter(card, matterId));
     const indexed = matches[0];
@@ -136,7 +144,7 @@ export const findDecisionCard = (matterId: string) =>
   DecisionCardWrites.use(({ lock, pending }) =>
     lock.withPermit(
       Effect.gen(function* () {
-        const card = yield* find(matterId, pending);
+        const card = yield* find(matterId, pending, yield* indexedCards);
         if (card === undefined) return undefined;
         const matter = (yield* noteSnapshot(matterType)).byId.get(matterId);
         if (
@@ -217,7 +225,7 @@ export const createDecisionCard = (input: DecisionCardInput) =>
   DecisionCardWrites.use(({ lock, pending }) =>
     lock.withPermit(
       Effect.gen(function* () {
-        const draft = { ...input, status: "open" };
+        const draft = { ...input, ...NEW_CARD_STATE };
         const values = yield* checked(draft, decisionCardValues(draft));
         const [matterId] = values.matter_ids;
         if (matterId === undefined || values.matter_ids.length !== 1) {
@@ -227,7 +235,7 @@ export const createDecisionCard = (input: DecisionCardInput) =>
         if (matter?.kind !== "editable" || matter.values.community_id !== values.community_id) {
           return yield* Effect.fail(invalidLink("matter_ids"));
         }
-        if ((yield* find(matterId, pending)) !== undefined) {
+        if ((yield* find(matterId, pending, yield* indexedCards)) !== undefined) {
           return yield* Effect.fail(new DecisionCardDuplicateError());
         }
         yield* checkSources(formInput(decisionCardType, values));
@@ -240,23 +248,23 @@ export const createDecisionCard = (input: DecisionCardInput) =>
     ),
   );
 
-const guardMerged =
-  (before: DecisionCardInput) =>
-  (
-    current: Frontmatter,
-  ): Result.Result<void, DecisionCardAssociationError | InvalidDecisionCardError> => {
-    const merged = formInput(decisionCardType, current);
-    if (
-      merged.community_id !== before.community_id ||
-      !Equal.equals(merged.matter_ids, before.matter_ids)
-    ) {
-      return Result.fail(new DecisionCardAssociationError());
-    }
-    const issues = validateDecisionCard(merged);
-    return issues.length === 0
-      ? Result.succeed(undefined)
-      : Result.fail(new InvalidDecisionCardError({ issues }));
-  };
+const requireAssociatedMatters = (card: Pick<DecisionCardInput, "community_id" | "matter_ids">) =>
+  Effect.flatMap(noteSnapshot(matterType), ({ byId }) => {
+    const unavailable = card.matter_ids.some((id) => {
+      const matter = byId.get(id);
+      return matter?.kind !== "editable" || matter.values.community_id !== card.community_id;
+    });
+    return unavailable ? Effect.fail(new DecisionCardAssociationError()) : Effect.void;
+  });
+
+const rememberAll = (
+  pending: PendingCards,
+  matterIds: readonly string[],
+  note: Note,
+  indexed: DecisionCard | undefined,
+): void => {
+  for (const matterId of matterIds) remember(pending, matterId, note, indexed);
+};
 
 export const updateDecisionCard = (card: DecisionCard, input: DecisionCardInput) =>
   DecisionCardWrites.use(({ lock, pending }) =>
@@ -267,8 +275,12 @@ export const updateDecisionCard = (card: DecisionCard, input: DecisionCardInput)
           ...input,
           community_id: before.community_id,
           matter_ids: before.matter_ids,
-          status: before.status,
+          ...actionState(before),
         };
+        const lockedIssues = lockedOptionIssues(before, fixed);
+        if (lockedIssues.length > 0) {
+          return yield* Effect.fail(new InvalidDecisionCardError({ issues: lockedIssues }));
+        }
         const edited = editedValues(
           decisionCardType,
           fixed,
@@ -276,14 +288,7 @@ export const updateDecisionCard = (card: DecisionCard, input: DecisionCardInput)
           card.frontmatter,
         );
         const values = yield* checked(fixed, edited);
-        const { byId: matters } = yield* noteSnapshot(matterType);
-        if (
-          before.matter_ids.some(
-            (id) => matters.get(id)?.values.community_id !== before.community_id,
-          )
-        ) {
-          return yield* Effect.fail(new DecisionCardAssociationError());
-        }
+        yield* requireAssociatedMatters(before);
         yield* checkSources(formInput(decisionCardType, values), before);
         const records = yield* indexedCards;
         reconcile(pending, records);
@@ -294,11 +299,54 @@ export const updateDecisionCard = (card: DecisionCard, input: DecisionCardInput)
         const options = { guard: guardMerged(before), recentlyWrittenPath: recent?.path };
         return yield* Effect.uninterruptible(
           Effect.tap(cards.update(card, values, options), (note) =>
-            Effect.sync(() => {
-              for (const matterId of values.matter_ids) {
-                remember(pending, matterId, note, indexed);
-              }
-            }),
+            Effect.sync(() => rememberAll(pending, values.matter_ids, note, indexed)),
+          ),
+        );
+      }),
+    ),
+  );
+
+const findActionCard = (
+  card: DecisionCard,
+  matterIds: readonly string[],
+  pending: PendingCards,
+  records: readonly DecisionCard[],
+) =>
+  Effect.gen(function* () {
+    const matches = yield* Effect.forEach(matterIds, (id) => find(id, pending, records));
+    const [found] = matches;
+    if (
+      !card.editable ||
+      found === undefined ||
+      matches.some((row) => row?.id !== card.id || row?.editable !== true)
+    ) {
+      return yield* Effect.fail(new DecisionCardChangedError());
+    }
+    return found;
+  });
+
+/** Writes action metadata with the same lock and latest known path as a content edit. */
+export const writeDecisionCardAction = (
+  card: DecisionCard,
+  patch: FrontmatterPatch,
+  selectedFields: readonly string[] = [],
+) =>
+  DecisionCardWrites.use(({ lock, pending }) =>
+    lock.withPermit(
+      Effect.gen(function* () {
+        const { community_id, matter_ids } = card.values;
+        if (community_id === undefined || matter_ids === undefined || matter_ids.length === 0) {
+          return yield* Effect.fail(new DecisionCardAssociationError());
+        }
+        yield* requireAssociatedMatters({ community_id, matter_ids });
+        const records = yield* indexedCards;
+        const found = yield* findActionCard(card, matter_ids, pending, records);
+        const indexed = records.find((row) => row.id === card.id);
+        const store = yield* NoteStore;
+        return yield* Effect.uninterruptible(
+          Effect.tap(
+            store.update(found.path, guardAction(card.frontmatter, patch, selectedFields)),
+            (note) => Effect.sync(() => rememberAll(pending, matter_ids, note, indexed)),
           ),
         );
       }),

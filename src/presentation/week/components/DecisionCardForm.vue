@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed, onScopeDispose, useTemplateRef, watch } from "vue";
 import type { Matter, Source } from "../../../application/matters";
 import {
   createDecisionCard,
@@ -10,6 +10,7 @@ import {
 } from "../../../application/week";
 import {
   DECISION_OPTION_SLOTS,
+  decisionOptionFields,
   decisionCardType,
   validateDecisionCard,
 } from "../../../domain/week";
@@ -24,11 +25,12 @@ const props = defineProps<{
   card: DecisionCard | undefined;
   sources: readonly Source[];
 }>();
-const emit = defineEmits<{ done: []; cancel: [] }>();
+const emit = defineEmits<{ done: []; cancel: []; dirty: [value: boolean] }>();
 
 const catalog = useMessages();
 const t = catalog.week.decisionCard;
 const fields = t.record.fields;
+const action = catalog.week.decisionAction;
 const root = useTemplateRef<{ $el: HTMLElement }>("root");
 const state = useRecordForm({
   type: decisionCardType,
@@ -58,6 +60,9 @@ const {
   summary,
   notice,
 } = state;
+watch(state.dirty, (dirty) => emit("dirty", dirty), { immediate: true });
+onScopeDispose(() => emit("dirty", false));
+const locked = new Set<string>(decisionOptionFields(props.card?.values.choice));
 
 const scope = computed(() => ({
   community: props.card?.values.community_id ?? props.matter.values.community_id,
@@ -163,7 +168,13 @@ const statementFields = ["draft", "resolution_draft"] as const;
           {{ current[slot.label] || t.option(slot.number) }}
         </summary>
         <div class="wm:mt-2 wm:flex wm:flex-col wm:gap-3">
-          <DecisionStringField v-for="key in slot.fields" :key="key" :name="key" :state="state" />
+          <DecisionStringField
+            v-for="key in slot.fields"
+            :key="key"
+            :name="key"
+            :state="state"
+            :locked="locked.has(key)"
+          />
         </div>
       </details>
     </section>
@@ -176,9 +187,6 @@ const statementFields = ["draft", "resolution_draft"] as const;
       :path="selectedResolution.path"
       :name="selectedResolution.label"
     />
-    <div class="wm:flex wm:flex-col wm:gap-1">
-      <h3 class="wm:text-sm wm:font-semibold">{{ t.personalDecision }}</h3>
-      <p class="wm:text-sm wm:text-muted">{{ t.personalDecisionPending }}</p>
-    </div>
+    <p v-if="card === undefined" class="wm:text-sm wm:text-muted">{{ action.saveDraft }}</p>
   </RecordForm>
 </template>

@@ -1,7 +1,9 @@
 import { Schema } from "effect";
 import {
+  date,
   defineNoteType,
   draftValues,
+  isCalendarDate,
   lineOfText,
   reference,
   references,
@@ -9,6 +11,7 @@ import {
   text,
   type FormDraft,
   type FormInput,
+  type PartialValues,
 } from "../notes";
 
 /** The stable option identifiers and flat properties on a decision card (DV-07). */
@@ -37,6 +40,14 @@ const optionFields = Object.fromEntries(
 ) as Readonly<Record<OptionKey, typeof optionText>>;
 
 const matterReferences = references("matter");
+const OptionId = Schema.Literals(DECISION_OPTION_SLOTS.map(({ id }) => id));
+
+const isUtcMoment = (value: string): boolean => {
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return false;
+  const formatted = new Date(time).toISOString();
+  return value === formatted || value === formatted.replace(/\.000Z$/, "Z");
+};
 
 /** The editable decision card for a matter in the week view (PBI-15, DV-07). */
 export const decisionCardType = defineNoteType({
@@ -55,13 +66,20 @@ export const decisionCardType = defineNoteType({
     uncertainty: text(),
     ...optionFields,
     recommendation: text({
-      schema: Schema.Literals(DECISION_OPTION_SLOTS.map(({ id }) => id)),
+      schema: OptionId,
       issue: "recommendation.unknown",
     }),
     recommendation_source_ids: references("source"),
     draft: text(),
     resolution_draft: text(),
     resolution_source_id: reference("source"),
+    choice: text({ schema: OptionId, issue: "choice.unknown" }),
+    note: text(),
+    decided_at: text({
+      schema: Schema.String.check(Schema.makeFilter(isUtcMoment)),
+      issue: "decided-at.invalid",
+    }),
+    review_on: date(),
     status: required(
       text({
         schema: Schema.Literals(["open", "decided", "deferred", "parked"]),
@@ -83,6 +101,7 @@ export const DecisionCardIssue = Schema.Struct({
   key: Schema.Literals(decisionCardType.keys),
   code: Schema.Literals([
     "field.missing",
+    "field.date",
     "field.reference",
     "field.references",
     "field.text",
@@ -93,6 +112,14 @@ export const DecisionCardIssue = Schema.Struct({
     "recommendation.option-missing",
     "decision.reference-unavailable",
     "status.unknown",
+    "choice.unknown",
+    "choice.required",
+    "choice.option-missing",
+    "decided-at.invalid",
+    "review-on.invalid",
+    "review-on.past",
+    "decision.action-unavailable",
+    "decision.confirmed-option-locked",
   ]),
 });
 export type DecisionCardIssue = typeof DecisionCardIssue.Type;
@@ -144,3 +171,44 @@ export const validateDecisionCard = (input: DecisionCardInput): readonly Decisio
     ...recommendationIssues(draft),
   ];
 };
+
+const slotOf = (id: string | undefined): OptionSlot | undefined =>
+  DECISION_OPTION_SLOTS.find((slot) => slot.id === id);
+
+/** The fields that describe one option and are retained with its confirmation. */
+export const decisionOptionFields = (id: string | undefined): readonly OptionKey[] => {
+  const slot = slotOf(id);
+  return slot === undefined ? [] : [slot.label, slot.detail, slot.consequences];
+};
+
+/** An intentionally chosen option must exist and state its consequences. */
+export const validateDecisionChoice = (
+  values: Pick<PartialValues<DecisionCardFields>, OptionKey>,
+  choice: string,
+): "choice.required" | "choice.option-missing" | undefined => {
+  if (choice.trim() === "") return "choice.required";
+  const slot = slotOf(choice);
+  return slot !== undefined && values[slot.label]?.trim() && values[slot.consequences]?.trim()
+    ? undefined
+    : "choice.option-missing";
+};
+
+/** A deferral always has a local review day after today. */
+export const validateReviewOn = (
+  reviewOn: string,
+  today: string,
+): "review-on.invalid" | "review-on.past" | undefined => {
+  if (!isCalendarDate(reviewOn)) return "review-on.invalid";
+  return reviewOn <= today ? "review-on.past" : undefined;
+};
+
+/** An expired deferral can be confirmed again without changing the underlying matter. */
+export const canChooseDecision = (
+  { status, review_on }: Pick<PartialValues<DecisionCardFields>, "status" | "review_on">,
+  today: string,
+): boolean =>
+  status === "open" ||
+  (status === "deferred" &&
+    review_on !== undefined &&
+    isCalendarDate(review_on) &&
+    review_on <= today);

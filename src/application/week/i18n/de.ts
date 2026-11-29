@@ -5,6 +5,15 @@ const matters = (count: number, one: string, many: string) =>
   count === 1 ? `1 Vorgang ${one}` : `${count} Vorgänge ${many}`;
 
 /** German, du-form: first the cause, then the action (handoff HO-06). */
+const choiceIssues = {
+  "choice.required": "Du hast noch keine Option gewählt. Wähle eine ausgearbeitete Option.",
+  "choice.option-missing": "Diese Option ist unvollständig. Wähle eine ausgearbeitete Option.",
+};
+const reviewIssues = {
+  "review-on.invalid": "Das Prüfdatum fehlt oder ist ungültig. Gib ein Datum ein.",
+  "review-on.past": "Das Prüfdatum liegt zu früh. Wähle einen Tag nach heute.",
+};
+
 export const weekDe: WeekCatalog = {
   route: "Woche",
   screen: {
@@ -93,8 +102,6 @@ export const weekDe: WeekCatalog = {
     none: "Keine Auswahl",
     noSource: "Keine Quelle zugeordnet.",
     missingSource: "Quelle fehlt oder ist für diese Karte nicht verfügbar.",
-    personalDecision: "Persönliche Vorgehensentscheidung",
-    personalDecisionPending: "Deine Wahl bestätigst du in einem eigenen Schritt.",
     reviewFor: (title) => `Vorlage prüfen für ${title}`,
     option: (number) => `Option ${number}`,
     unchecked: (count) => `${count} ungeprüft und ohne Vorgangszuordnung in dieser Gemeinschaft`,
@@ -111,6 +118,10 @@ export const weekDe: WeekCatalog = {
         draft: "Empfehlungsentwurf",
         resolution_draft: "Beschlussentwurf",
         resolution_source_id: "Beschlussnachweis",
+        choice: "Wahl",
+        note: "Kontextnotiz",
+        decided_at: "Zeitpunkt der Bestätigung",
+        review_on: "Prüfdatum",
         status: "Kartenstatus",
         option_1_label: "Option 1: Bezeichnung",
         option_1_detail: "Option 1: Details",
@@ -126,6 +137,17 @@ export const weekDe: WeekCatalog = {
         option_4_consequences: "Option 4: Folgen",
       },
       issues: {
+        "choice.required": () => choiceIssues["choice.required"],
+        "choice.option-missing": () => choiceIssues["choice.option-missing"],
+        "review-on.invalid": () => reviewIssues["review-on.invalid"],
+        "review-on.past": () => reviewIssues["review-on.past"],
+        "choice.unknown": () => "Diese Wahl ist unbekannt. Wähle eine passende Option.",
+        "decided-at.invalid": () =>
+          "Der Zeitpunkt der Bestätigung ist ungültig. Prüfe die Kartennotiz.",
+        "decision.action-unavailable": () =>
+          "Die Aktion ist mit dem aktuellen Kartenstatus nicht verfügbar. Öffne die Karte erneut.",
+        "decision.confirmed-option-locked": () =>
+          "Der Wortlaut der gewählten Option ist geschützt. Lege bei Bedarf eine weitere Option an.",
         "title.invalid": () =>
           "Die Frage passt nicht in eine Zeile. Verwende höchstens 300 Zeichen.",
         "option.label-required": () => "Der Option fehlt ihre Bezeichnung. Gib ihr einen Namen.",
@@ -140,7 +162,36 @@ export const weekDe: WeekCatalog = {
       },
     },
   },
+  decisionAction: {
+    title: "Persönliche Vorgehensentscheidung",
+    choose: "Wähle eine Option",
+    saveDraft:
+      "Speichere die Vorlage, um deine Wahl vorzumerken oder die Entscheidung zu vertagen.",
+    saveFirst: "Speichere zuerst die Änderungen an der Vorlage.",
+    stage: "Wahl vormerken",
+    defer: "Vertagen",
+    reopen: "Wieder öffnen",
+    editLocked: "Der Wortlaut dieser Option bleibt für die bisherige Entscheidung erhalten.",
+    confirmedAt: (at) => `Bestätigt am ${at}`,
+    deferredUntil: (day) => `Wieder prüfen am ${day}`,
+    history: "Entscheidungsverlauf",
+    batchTitle: "Vorgemerkte Entscheidungen",
+    batchResults: "Ergebnis der Bestätigung",
+    confirm: (count) =>
+      count === 1 ? "1 Entscheidung bestätigen" : `${count} Entscheidungen bestätigen`,
+    removeFor: (title) => `Vormerkung für ${title} entfernen`,
+    remove: "Entfernen",
+    confirmed: "Bestätigt",
+    failed: "Nicht bestätigt",
+    states: { open: "Offen", decided: "Bestätigt", deferred: "Vertagt", parked: "Geparkt" },
+    choiceIssues,
+    reviewIssues,
+  },
   errors: {
+    decisionChanged: {
+      title: "Entscheidungskarte wurde geändert",
+      detail: "Öffne die Vorlage erneut, prüfe den aktuellen Stand und wiederhole deine Aktion.",
+    },
     decisionAssociation: {
       title: "Zuordnung der Karte passt nicht",
       detail: "Prüfe Gemeinschaft und Vorgänge in der Notiz und öffne die Vorlage erneut.",

@@ -121,6 +121,52 @@ describe("week", function () {
     expect(cards).toEqual([path]);
   });
 
+  it("confirms, reopens and defers a decision while the matter stays open", async function () {
+    const root = browser.$(ROOT);
+    const control = (name: string) => root.$(`[data-testid="decision-${name}"]`);
+    const card = "WEG Manager/Entscheidungskarten/Lampe ersetzt.md";
+    const matter = "WEG Manager/Vorgänge/Lampe ersetzt.md";
+    const before = await fileText(matter);
+    expect(before).toContain("status: open");
+    const nextWeek = new Date(`${monday()}T12:00:00`);
+    nextWeek.setDate(nextWeek.getDate() + 7);
+    const reviewOn = [
+      nextWeek.getFullYear(),
+      String(nextWeek.getMonth() + 1).padStart(2, "0"),
+      String(nextWeek.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    await control("review").click();
+    await expect(control("choice")).toHaveValue("");
+    await control("choice").selectByAttribute("value", "option_1");
+    await control("context-note").setValue("Zuerst den Termin klären.");
+    await control("stage").click();
+    await expect(control("stage")).not.toExist();
+    expect(await fileText(card)).toContain("status: open");
+    await control("confirm-batch").click();
+    await expect(control("batch-result")).toBeDisplayed();
+    const confirmed = (await fileText(card)) ?? "";
+    expect(confirmed).toContain("status: decided");
+    expect(confirmed).toContain("choice: option_1");
+    expect(confirmed).toContain("note: Zuerst den Termin klären.");
+    expect(confirmed).toMatch(/decided_at: ["']?\d{4}-\d{2}-\d{2}T/);
+
+    await control("review").click();
+    await control("reopen").click();
+    await expect(control("reopen")).not.toExist();
+    expect(await fileText(card)).toContain("status: open");
+    expect(await fileText(card)).toContain("choice: option_1");
+    await control("review").click();
+    await expect(control("choice")).toHaveValue("");
+    await expect(control("review-date")).toHaveValue(reviewOn);
+    await control("defer").click();
+    await expect(control("defer")).not.toExist();
+    const deferred = (await fileText(card)) ?? "";
+    expect(deferred).toContain("status: deferred");
+    expect(deferred).toContain(`review_on: ${reviewOn}`);
+    expect(await fileText(matter)).toBe(before);
+  });
+
   it("logged no error or warning from the plugin and no uncaught error", async function () {
     expect(await pluginProblems()).toEqual([]);
   });

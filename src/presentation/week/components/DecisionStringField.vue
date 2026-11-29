@@ -14,9 +14,11 @@ const props = defineProps<{
   state: DecisionForm;
   name: StringField;
   choices?: readonly { readonly value: string; readonly label: string }[];
+  locked?: boolean;
 }>();
 const { form, validators, errorOf } = props.state;
 const { fields } = useMessages().week.decisionCard.record;
+const t = useMessages().week.decisionAction;
 </script>
 
 <template>
@@ -32,10 +34,16 @@ const { fields } = useMessages().week.decisionCard.record;
         @change="field.handleChange"
         @blur="field.handleBlur"
       />
-      <UFormField v-else :label="fields[name]" :error="errorOf(name, field.state.meta)">
+      <UFormField
+        v-else
+        :label="fields[name]"
+        :error="errorOf(name, field.state.meta)"
+        :help="locked ? t.editLocked : ''"
+      >
         <UTextarea
           :model-value="field.state.value"
           :rows="3"
+          :readonly="locked"
           class="wm:w-full"
           :data-testid="`decision-card-${name}`"
           @update:model-value="(next: string) => field.handleChange(next)"

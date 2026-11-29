@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NoteStore } from "../../../../src/application/notes";
 import { openRoute } from "../../../support/communities/screen";
 import {
@@ -10,7 +10,7 @@ import {
   matterId,
   matterNote,
 } from "../../../support/matters/fixture";
-import { TG, closeAll, vault } from "../../../support/matters/screen";
+import { TG, choose, closeAll, vault } from "../../../support/matters/screen";
 
 afterEach(closeAll);
 
@@ -32,6 +32,7 @@ const decision = (index: number, community: string, title: string) => ({
   decided_at: CONFIRMED,
   status: "decided",
 });
+
 const draft = (index: number, community: string, recipient: string, title: string) => ({
   schema: "weg-manager.message-draft/v1",
   id: `message-draft-00000000-0000-4000-8000-00000000000${index}`,
@@ -184,5 +185,116 @@ describe("the outbox bundle preview and clipboard (PBI-18)", () => {
     await screen.click(screen.button("Verwerfen"));
     await screen.until(() => expect(screen.q("outbox-bundle-form")).toBeUndefined());
     await screen.until(() => expect(document.activeElement).toBe(trigger));
+  });
+});
+
+describe("recording actual dispatch of a bundle (PBI-20)", () => {
+  it("records one frozen receipt for both linked matters and appends a correction", async () => {
+    const screen = await openOutbox();
+    screen.today.set("2026-11-26");
+    await begin(screen);
+    await screen.type("outbox-occasion", "Rückfragen zu Dach und Fassade");
+    await screen.click(screen.q("outbox-bundle-render-preview"));
+    await screen.until(() => expect(screen.q("outbox-bundle-preview")).toBeDefined());
+    await screen.click(screen.q("outbox-bundle-save"));
+    await screen.until(() => expect(screen.q("outbox-bundle")).toBeDefined());
+    await screen.click(screen.q("outbox-bundle-open"));
+    await screen.until(() => expect(screen.q("outbox-bundle-copy")).toBeDefined());
+    const text = raw(screen, "outbox-bundle-preview-body");
+    expect(screen.all("outbox-dispatch-receipt")).toHaveLength(0);
+
+    await screen.click(screen.q("outbox-dispatch"));
+    await screen.until(() => expect(screen.q("outbox-dispatch-form")).toBeDefined());
+    expect(screen.input("outbox-dispatch-date").value).toBe("2026-11-26");
+    await screen.click(screen.q("outbox-dispatch-save"));
+    expect(screen.q("outbox-dispatch-channel")?.getAttribute("aria-invalid")).toBe("true");
+    await choose(screen.q("outbox-dispatch-channel"), "mail");
+    await screen.click(screen.q("outbox-dispatch-confirm-recipient"));
+    await screen.type("outbox-dispatch-reference", "Versand 42");
+    await screen.click(screen.q("outbox-dispatch-save"));
+    await screen.until(() => expect(screen.all("outbox-dispatch-receipt")).toHaveLength(1));
+    await screen.click(screen.q("outbox-dispatch-open"));
+    expect(raw(screen, "outbox-dispatch-text")).toBe(text);
+
+    await screen.click(screen.q("outbox-dispatch-correct"));
+    await screen.until(() => expect(screen.q("outbox-dispatch-correction")).toBeDefined());
+    await screen.type("outbox-dispatch-correction", "Die Referenz lautete Versand 43.");
+    await screen.click(screen.q("outbox-dispatch-correction-save"));
+    const stored = () => screen.runtime.runPromise(NoteStore.use((store) => store.list));
+    await screen.until(async () => {
+      const notes = await stored();
+      expect(
+        notes.filter(
+          (note) => note.frontmatter?.["schema"] === "weg-manager.dispatch-correction/v1",
+        ),
+      ).toHaveLength(1);
+    });
+    const notes = await stored();
+    const receipts = notes.filter(
+      (note) => note.frontmatter?.["schema"] === "weg-manager.dispatch/v1",
+    );
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]?.frontmatter).toMatchObject({
+      community_id: AW,
+      matter_ids: [matterId(1), matterId(2)],
+      sent_on: "2026-11-26",
+      channel: "mail",
+      recipient_id: MANAGER,
+      message_ref: "Versand 42",
+      text,
+    });
+    expect(raw(screen, "outbox-dispatch-text")).toBe(text);
+    expect(screen.clipboard.writes()).toEqual([]);
+
+    await screen.until(() =>
+      expect(screen.q("outbox-dispatch-correction") !== undefined).toBe(false),
+    );
+    await screen.click(screen.button("Vorgänge"));
+    await vi.waitFor(() => expect(screen.q("matters-screen")).toBeDefined(), { timeout: 5000 });
+    await screen.until(() =>
+      expect(screen.all("matter-history-toggle").length).toBeGreaterThanOrEqual(2),
+    );
+    await TASKS.slice(0, 2).reduce(
+      (previous, title) =>
+        previous.then(() => {
+          const card = screen.all("matter").find((row) => row.textContent.includes(title));
+          return screen.click(
+            card?.querySelector<HTMLElement>("[data-testid=matter-history-toggle]") ?? undefined,
+          );
+        }),
+      Promise.resolve(),
+    );
+    await screen.until(() => expect(screen.all("matter-dispatch")).toHaveLength(2));
+    await screen.until(() => expect(screen.all("matter-dispatch-correction")).toHaveLength(2));
+    expect(screen.all("matter-dispatch").map((row) => row.textContent)).toEqual([
+      expect.stringContaining("2026-11-26"),
+      expect.stringContaining("2026-11-26"),
+    ]);
+    expect(
+      screen
+        .all("matter-dispatch-correction")
+        .every((row) => row.textContent.includes("Die Referenz lautete Versand 43.")),
+    ).toBe(true);
+    expect(screen.notes.body("WEG Manager/Vorgänge/Dach.md")).toBe("");
+    expect(screen.notes.body("WEG Manager/Vorgänge/Fassade.md")).toBe("");
+
+    await screen.click(screen.button("Postausgang"));
+    await screen.until(() => expect(screen.q("outbox-bundle-open")).toBeDefined());
+    await screen.click(screen.q("outbox-bundle-open"));
+    await screen.until(() => expect(screen.q("outbox-dispatch-resend")).toBeDefined());
+    expect(screen.q("outbox-dispatch")).toBeUndefined();
+    await screen.click(screen.q("outbox-dispatch-resend"));
+    await screen.until(() => expect(screen.q("outbox-dispatch-form")).toBeDefined());
+    await choose(screen.q("outbox-dispatch-channel"), "mail");
+    await screen.click(screen.q("outbox-dispatch-confirm-recipient"));
+    await screen.click(screen.q("outbox-dispatch-save"));
+    await screen.until(() => expect(screen.all("outbox-dispatch-receipt")).toHaveLength(2));
+    const resent = (await stored()).find(
+      (note) => note.frontmatter?.["resend_of_id"] !== undefined,
+    );
+    expect(resent?.frontmatter).toMatchObject({
+      resend_of_id: receipts[0]?.frontmatter?.["id"],
+      text,
+    });
   });
 });

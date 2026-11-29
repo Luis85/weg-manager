@@ -2,11 +2,13 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, onMounted, shallowRef, watch } from "vue";
 import type { Matter } from "../../../application/matters";
+import { dispatchList, dispatchListChanges } from "../../../application/outbox";
 import { useHistoryList } from "../use-history";
-import { useMessages } from "../../shell";
+import { useMessages, useStream } from "../../shell";
 import DueChangeForm from "./DueChangeForm.vue";
 import HistoryEntryForm from "./HistoryEntryForm.vue";
 import HistoryList from "./HistoryList.vue";
+import MatterDispatches from "./MatterDispatches.vue";
 import MatterSources from "./MatterSources.vue";
 import MatterTodos from "./MatterTodos.vue";
 import MergeForm from "./MergeForm.vue";
@@ -32,6 +34,22 @@ const catalog = useMessages().matters;
 const t = catalog.history;
 const sources = catalog.sources;
 const { history, reload, lines, corrected } = useHistoryList(() => props.matter);
+const dispatches = useStream(dispatchList, dispatchListChanges);
+const receipts = computed(() => {
+  const { id, values } = props.matter;
+  if (id === undefined || values.community_id === undefined) return [];
+  return dispatches.value.records
+    .filter(
+      (receipt) =>
+        receipt.editable &&
+        receipt.values.community_id === values.community_id &&
+        receipt.values.matter_ids?.includes(id),
+    )
+    .toSorted((first, second) =>
+      (second.values.sent_on ?? "").localeCompare(first.values.sent_on ?? ""),
+    );
+});
+const empty = computed(() => lines.value.length === 0 && receipts.value.length === 0);
 const open = shallowRef<Form | undefined>();
 onMounted(() => void reload());
 watch(
@@ -90,16 +108,17 @@ const done = () => {
     >
       {{ t.loading }}
     </p>
-    <p v-else-if="lines.length === 0" class="wm:text-sm wm:text-muted" data-testid="history-empty">
+    <p v-else-if="empty" class="wm:text-sm wm:text-muted" data-testid="history-empty">
       {{ t.empty }}
     </p>
     <HistoryList
-      v-else
+      v-else-if="lines.length > 0"
       :lines="lines"
       :corrected="corrected"
       :contact-names="contactNames"
       :numbers="numbers"
     />
+    <MatterDispatches :entries="receipts" />
     <MatterTodos :matter="matter" />
     <MatterSources :matter="matter" />
     <div v-if="open === undefined && matter.editable" class="wm:flex wm:flex-wrap wm:gap-2">

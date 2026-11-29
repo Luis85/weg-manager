@@ -10,10 +10,12 @@ import {
 import { ownerInformationType } from "../../../domain/outbox";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
 import { ErrorNotice, useMessages, useStream } from "../../shell";
+import type { DispatchIntent } from "../dispatch-intent";
 import OwnerInformationCard from "./OwnerInformationCard.vue";
 import OwnerInformationForm from "./OwnerInformationForm.vue";
 
 const props = defineProps<{ communities: readonly Community[] }>();
+const emit = defineEmits<{ dispatch: [intent: DispatchIntent] }>();
 const t = useMessages().outbox;
 const root = useTemplateRef<HTMLElement>("root");
 const list = useStream(ownerInformationList, ownerInformationListChanges);
@@ -57,6 +59,7 @@ const community = (draft: OwnerInformation) => {
         :community="community(draft)"
         :data-card-key="cardKey(draft)"
         @edit="edit"
+        @dispatch="emit('dispatch', $event)"
       />
     </ul>
     <RecordSheet :title="title" :state="screen">

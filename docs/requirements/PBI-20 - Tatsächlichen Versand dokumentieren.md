@@ -73,3 +73,15 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-05 - Eskalationsleiter und Fristen]], [[DF-07 - Wahl, Entwurf und Versand]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - Ein eigener Datensatz dokumentiert genau einen tatsächlichen Versand. Der „Postausgang“ und die Verläufe der verknüpften Vorgänge zeigen denselben Beleg.
+  - Im Beleg steht der tatsächlich versandte Text als Momentaufnahme. Bei Eigentümerinformationen wählt der Beirat ausdrücklich Deutsch, Englisch oder beide tatsächlich versandten Fassungen.
+  - Der Beirat bestätigt das Versanddatum, den Kanal und die tatsächlichen Empfänger. Das Datum schlägt den heutigen Tag vor. Bei einer Eigentümerinformation nennt der Beirat den Verteiler. Nachrichtenreferenz und Bemerkung sind freiwillig.
+  - Berichtigungen werden als verknüpfte Korrekturvermerke ergänzt. Einen erneuten tatsächlichen Versand dokumentiert der Beirat ausdrücklich als neuen Eintrag. Ein Korrekturvermerk ist eine lokale Berichtigung des Belegs.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterien 1 und 2: Der Beirat bestätigt Datum, Kanal, Empfänger und Vorschautext. Bei Eigentümerinformationen wählt er ausdrücklich die versandten Sprachfassungen. Nur die Bestätigung erzeugt einen [[DV-11 - Versandbeleg v1|Versandbeleg]]. Der Postausgang und die verknüpften Vorgangsverläufe zeigen denselben Beleg. Ein Wiederholungsversand wird vom früheren Beleg aus eigens erfasst.
+  - Kriterien 3 und 4: Ein [[DV-12 - Versandkorrektur v1|Korrekturvermerk]] ergänzt den ursprünglichen Beleg. Zustellung, Antwort, Erfüllung und Rückruf bleiben außerhalb der Versanddokumentation. Die Übergabe an den Versandkanal erfolgt weiterhin von Hand. Begründete Eskalationsvorschläge folgen in [[PBI-21 - Begründeten Eskalationsschritt prüfen]].
+  - Tests: `tests/unit/domain/outbox/dispatch.test.ts`, `tests/unit/application/outbox/dispatch.test.ts`, `tests/dom/presentation/outbox/` und `tests/e2e/specs/outbox.e2e.ts`. Geprüft werden unter anderem ein bestätigter Versand bei drei Entwürfen, der unveränderte Originalbeleg nach einer Korrektur und die englische Fassung in Obsidian.

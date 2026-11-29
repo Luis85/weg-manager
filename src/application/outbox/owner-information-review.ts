@@ -99,46 +99,47 @@ const reviewTarget = (owner: OwnerInformation, expected: OwnerInformationPreview
 
 type ReviewTarget = Effect.Success<ReturnType<typeof reviewTarget>>;
 
-const reviewAction =
-  <A, E, R>(
-    use: (
-      language: BundleLanguage,
-      target: ReviewTarget,
-      store: NoteStore["Service"],
-    ) => Effect.Effect<A, E, R>,
-  ) =>
-  (owner: OwnerInformation, language: BundleLanguage, expected: OwnerInformationPreview) =>
-    withOwnerInformationWrite(
-      Effect.gen(function* () {
-        const target = yield* reviewTarget(owner, expected);
-        const store = yield* NoteStore;
-        return yield* use(language, target, store);
-      }),
-    );
+const withReviewTarget = <A, E, R>(
+  owner: OwnerInformation,
+  expected: OwnerInformationPreview,
+  use: (target: ReviewTarget, store: NoteStore["Service"]) => Effect.Effect<A, E, R>,
+) =>
+  withOwnerInformationWrite(
+    Effect.gen(function* () {
+      const target = yield* reviewTarget(owner, expected);
+      const store = yield* NoteStore;
+      return yield* use(target, store);
+    }),
+  );
 
-export const reviewOwnerInformation = reviewAction((language, { note, revision, preview }, store) =>
-  Effect.gen(function* () {
-    const saved = yield* store.update(
-      note.path,
-      guardOwnerInformation(note, revision, (current) =>
-        validAuthoredFields(current)
-          ? Result.succeed({ set: { [reviewKey(language)]: preview.fingerprint } })
-          : Result.fail(invalidOwnerInformation("field")),
-      ),
-    );
-    const decoded = ownerInformationType.decode(saved);
-    if (decoded.kind !== "editable") {
-      return yield* Effect.fail(invalidOwnerInformation("stale"));
-    }
-    return {
-      ...preview,
-      approvals: {
-        de: decoded.values.review_de === preview.fingerprint,
-        en: decoded.values.review_en === preview.fingerprint,
-      },
-    };
-  }),
-);
+export const reviewOwnerInformation = (
+  owner: OwnerInformation,
+  language: BundleLanguage,
+  expected: OwnerInformationPreview,
+) =>
+  withReviewTarget(owner, expected, ({ note, revision, preview }, store) =>
+    Effect.gen(function* () {
+      const saved = yield* store.update(
+        note.path,
+        guardOwnerInformation(note, revision, (current) =>
+          validAuthoredFields(current)
+            ? Result.succeed({ set: { [reviewKey(language)]: preview.fingerprint } })
+            : Result.fail(invalidOwnerInformation("field")),
+        ),
+      );
+      const decoded = ownerInformationType.decode(saved);
+      if (decoded.kind !== "editable") {
+        return yield* Effect.fail(invalidOwnerInformation("stale"));
+      }
+      return {
+        ...preview,
+        approvals: {
+          de: decoded.values.review_de === preview.fingerprint,
+          en: decoded.values.review_en === preview.fingerprint,
+        },
+      };
+    }),
+  );
 
 const confirmBoth = (actual: SavedOwnerInformation, fingerprint: string) => {
   if (!validAuthoredFields(actual)) return Result.fail(invalidOwnerInformation("field"));
@@ -147,17 +148,31 @@ const confirmBoth = (actual: SavedOwnerInformation, fingerprint: string) => {
     : Result.fail(invalidOwnerInformation("unreviewed"));
 };
 
-export const copyOwnerInformation = reviewAction((language, { note, revision, preview }, store) =>
-  Effect.gen(function* () {
-    yield* store.update(
-      note.path,
-      guardOwnerInformation(note, revision, (actual) => confirmBoth(actual, preview.fingerprint)),
-    );
+/** Uses the exact live owner review while other plugin actions cannot change it. */
+export const withApprovedOwnerInformation = <A, E, R>(
+  owner: OwnerInformation,
+  expected: OwnerInformationPreview,
+  use: (preview: OwnerInformationPreview) => Effect.Effect<A, E, R>,
+) =>
+  withReviewTarget(owner, expected, ({ note, revision, preview }, store) =>
+    Effect.gen(function* () {
+      yield* store.update(
+        note.path,
+        guardOwnerInformation(note, revision, (actual) => confirmBoth(actual, preview.fingerprint)),
+      );
+      return yield* use(preview);
+    }),
+  );
+
+export const copyOwnerInformation = (
+  owner: OwnerInformation,
+  language: BundleLanguage,
+  expected: OwnerInformationPreview,
+) =>
+  withApprovedOwnerInformation(owner, expected, (preview) => {
     const text = preview.content[textKey(language)];
-    yield* Clipboard.use((clipboard) => clipboard.write(text));
-    return text;
-  }),
-);
+    return Clipboard.use((clipboard) => Effect.as(clipboard.write(text), text));
+  });
 
 /** Opens the currently selected original from the reviewed scope for visual inspection. */
 export const openOwnerInformationAttachment = (

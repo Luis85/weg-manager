@@ -16,7 +16,7 @@ Die prüfbare Fassung einer vorgesehenen externen Nachricht. Das WCS führt den 
 
 ## Felder
 
-[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Der Sammelentwurf im „Postausgang“ hat mit [[DV-09 - Sammelentwurf v1]] einen eigenen Dateivertrag. Eigentümerinformationen mit zwei Sprachfassungen haben mit [[DV-10 - Eigentümerinformation v1]] einen eigenen Dateivertrag. Tatsächlicher Versand wird gesondert dokumentiert.
+[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Der Sammelentwurf im „Postausgang“ hat mit [[DV-09 - Sammelentwurf v1]] einen eigenen Dateivertrag. Eigentümerinformationen mit zwei Sprachfassungen haben mit [[DV-10 - Eigentümerinformation v1]] einen eigenen Dateivertrag. Tatsächlicher Versand wird in [[DV-11 - Versandbeleg v1]] separat dokumentiert. Der Beleg speichert den tatsächlich versandten Wortlaut als Momentaufnahme.
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |

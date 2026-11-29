@@ -1,18 +1,12 @@
 import { Context, Effect, Equal, Layer, Result, Semaphore } from "effect";
-import { parseRecordId, recordFileName, type RecordValues } from "../../domain/notes";
+import { parseRecordId, type RecordValues } from "../../domain/notes";
 import { messageBundleAttachmentText, messageBundleType } from "../../domain/outbox";
-import {
-  defineRecords,
-  noteSnapshot,
-  NoteStore,
-  recordFolder,
-  type Note,
-  type RecordRow,
-} from "../notes";
-import { Clipboard, SettingsService } from "../shell";
+import { defineRecords, noteSnapshot, NoteStore, type Note, type RecordRow } from "../notes";
+import { Clipboard } from "../shell";
 import { withDecisionCardPermit } from "../week";
 import { invalidBundle, readLiveRecord } from "./live-records";
 import { bundlePreviewContent } from "./preview";
+import { appendOutboxSnapshot } from "./snapshot-write";
 import type { MessageBundlePreview } from "./types";
 
 type BundleFields = typeof messageBundleType.fields;
@@ -104,21 +98,6 @@ const existingBundle = (
     return { path: actual.path, frontmatter: actual.frontmatter };
   });
 
-const writeBundle = (id: string, values: BundleValues, body: string, pending: Map<string, Note>) =>
-  Effect.gen(function* () {
-    const { rootFolder } = yield* (yield* SettingsService).current;
-    const store = yield* NoteStore;
-    const creation = store.create({
-      folder: recordFolder(rootFolder, messageBundleType),
-      name: recordFileName(values.title, id),
-      frontmatter: messageBundleType.newFrontmatter(id, values),
-      body,
-    });
-    return yield* Effect.uninterruptible(
-      Effect.tap(creation, (note) => Effect.sync(() => pending.set(id, note))),
-    );
-  });
-
 /** Saves the reviewed snapshot, while verifying every selected source against current vault data. */
 export const createMessageBundle = (preview: MessageBundlePreview, paths: readonly string[]) =>
   BundleWrites.use(({ lock, pending }) =>
@@ -139,7 +118,14 @@ export const createMessageBundle = (preview: MessageBundlePreview, paths: readon
           if (!sameSelectedAttachments(preview, live, paths)) {
             return yield* Effect.fail(invalidBundle("attachment"));
           }
-          return yield* writeBundle(preview.id, values.success, live.text, pending);
+          return yield* appendOutboxSnapshot({
+            type: messageBundleType,
+            id: preview.id,
+            title: values.success.title,
+            values: values.success,
+            body: live.text,
+            pending,
+          });
         }),
       ),
     ),
@@ -176,7 +162,7 @@ export const messageBundleText = (bundle: MessageBundle) =>
     return yield* NoteStore.use((store) => store.readBody(note.path));
   });
 
-type BundleReview = {
+export type BundleReview = {
   readonly text: string;
   readonly attachmentPaths: readonly string[];
 };
@@ -203,6 +189,7 @@ const verifyHandoff = (values: MessageBundle["values"], paths: readonly string[]
     if (!Equal.equals(matter_ids, currentMatters))
       return yield* Effect.fail(invalidBundle("scope"));
     if (!canSelect(live, paths)) return yield* Effect.fail(invalidBundle("attachment"));
+    return live;
   });
 
 const sameProvenance = (live: MessageBundle["values"], shown: MessageBundle["values"]): boolean =>
@@ -211,24 +198,35 @@ const sameProvenance = (live: MessageBundle["values"], shown: MessageBundle["val
   Equal.equals(live.draft_ids, shown.draft_ids) &&
   Equal.equals(live.matter_ids, shown.matter_ids);
 
+const approvedBundle = (bundle: MessageBundle, review: BundleReview) =>
+  Effect.gen(function* () {
+    const note = yield* savedBundle(bundle);
+    if (!sameProvenance(note.values, bundle.values)) {
+      return yield* Effect.fail(invalidBundle("stale"));
+    }
+    const paths = note.values.attachment_paths ?? [];
+    const text = yield* NoteStore.use((store) => store.readBody(note.path));
+    if (text !== review.text || !Equal.equals(paths, review.attachmentPaths)) {
+      return yield* Effect.fail(invalidBundle("stale"));
+    }
+    const live = yield* verifyHandoff(note.values, paths);
+    return { note, paths, text, live };
+  });
+
+type ApprovedBundle = Effect.Success<ReturnType<typeof approvedBundle>>;
+
+/** Holds decision state stable over an approved handoff or recording its actual dispatch. */
+export const withApprovedBundle = <A, E, R>(
+  bundle: MessageBundle,
+  review: BundleReview,
+  use: (approved: ApprovedBundle) => Effect.Effect<A, E, R>,
+) => withDecisionCardPermit(Effect.flatMap(approvedBundle(bundle, review), use));
+
 const copyApproved = (bundle: MessageBundle, review: BundleReview, part: "text" | "attachments") =>
-  withDecisionCardPermit(
-    Effect.gen(function* () {
-      const note = yield* savedBundle(bundle);
-      if (!sameProvenance(note.values, bundle.values)) {
-        return yield* Effect.fail(invalidBundle("stale"));
-      }
-      const paths = note.values.attachment_paths ?? [];
-      const text = yield* NoteStore.use((store) => store.readBody(note.path));
-      if (text !== review.text || !Equal.equals(paths, review.attachmentPaths)) {
-        return yield* Effect.fail(invalidBundle("stale"));
-      }
-      yield* verifyHandoff(note.values, paths);
-      const content = part === "text" ? text : messageBundleAttachmentText(paths);
-      yield* Clipboard.use((clipboard) => clipboard.write(content));
-      return content;
-    }),
-  );
+  withApprovedBundle(bundle, review, ({ paths, text }) => {
+    const content = part === "text" ? text : messageBundleAttachmentText(paths);
+    return Clipboard.use((clipboard) => Effect.as(clipboard.write(content), content));
+  });
 
 export const copyMessageBundle = (bundle: MessageBundle, review: BundleReview) =>
   copyApproved(bundle, review, "text");

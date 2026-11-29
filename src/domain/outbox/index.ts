@@ -18,3 +18,15 @@ export {
   type OwnerInformationFields,
   type OwnerInformationInput,
 } from "./owner-information";
+export {
+  DISPATCH_CHANNELS,
+  DispatchIssue,
+  dispatchCorrectionType,
+  dispatchOriginOf,
+  dispatchType,
+  validDispatchCorrection,
+  validateDispatchInput,
+  type DispatchFields,
+  type DispatchInput,
+  type DispatchOrigin,
+} from "./dispatch";

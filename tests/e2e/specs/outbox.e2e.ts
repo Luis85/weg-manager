@@ -14,6 +14,8 @@ import {
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
 const ORIGINAL = "WEG Manager/Quellen/Angebot.png";
 const BUNDLE_FOLDER = "WEG Manager/Nachrichtenbündel";
+const DISPATCH_FOLDER = "WEG Manager/Versandnachweise";
+const CORRECTION_FOLDER = "WEG Manager/Versandkorrekturen";
 const PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 const CONFIRMED_AT = "2026-11-29T10:00:00.000Z";
@@ -56,6 +58,17 @@ const copied = () =>
   browser.executeObsidian(
     () => (window as Window & { outboxCopies?: string[] }).outboxCopies ?? [],
   );
+
+const ownerControl = (name: string) => browser.$(ROOT).$(`[data-testid="outbox-owner-${name}"]`);
+
+const reviewOwnerBoth = async (first: "de" | "en") => {
+  const second = first === "de" ? "en" : "de";
+  await expect(ownerControl(`copy-${first}`)).toHaveAttribute("aria-disabled", "true");
+  await ownerControl(`review-${first}`).click();
+  await expect(ownerControl(`copy-${second}`)).toHaveAttribute("aria-disabled", "true");
+  await ownerControl(`review-${second}`).click();
+  await expect(ownerControl(`copy-${first}`)).not.toHaveAttribute("aria-disabled", "true");
+};
 
 const fixtures = (n: number, title: string, body: string) => {
   const matter = id("matter", n);
@@ -204,18 +217,10 @@ describe("outbox", function () {
   it("copies each owner text only after both reviews and requires both again after an edit", async function () {
     await copyCapture();
     const root = browser.$(ROOT);
-    const owner = (name: string) => root.$(`[data-testid="outbox-owner-${name}"]`);
+    const owner = ownerControl;
     const german = "Die Arbeiten beginnen am Montag.";
     const english = "Work begins on Monday.";
     const updated = "Work starts on Monday.";
-    const reviewBoth = async (first: "de" | "en") => {
-      const second = first === "de" ? "en" : "de";
-      await expect(owner(`copy-${first}`)).toHaveAttribute("aria-disabled", "true");
-      await owner(`review-${first}`).click();
-      await expect(owner(`copy-${second}`)).toHaveAttribute("aria-disabled", "true");
-      await owner(`review-${second}`).click();
-      await expect(owner(`copy-${first}`)).not.toHaveAttribute("aria-disabled", "true");
-    };
 
     await owner("add").click();
     await owner("community").selectByAttribute("value", AW.id);
@@ -232,7 +237,7 @@ describe("outbox", function () {
     await expect(owner("form")).not.toExist();
     await owner("open").click();
 
-    await reviewBoth("de");
+    await reviewOwnerBoth("de");
     await owner("copy-de").click();
     await browser.waitUntil(async () => (await copied()).length === 1);
     await expect(owner("copy-en")).not.toHaveAttribute("aria-disabled", "true");
@@ -245,7 +250,7 @@ describe("outbox", function () {
     await owner("save").click();
     await expect(owner("form")).not.toExist();
     await owner("open").click();
-    await reviewBoth("en");
+    await reviewOwnerBoth("en");
     await owner("copy-en").click();
     await browser.waitUntil(async () => (await copied()).length === 3);
     expect(await copied()).toEqual([german, english, updated]);
@@ -270,6 +275,71 @@ describe("outbox", function () {
     const saved = (await fileText(path)) ?? "";
     expect(saved).toContain("schema: weg-manager.owner-information/v1");
     expect(saved).not.toContain("recipient_id");
+    expect(await pluginProblems()).toEqual([]);
+  });
+
+  it("records only the actual English dispatch and projects its receipt and correction into the matter history", async function () {
+    await copyCapture();
+    const root = browser.$(ROOT);
+    const dispatch = (name: string) => root.$(`[data-testid="outbox-dispatch-${name}"]`);
+    const matterPath = "WEG Manager/Vorgänge/Dach.md";
+    const matterBefore = await fileText(matterPath);
+    expect(matterBefore).toContain("weg-manager.matter/v1");
+    expect(await filesIn(DISPATCH_FOLDER)).toEqual([]);
+
+    await reviewOwnerBoth("de");
+    await ownerControl("draft").$("[data-testid=outbox-dispatch]").click();
+    const sentOn = await dispatch("date").getValue();
+    expect(sentOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await dispatch("channel").selectByAttribute("value", "mail");
+    await dispatch("language").selectByAttribute("value", "en");
+    await dispatch("recipient").setValue("Eigentümerverteiler");
+    await dispatch("reference").setValue("Nachricht im Postfach");
+    await dispatch("save").click();
+    await expect(dispatch("form")).not.toExist();
+    await expect(dispatch("receipt")).toBeDisplayed();
+
+    const receipts = await filesIn(DISPATCH_FOLDER);
+    expect(receipts).toHaveLength(1);
+    const [path] = receipts;
+    if (path === undefined) throw new Error("dispatch record is missing");
+    const sent = (await fileText(path)) ?? "";
+    expect(sent).toContain("schema: weg-manager.dispatch/v1");
+    expect(sent).toContain(`sent_on: ${sentOn}`);
+    expect(sent).toContain("recipient_label: Eigentümerverteiler");
+    expect(sent).toContain("text_en: Work starts on Monday.");
+    expect(sent).not.toContain("text_de:");
+    expect(await copied()).toEqual([]);
+
+    await dispatch("open").click();
+    await expect(dispatch("text-en")).toHaveText("Work starts on Monday.");
+    await expect(dispatch("text-de")).not.toExist();
+    await dispatch("correct").click();
+    await dispatch("correction").setValue("Die Postfachreferenz wurde intern geprüft.");
+    await dispatch("correction-save").click();
+    await expect(dispatch("receipt")).toHaveText(
+      expect.stringContaining("Die Postfachreferenz wurde intern geprüft."),
+    );
+    const corrections = await filesIn(CORRECTION_FOLDER);
+    expect(corrections).toHaveLength(1);
+    const [correctionPath] = corrections;
+    if (correctionPath === undefined) throw new Error("dispatch correction note is missing");
+    const correction = (await fileText(correctionPath)) ?? "";
+    expect(correction).toContain("schema: weg-manager.dispatch-correction/v1");
+    expect(correction).toContain("remark: Die Postfachreferenz wurde intern geprüft.");
+    expect(await filesIn(DISPATCH_FOLDER)).toEqual(receipts);
+    expect(await fileText(path)).toBe(sent);
+
+    await openFrameScreen("Vorgänge", "matters-screen");
+    const matter = root.$("h3=Dach").parentElement().parentElement();
+    await matter.$("[data-testid=matter-history-toggle]").click();
+    await expect(matter.$("[data-testid=matter-dispatch]")).toHaveText(
+      expect.stringContaining("Eigentümerverteiler"),
+    );
+    await expect(matter.$("[data-testid=matter-dispatch]")).toHaveText(
+      expect.stringContaining("Die Postfachreferenz wurde intern geprüft."),
+    );
+    expect(await fileText(matterPath)).toBe(matterBefore);
     expect(await pluginProblems()).toEqual([]);
   });
 });

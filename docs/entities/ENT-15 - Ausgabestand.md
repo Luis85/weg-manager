@@ -53,6 +53,10 @@ Verbindet die bewusst ausgewählten Inhalte für einen Empfänger. Interne Vertr
 
 Die Ausgabe enthält nie Daten anderer Eigentümer und nie Inhalte der Bewertungsschicht ohne bewusste Prüfung. Eine Vertretung darf Bewertungen sehen; die Verwaltung nicht (WCS FR-ROL1).
 
+## Eigentümerinformation
+
+PBI-19 bindet beide menschlichen Sprachprüfungen an denselben geprüften Stand aus Texten, Prüfgrundlage und Anlagen. Die zugehörige Eigentümerinformation ist ein Entwurf im „Postausgang“ nach [[DV-10 - Eigentümerinformation v1]]. Der allgemeine Ausgabestand bleibt Gegenstand von PBI-28.
+
 ## Abweichungen vom WCS
 
 Das WCS kennt keinen Ausgabestand. Die Note bleibt als unsere Ergänzung eigenständig, weil sie die Auswahl- und Prüfregeln für jede Weitergabe trägt.

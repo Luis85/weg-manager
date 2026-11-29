@@ -16,7 +16,7 @@ Die prüfbare Fassung einer vorgesehenen externen Nachricht. Das WCS führt den 
 
 ## Felder
 
-[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Der Sammelentwurf im „Postausgang“ hat mit [[DV-09 - Sammelentwurf v1]] einen eigenen Dateivertrag. Übersetzte Sprachfassungen und Versanddokumentation sind spätere Schritte.
+[[DV-08 - Nachrichtenentwurf v1]] beschreibt die Felder des ersten Schnitts. Der Sammelentwurf im „Postausgang“ hat mit [[DV-09 - Sammelentwurf v1]] einen eigenen Dateivertrag. Eigentümerinformationen mit zwei Sprachfassungen haben mit [[DV-10 - Eigentümerinformation v1]] einen eigenen Dateivertrag. Tatsächlicher Versand wird gesondert dokumentiert.
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
@@ -47,6 +47,10 @@ Pro Entscheidung, Bestätigungsstand und ausdrücklich gewähltem Empfänger ent
 ## Sammelentwurf aus PBI-18
 
 Der Beirat gruppiert aktuelle Einzelentwürfe derselben Gemeinschaft und desselben Empfängers unter einem benannten Anlass. Er kann Einträge abwählen und Originale aus Quellen der enthaltenen Vorgänge einzeln auswählen. Der Sammelentwurf speichert den geprüften Text, seine Einzelentwürfe, die gewählten Anlagen und eine Kopie des Beiratsprofils der Gemeinschaft. Der „Postausgang“ zeigt den Text und die Anlagenliste für die manuelle Weitergabe.
+
+## Eigentümerinformation aus PBI-19
+
+Der Postausgang führt einen eigenen Entwurf für den Eigentümerkreis genau einer Gemeinschaft. Deutsch und Englisch stehen in derselben Notiz. Der Beirat prüft beide Texte anhand derselben Fakten, Fristen, Handlungen und Anlagen. Jede ausdrückliche Prüfung gilt für den geprüften Stand beider Texte und ihrer gemeinsamen Grundlage. Erst wenn beide Prüfungen für den aktuellen Stand vorliegen, lassen sich die Texte einzeln kopieren. Die Empfängerliste gehört zur manuellen Kanalübergabe.
 
 ## Beziehungen
 

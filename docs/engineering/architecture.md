@@ -533,6 +533,10 @@ PBI-18 adds the `outbox` module and route. It groups current individual message 
 
 A saved `weg-manager.message-bundle/v1` note stores the chosen sources, recipient, body, attachment paths and a copy of the community's optional board profile ([DV-09](../contracts/DV-09%20-%20Sammelentwurf%20v1.md)). Creating a bundle uses the existing decision permit to check that the sources are still current, and a stable preview identity to make retry idempotent. The Clipboard port transfers the reviewed text and the selected attachment names in separate actions. The community profile is edited in the community form.
 
+PBI-19 adds `weg-manager.owner-information/v1` on the same Outbox route ([DV-10](../contracts/DV-10%20-%20Eigent%C3%BCmerinformation%20v1.md)). An owner information draft belongs to one community and holds both editable texts, one review basis and explicitly selected originals. It has a community audience. The recipient list is handled by the board during manual handoff.
+
+The application binds each explicit language review to the note's identity and the same SHA-256 fingerprint of its contents and selected originals. A save that changes the reviewed contents invalidates both proofs. Copying recomputes the fingerprint from live data, including the bytes read through `VaultFiles`, and requires both proofs. The Clipboard port writes exactly the approved text of the chosen language.
+
 ## Repository layout
 
 | Where | What |

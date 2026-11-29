@@ -37,6 +37,7 @@ export const memoryVaultFiles = () => {
     planNewFile(folder, name, normalizePath, siblingsOf, foldersIn, planned);
   const layer = Layer.succeed(VaultFiles)({
     exists: (path) => Effect.sync(() => files.has(normalizePath(path))),
+    read: (path) => Effect.sync(() => files.get(normalizePath(path))?.slice()),
     // As Obsidian: the exact path, else the one file whose name the link names.
     resolve: (linkpath) =>
       Effect.sync(() => {

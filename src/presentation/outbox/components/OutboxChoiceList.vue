@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { useId } from "vue";
-import { useMessages } from "../../shell";
-import type { DraftGroup } from "../group";
 
 const props = defineProps<{
-  drafts: DraftGroup["drafts"];
+  items: readonly { readonly id: string; readonly title: string }[];
   selected: readonly string[];
+  label: string;
+  testId: string;
   error: string | false;
 }>();
 const emit = defineEmits<{ change: [ids: string[]] }>();
-const t = useMessages().outbox;
 const errorId = useId();
 const toggle = (id: string, event: Event) => {
   const checked = (event.target as HTMLInputElement).checked;
@@ -26,20 +25,16 @@ const toggle = (id: string, event: Event) => {
     :aria-invalid="error ? 'true' : undefined"
     :aria-describedby="error ? errorId : undefined"
   >
-    <legend class="wm:text-sm wm:font-semibold">{{ t.drafts }}</legend>
-    <label
-      v-for="draft in drafts"
-      :key="draft.id"
-      class="wm:flex wm:items-center wm:gap-2 wm:text-sm"
-    >
+    <legend class="wm:text-sm wm:font-semibold">{{ label }}</legend>
+    <label v-for="item in items" :key="item.id" class="wm:flex wm:items-center wm:gap-2 wm:text-sm">
       <input
         type="checkbox"
-        :value="draft.id"
-        :checked="selected.includes(draft.id)"
-        data-testid="outbox-draft-choice"
-        @change="toggle(draft.id, $event)"
+        :value="item.id"
+        :checked="selected.includes(item.id)"
+        :data-testid="testId"
+        @change="toggle(item.id, $event)"
       />
-      {{ draft.title }}
+      {{ item.title }}
     </label>
     <p v-if="error" :id="errorId" class="wm:text-sm wm:text-error" role="alert">{{ error }}</p>
   </fieldset>

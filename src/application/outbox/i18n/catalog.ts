@@ -37,6 +37,41 @@ export type OutboxCatalog = {
   buildFor(community: string, recipient: string): string;
   openOriginal(name: string): string;
   readonly languages: Readonly<Record<"de" | "en", string>>;
+  readonly owner: {
+    readonly section: string;
+    readonly empty: string;
+    readonly add: string;
+    readonly edit: string;
+    readonly title: string;
+    readonly chooseCommunity: string;
+    readonly association: string;
+    readonly facts: string;
+    readonly deadlines: string;
+    readonly actions: string;
+    readonly matters: string;
+    readonly noMatters: string;
+    readonly loadOriginals: string;
+    readonly selectedOriginals: string;
+    readonly noShared: string;
+    readonly textDe: string;
+    readonly textEn: string;
+    readonly reviewHint: string;
+    readonly incomplete: string;
+    readonly reviewed: string;
+    readonly pending: string;
+    readonly save: string;
+    readonly removeAttachment: string;
+    readonly fieldIssue: string;
+    readonly titleIssue: string;
+    readonly communityIssue: string;
+    reviewVersion(language: string): string;
+    copyVersion(language: string): string;
+    versionCopied(language: string): string;
+    removeFor(path: string): string;
+    readonly errors: Readonly<
+      Record<"field" | "scope" | "attachment" | "stale" | "incomplete" | "unreviewed", Text>
+    >;
+  };
   readonly errors: Readonly<
     Record<"occasion" | "selection" | "scope" | "stale" | "attachment" | "missing-text", Text>
   >;

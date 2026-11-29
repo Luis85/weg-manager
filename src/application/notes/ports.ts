@@ -143,6 +143,8 @@ export class VaultFiles extends Context.Service<
   {
     /** Whether a file lies at `path`. */
     exists(path: string): Effect.Effect<boolean>;
+    /** The current bytes of an original, or none when its path is missing. */
+    read(path: string): Effect.Effect<Uint8Array | undefined, VaultReadError>;
     /**
      * The path of the file a link (`linkpath`, the target of a wikilink) in the note at `from`
      * leads to, as Obsidian resolves it: a full path, or a shortest name after Obsidian updated

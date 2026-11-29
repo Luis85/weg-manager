@@ -45,3 +45,16 @@ export {
   isEscalationReceipt,
   isManagementContact,
 } from "./escalation-scope";
+export {
+  EscalationDecisionIssue,
+  escalationDecisionType,
+  isActiveEscalationPause,
+  isSameEscalationApproval,
+  lastEscalationPause,
+  latestEscalationDecision,
+  validateEscalationPause,
+  validEscalationReason,
+  type EscalationDecisionFields,
+  type EscalationPauseInput,
+  type EscalationProposalStage,
+} from "./escalation-decision";

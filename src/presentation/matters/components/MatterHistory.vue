@@ -2,13 +2,19 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, onMounted, shallowRef, watch } from "vue";
 import type { Matter } from "../../../application/matters";
-import { dispatchList, dispatchListChanges } from "../../../application/outbox";
+import {
+  dispatchList,
+  dispatchListChanges,
+  escalationDecisionList,
+  escalationDecisionListChanges,
+} from "../../../application/outbox";
 import { useHistoryList } from "../use-history";
 import { useMessages, useStream } from "../../shell";
 import DueChangeForm from "./DueChangeForm.vue";
 import HistoryEntryForm from "./HistoryEntryForm.vue";
 import HistoryList from "./HistoryList.vue";
 import MatterDispatches from "./MatterDispatches.vue";
+import MatterEscalationDecisions from "./MatterEscalationDecisions.vue";
 import MatterSources from "./MatterSources.vue";
 import MatterTodos from "./MatterTodos.vue";
 import MergeForm from "./MergeForm.vue";
@@ -49,7 +55,26 @@ const receipts = computed(() => {
       (second.values.sent_on ?? "").localeCompare(first.values.sent_on ?? ""),
     );
 });
-const empty = computed(() => lines.value.length === 0 && receipts.value.length === 0);
+const decisions = useStream(escalationDecisionList, escalationDecisionListChanges);
+const escalationHistory = computed(() => {
+  const { id, values } = props.matter;
+  if (id === undefined || values.community_id === undefined) return [];
+  return decisions.value.records
+    .filter(
+      (entry) =>
+        entry.editable &&
+        entry.values.matter_id === id &&
+        entry.values.community_id === values.community_id &&
+        entry.values.action !== undefined,
+    )
+    .toSorted((first, second) =>
+      (second.values.recorded_at ?? "").localeCompare(first.values.recorded_at ?? ""),
+    );
+});
+const empty = computed(
+  () =>
+    lines.value.length === 0 && receipts.value.length === 0 && escalationHistory.value.length === 0,
+);
 const open = shallowRef<Form | undefined>();
 onMounted(() => void reload());
 watch(
@@ -119,6 +144,7 @@ const done = () => {
       :numbers="numbers"
     />
     <MatterDispatches :entries="receipts" />
+    <MatterEscalationDecisions :entries="escalationHistory" />
     <MatterTodos :matter="matter" />
     <MatterSources :matter="matter" />
     <div v-if="open === undefined && matter.editable" class="wm:flex wm:flex-wrap wm:gap-2">

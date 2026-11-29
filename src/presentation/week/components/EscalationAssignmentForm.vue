@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import UButton from "@nuxt/ui/components/Button.vue";
 import { useForm } from "@tanstack/vue-form";
 import { computed, nextTick, useTemplateRef } from "vue";
 import type { Matter } from "../../../application/matters";
@@ -10,7 +9,8 @@ import {
 } from "../../../application/outbox";
 import { ESCALATION_STAGES, validateEscalationAssignment } from "../../../domain/outbox";
 import { ChoiceField, TextField } from "../../notes";
-import { ErrorNotice, useCommand, useMessages } from "../../shell";
+import { useCommand, useMessages } from "../../shell";
+import EscalationFormFooter from "./EscalationFormFooter.vue";
 
 const props = defineProps<{
   matter: Matter;
@@ -18,8 +18,7 @@ const props = defineProps<{
   previous: EscalationAssignment | undefined;
 }>();
 const emit = defineEmits<{ saved: []; cancel: [] }>();
-const texts = useMessages().week;
-const t = texts.escalation;
+const t = useMessages().week.escalation;
 const root = useTemplateRef<HTMLFormElement>("root");
 const command = useCommand(assignEscalationStep);
 const stages = [
@@ -97,23 +96,12 @@ const submit = () => {
         />
       </template>
     </form.Field>
-    <ErrorNotice v-if="command.message.value" :message="command.message.value" />
-    <div class="wm:flex wm:flex-wrap wm:items-center wm:gap-2">
-      <UButton
-        type="button"
-        size="sm"
-        color="neutral"
-        variant="outline"
-        :label="texts.decisionCard.cancel"
-        @click="emit('cancel')"
-      />
-      <UButton
-        type="submit"
-        size="sm"
-        :label="t.assignSave"
-        :aria-disabled="command.pending.value ? 'true' : undefined"
-        data-testid="escalation-assign-save"
-      />
-    </div>
+    <EscalationFormFooter
+      :label="t.assignSave"
+      test-id="escalation-assign-save"
+      :pending="command.pending.value"
+      :message="command.message.value"
+      @cancel="emit('cancel')"
+    />
   </form>
 </template>

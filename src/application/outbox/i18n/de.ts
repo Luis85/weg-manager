@@ -37,6 +37,31 @@ export const outboxDe: OutboxCatalog = {
   buildFor: (community, recipient) => `Sammelentwurf für ${recipient} · ${community}`,
   openOriginal: (name) => `Original öffnen · ${name}`,
   languages: { de: "Deutsch", en: "Englisch" },
+  escalationDecision: {
+    errors: {
+      field: {
+        title: "Entscheidung unvollständig",
+        detail: "Prüfe die Begründung und das Wiederaufnahmedatum.",
+      },
+      scope: {
+        title: "Auswahl passt nicht zur Gemeinschaft",
+        detail: "Wähle offene Vorgänge aus derselben Gemeinschaft.",
+      },
+      stale: {
+        title: "Stand der Prüfung hat sich geändert",
+        detail: "Prüfe den Vorschlag und seine Quellen erneut.",
+      },
+      ineligible: {
+        title: "Der Vorschlag ist derzeit offen",
+        detail: "Klär die Grundlage, bevor du einen Schritt freigibst.",
+      },
+      unreviewed: {
+        title: "Quellenprüfung fehlt",
+        detail: "Prüfe die Quellen und bestätige deine Prüfung vor der Freigabe.",
+      },
+      paused: { title: "Eskalation ist pausiert", detail: "Prüfe am Wiederaufnahmedatum erneut." },
+    },
+  },
   escalation: {
     errors: {
       field: {

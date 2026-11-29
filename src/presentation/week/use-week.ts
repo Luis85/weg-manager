@@ -142,6 +142,7 @@ export const useWeek = () => {
     decisionCards,
     matters,
     sources,
+    communities,
     steps,
     labels,
     outcomes,

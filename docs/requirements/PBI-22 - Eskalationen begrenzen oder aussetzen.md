@@ -75,3 +75,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-05 - Eskalationsleiter und Fristen]], [[DF-06 - Reaktion und Pause]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - In „Woche → Nachhalten“ wählt der Beirat geprüfte Vorschläge je Gemeinschaft einzeln aus und gibt sie gemeinsam frei. Die Entscheidung bleibt je Vorgang nachvollziehbar.
+  - Einen akuten Einzelfall kann der Beirat mit Begründung separat prüfen und freigeben, auch bei offenem Wochenpaket.
+  - Eine Pause braucht einen Grund und ein frei wählbares Wiederaufnahmedatum. Vorgeschlagen sind sieben Tage. Kritische Fristen bleiben sichtbar. Am Wiederaufnahmedatum wird der Fall erneut geprüft.
+  - Die Freigabe gilt für den konkreten Vorschlag, den geprüften Stand und die aktuelle Woche. Einschlägige Änderungen erfordern eine erneute Prüfung und Freigabe. Die frühere Entscheidung bleibt im Verlauf.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterium 1: In „Woche → Nachhalten“ wählt der Beirat die geprüften Vorschläge je Gemeinschaft aus und bestätigt die Auswahl gemeinsam. Akute Fälle sind mit eigenem Grund einzeln freigebbar. [[DV-14 - Eskalationsentscheidung v1]] hält jede Entscheidung je Vorgang fest. Die Paketkennung verbindet gemeinsam bestätigte Vorgänge. Alle gespeicherten Entscheidungen sind auch nach dem Schließen des Vorgangs in dessen Verlauf lesbar.
+  - Kriterien 2 und 3: Eine begründete Pause endet am gewählten Wiederaufnahmedatum. Kritische Vorgangs- und Antworttermine bleiben sichtbar. Ab der Wiederaufnahme ist eine neue Quellenprüfung erforderlich. Der nächste Schritt ergibt sich wieder aus den vorhandenen Belegen.
+  - Kriterium 4: Die interne Freigabe ist an Woche, Schritt und Quellenstand gebunden. Einschlägige Änderungen entwerten die Freigabe. Versandbelege und die Stufenzuordnung zum tatsächlichen Versand bleiben eigene Handlungen nach DV-11 und DV-13.
+  - Tests: `tests/unit/domain/outbox/escalation-decision.test.ts`, `tests/unit/application/outbox/escalation-decision.test.ts`, `tests/dom/presentation/week/escalation-decisions.test.ts`, `tests/dom/presentation/matters/history.test.ts` und `tests/e2e/specs/escalation.e2e.ts`. Geprüft werden unter anderem die Gemeinschaftstrennung, die Pause mit Wiederaufnahme in derselben Arbeitswoche und die Entwertung nach Änderung einer Quellennotiz.

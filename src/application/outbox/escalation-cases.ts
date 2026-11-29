@@ -1,4 +1,5 @@
 import { UNKNOWN_SOURCE } from "../../domain/matters";
+import type { Frontmatter } from "../../domain/notes";
 import {
   isActiveManagerPromise,
   isEscalationReceipt,
@@ -22,6 +23,17 @@ type EscalationGap =
   | "unconfirmed-promise-date"
   | "responsible-contact-unconfirmed";
 
+type ReviewRecord = {
+  readonly path: string;
+  readonly frontmatter: Frontmatter;
+  readonly withBody: boolean;
+};
+
+type CaseNotes = readonly {
+  readonly path: string;
+  readonly frontmatter: Frontmatter;
+}[];
+
 export type EscalationCase = {
   readonly matter: Matter;
   readonly dispatches: readonly Dispatch[];
@@ -33,6 +45,7 @@ export type EscalationCase = {
   readonly gaps: readonly EscalationGap[];
   readonly evidence: EscalationEvidence;
   readonly evidenceKey: string;
+  readonly reviewRecords: readonly ReviewRecord[];
 };
 
 type Inputs = {
@@ -221,6 +234,20 @@ const evidenceFor = (
   ambiguity: clarification(managerKnown, outstanding, latest.ambiguity),
 });
 
+const reviewRecords = (withBody: CaseNotes, metadata: CaseNotes): readonly ReviewRecord[] => {
+  const known = new Map<string, ReviewRecord>();
+  for (const { path, frontmatter } of metadata)
+    known.set(path, { path, frontmatter, withBody: false });
+  for (const { path, frontmatter } of withBody)
+    known.set(path, { path, frontmatter, withBody: true });
+  return [...known.values()].toSorted((a, b) => a.path.localeCompare(b.path));
+};
+
+const rowsFor = <T>(
+  byId: ReadonlyMap<string, readonly T[]>,
+  id: string | undefined,
+): readonly T[] => byId.get(id ?? "") ?? [];
+
 const caseFor = (
   matter: Matter,
   matterId: string,
@@ -232,23 +259,23 @@ const caseFor = (
     contact !== undefined &&
     readableEvidence(contact) &&
     isManagementContact(contact.values, communityId);
-  const knownDispatches = scopedActualReceipts(index.dispatches.get(matterId) ?? [], matter);
+  const knownDispatches = scopedActualReceipts(rowsFor(index.dispatches, matterId), matter);
   const dispatches = managerKnown
     ? eligibleDispatches(knownDispatches, matter, matterId, index.today)
     : [];
-  const assigned = index.assignments.get(matterId) ?? [];
+  const assigned = rowsFor(index.assignments, matterId);
   const actualIds = new Set(dispatches.map((each) => each.id));
   const assignments = assigned.filter((each) => actualIds.has(each.values.dispatch_id));
   const latest = chooseLatest(dispatches, assignments);
   const corrections = dispatches.flatMap((each) =>
-    (index.corrections.get(each.id ?? "") ?? []).filter(
+    rowsFor(index.corrections, each.id).filter(
       (row) => row.values.community_id === communityId && readableEvidence(row),
     ),
   );
-  const sources = (index.sources.get(matterId) ?? []).filter(
+  const sources = rowsFor(index.sources, matterId).filter(
     (each) => each.values.community_id === communityId,
   );
-  const unassignedSources = index.unassignedSources.get(communityId) ?? [];
+  const unassignedSources = rowsFor(index.unassignedSources, communityId);
   const outstanding = unconfirmedReceipt(
     knownDispatches,
     dispatches,
@@ -278,6 +305,15 @@ const caseFor = (
     corrections,
     evidence,
     evidenceKey,
+    reviewRecords: reviewRecords(
+      [matter, ...sources, ...unassignedSources],
+      [
+        ...(contact === undefined ? [] : [contact]),
+        ...knownDispatches,
+        ...assignments,
+        ...corrections,
+      ],
+    ),
     gaps,
   };
 };

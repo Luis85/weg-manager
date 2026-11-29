@@ -48,3 +48,17 @@ export {
   type EscalationAssignment,
 } from "./escalation-assignments";
 export { escalationCases, type EscalationCase } from "./escalation-cases";
+export {
+  escalationDecisionList,
+  escalationDecisionListChanges,
+  escalationDecisionState,
+  type EscalationApprovalBasis,
+  type EscalationDecision,
+  type ReviewedEscalation,
+} from "./escalation-decision-records";
+export { readEscalationApprovalBasis } from "./escalation-decision-basis";
+export {
+  approveAcuteEscalation,
+  approveEscalationBatch,
+  pauseEscalation,
+} from "./escalation-decisions";

@@ -95,6 +95,11 @@ export type MattersCatalog = {
     readonly title: string;
     readonly loading: string;
     readonly empty: string;
+    readonly escalation: {
+      readonly heading: string;
+      readonly actions: Readonly<Record<"weekly_approval" | "acute_approval" | "pause", string>>;
+      resumeOn(day: string): string;
+    };
     readonly kinds: Readonly<Record<EntryKind, string>>;
     readonly board: string;
     readonly unknownDay: string;

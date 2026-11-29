@@ -251,6 +251,12 @@ One step in reviewing a management promise. The first three can be sent. The fou
 **Escalation assignment** (German: Stufenzuordnung):
 The board’s explicit classification of one dispatch for one matter. It can include the reply date communicated in that dispatch.
 
+**Escalation approval** (German: Eskalationsfreigabe):
+The board’s internal approval of a reviewed escalation step for one matter. A weekly approval may be made in a batch for one community. An acute approval has its own reason.
+
+**Escalation pause** (German: Eskalationspause):
+A deliberate deferral of escalation review for one matter, with a reason and a resumption date.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

@@ -37,6 +37,34 @@ export const outboxEn: OutboxCatalog = {
   buildFor: (community, recipient) => `Prepare a bundle for ${recipient} · ${community}`,
   openOriginal: (name) => `Open original · ${name}`,
   languages: { de: "German", en: "English" },
+  escalationDecision: {
+    errors: {
+      field: {
+        title: "Decision is incomplete",
+        detail: "Check the reason and the resumption date.",
+      },
+      scope: {
+        title: "Selection does not match the community",
+        detail: "Choose open matters from the same community.",
+      },
+      stale: {
+        title: "The reviewed evidence has changed",
+        detail: "Review the proposal and its sources again.",
+      },
+      ineligible: {
+        title: "The proposal is still unresolved",
+        detail: "Clarify the evidence before approving a step.",
+      },
+      unreviewed: {
+        title: "Sources still need review",
+        detail: "Check the sources and confirm your review before approving the step.",
+      },
+      paused: {
+        title: "Escalation is paused",
+        detail: "Review the matter again on the resumption date.",
+      },
+    },
+  },
   escalation: {
     errors: {
       field: {

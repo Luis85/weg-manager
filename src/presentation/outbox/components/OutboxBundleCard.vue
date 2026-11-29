@@ -5,14 +5,18 @@ import {
   copyMessageBundle,
   copyMessageBundleAttachments,
   messageBundleText,
+  type Dispatch,
   type MessageBundle,
 } from "../../../application/outbox";
 import { OpenNoteButton } from "../../notes";
 import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
+import type { DispatchIntent } from "../dispatch-intent";
 import BundleReview from "./BundleReview.vue";
 import OutboxCopyActions from "./OutboxCopyActions.vue";
+import OutboxDispatchActions from "./OutboxDispatchActions.vue";
 
 const props = defineProps<{ bundle: MessageBundle; community: string; recipient: string }>();
+const emit = defineEmits<{ dispatch: [intent: DispatchIntent] }>();
 const t = useMessages().outbox;
 const root = useTemplateRef<HTMLLIElement>("root");
 const read = useQuery(messageBundleText);
@@ -78,6 +82,17 @@ const copy = async (part: CopyPart) => {
     root.value?.querySelector<HTMLElement>("[data-testid=outbox-bundle-open]")?.focus();
   }
 };
+const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
+  const loaded = shown.value;
+  if (loaded === undefined || busy.value) return;
+  emit("dispatch", {
+    kind: "message-bundle",
+    source: loaded.bundle,
+    preview: loaded,
+    resend,
+    trigger,
+  });
+};
 </script>
 
 <template>
@@ -122,6 +137,13 @@ const copy = async (part: CopyPart) => {
         :busy="busy"
         :copied="copied"
         @copy="copy"
+      />
+      <OutboxDispatchActions
+        kind="message-bundle"
+        :source-id="shown.bundle.id"
+        :community-id="shown.bundle.values.community_id"
+        :busy="busy"
+        @begin="dispatch"
       />
     </template>
     <OpenNoteButton :path="bundle.path" :name="title" />

@@ -156,4 +156,44 @@ describe("reviewing bilingual owner information (PBI-19)", () => {
     expect(document.activeElement).toBe(trigger);
     expect(await notes(screen)).toHaveLength(0);
   });
+
+  it("records only the actual owner language for a named distribution after both reviews (PBI-20)", async () => {
+    const screen = await openOutbox();
+    await begin(screen);
+    await choose(screen.q("outbox-owner-community"), AW);
+    await screen.type("outbox-owner-title", TITLE);
+    await screen.type("outbox-owner-facts", FACTS);
+    await screen.type("outbox-owner-body-de", DE);
+    await screen.type("outbox-owner-body-en", EN);
+    await save(screen);
+    await review(screen);
+    expect(screen.q("outbox-dispatch")).toBeUndefined();
+    await screen.click(screen.q("outbox-owner-review-de"));
+    await screen.until(() => expect(screen.text("outbox-owner-review-status-de")).toBe("Geprüft"));
+    expect(screen.q("outbox-dispatch")).toBeUndefined();
+    await screen.click(screen.q("outbox-owner-review-en"));
+    await screen.until(() => expect(screen.q("outbox-dispatch")).toBeDefined());
+
+    await screen.click(screen.q("outbox-dispatch"));
+    await screen.until(() => expect(screen.q("outbox-dispatch-form")).toBeDefined());
+    await choose(screen.q("outbox-dispatch-channel"), "portal");
+    await choose(screen.q("outbox-dispatch-language"), "en");
+    await screen.type("outbox-dispatch-recipient", "Eigentümerkreis");
+    await screen.click(screen.q("outbox-dispatch-save"));
+    await screen.until(() => expect(screen.all("outbox-dispatch-receipt")).toHaveLength(1));
+    await screen.click(screen.q("outbox-dispatch-open"));
+    expect(screen.q("outbox-dispatch-text-en")?.textContent).toBe(EN);
+    expect(screen.q("outbox-dispatch-text-de")).toBeUndefined();
+    const stored = await screen.runtime.runPromise(NoteStore.use((store) => store.list));
+    const receipt = stored.find(
+      (note) => note.frontmatter?.["schema"] === "weg-manager.dispatch/v1",
+    );
+    expect(receipt?.frontmatter).toMatchObject({
+      recipient_label: "Eigentümerkreis",
+      channel: "portal",
+      text_en: EN,
+    });
+    expect(receipt?.frontmatter).not.toHaveProperty("recipient_id");
+    expect(receipt?.frontmatter).not.toHaveProperty("text_de");
+  });
 });

@@ -233,6 +233,18 @@ The facts, deadlines and planned actions shared by both versions of an owner inf
 **Language review** (German: Prüfung einer Sprachfassung):
 An explicit human check of one version against the common basis and the other version. Its proof belongs to the exact saved state of both texts, their basis and attachments.
 
+**Dispatch** (German: tatsächlicher Versand):
+A human sending a specific message outside the plugin, with its actual sent edition, recipients, channel and date.
+
+**Dispatch record** (German: Versandbeleg):
+The append-only note of one explicitly confirmed dispatch. It carries a snapshot of the sent text and links to its draft and matters.
+
+**Dispatch correction** (German: Korrekturvermerk):
+A separate remark linked to a dispatch record to correct the local documentation.
+
+**Resend** (German: erneuter tatsächlicher Versand):
+A distinct dispatch explicitly recorded with a link to the earlier dispatch.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

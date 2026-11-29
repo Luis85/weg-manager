@@ -67,3 +67,4 @@ Beirat
 - Beim Kopieren vergleicht der Postausgang die sichtbare Fassung mit der gespeicherten Notiz. Er prüft den Empfänger, die ausgewählten Anlagen und die Zuordnung zu aktuellen Einzelentwürfen. Bei einer Änderung ist eine neue Prüfung erforderlich.
 - Die gespeicherten Angaben gehören zur Fassung des Sammelentwurfs. Spätere Änderungen am Profil gelten für neue Vorschauen.
 - Die Aktion bereitet die manuelle Weitergabe vor. Die Versanddokumentation ist gesondert.
+- Einen tatsächlichen Versand erfasst der Beirat ausdrücklich als eigenen [[DV-11 - Versandbeleg v1]]. Der Beleg speichert die tatsächlich versandte Fassung.

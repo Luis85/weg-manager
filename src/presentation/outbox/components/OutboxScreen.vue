@@ -13,9 +13,11 @@ import { messageBundleType } from "../../../domain/outbox";
 import { canReceiveDecisionDraft } from "../../../domain/week";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
 import { ErrorNotice, useMessages, useStream } from "../../shell";
+import type { DispatchIntent } from "../dispatch-intent";
 import { groupDrafts, type DraftGroup } from "../group";
 import OutboxBundleCard from "./OutboxBundleCard.vue";
 import OutboxBundleForm from "./OutboxBundleForm.vue";
+import OutboxDispatchSection from "./OutboxDispatchSection.vue";
 import OutboxOwnerInformation from "./OutboxOwnerInformation.vue";
 import OutboxSuggestions from "./OutboxSuggestions.vue";
 
@@ -27,6 +29,7 @@ const communities = useStream(communityList, communityListChanges);
 const contacts = useStream(contactList, contactListChanges);
 const groups = computed(() => groupDrafts(candidates.value));
 const active = shallowRef<DraftGroup>();
+const intent = shallowRef<DispatchIntent>();
 const dirty = shallowRef(false);
 const screen = useRecordScreen({
   type: messageBundleType,
@@ -73,10 +76,12 @@ const recipient = (bundle: MessageBundle) => {
           :community="community(bundle)"
           :recipient="recipient(bundle)"
           :data-card-key="cardKey(bundle)"
+          @dispatch="intent = $event"
         />
       </ul>
     </section>
-    <OutboxOwnerInformation :communities="communities.records" />
+    <OutboxOwnerInformation :communities="communities.records" @dispatch="intent = $event" />
+    <OutboxDispatchSection :communities="communities.records" :intent="intent" />
     <RecordSheet :title="t.compose" :state="screen">
       <template #body>
         <OutboxBundleForm

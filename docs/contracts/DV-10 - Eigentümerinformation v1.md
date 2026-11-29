@@ -50,3 +50,4 @@ text_en: The commissioned work begins on Monday. Please keep the entrance clear.
 - Beide Prüfbelege gelten für dieselbe Fassung aus Titel, Gemeinschaft, beiden Texten, Prüfgrundlage und gewählten Anlagen. Der Stand enthält auch die Dateiinhalte der ausgewählten Originale.
 - Gespeicherte Änderungen an einem Text, der Grundlage oder der Anlagenauswahl setzen beide Prüfungen zurück. Eine Änderung außerhalb des Plugins oder das Ersetzen einer Anlage am selben Pfad macht alte Prüfbelege ungültig.
 - Der Postausgang vergleicht die sichtbare Fassung mit den aktuellen Daten und gibt das Kopieren erst nach zwei gültigen ausdrücklichen Prüfungen frei. Er kopiert den geprüften Text der gewählten Sprache. Die Empfängerliste wird bei der manuellen Kanalübergabe gepflegt.
+- Einen tatsächlichen Versand erfasst der Beirat ausdrücklich als eigenen [[DV-11 - Versandbeleg v1]]. Der Beleg speichert die tatsächlich versandte Fassung.

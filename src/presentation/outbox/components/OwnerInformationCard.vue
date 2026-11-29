@@ -7,17 +7,20 @@ import {
   openOwnerInformationAttachment,
   readOwnerInformation,
   reviewOwnerInformation,
+  type Dispatch,
   type OwnerInformation,
   type OwnerInformationPreview,
 } from "../../../application/outbox";
 import { canReviewOwnerInformation, ownerInformationContent } from "../../../domain/outbox";
 import { OpenNoteButton } from "../../notes";
 import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
+import type { DispatchIntent } from "../dispatch-intent";
+import OutboxDispatchActions from "./OutboxDispatchActions.vue";
 import OwnerInformationReview from "./OwnerInformationReview.vue";
 
 type Language = "de" | "en";
 const props = defineProps<{ draft: OwnerInformation; community: string }>();
-const emit = defineEmits<{ edit: [draft: OwnerInformation] }>();
+const emit = defineEmits<{ edit: [draft: OwnerInformation]; dispatch: [intent: DispatchIntent] }>();
 const t = useMessages().outbox;
 const root = useTemplateRef<HTMLLIElement>("root");
 const read = useQuery(readOwnerInformation);
@@ -31,6 +34,10 @@ const last = shallowRef<keyof typeof states>("read");
 const message = computed(() => states[last.value].message.value);
 const busy = computed(() => Object.values(states).some((command) => command.pending.value));
 const title = computed(() => props.draft.values.title ?? props.draft.fileName);
+const approved = computed(() => {
+  const current = shown.value?.preview.approvals;
+  return current?.de === true && current.en;
+});
 
 const focusOpen = () => {
   void nextTick(() =>
@@ -103,6 +110,17 @@ const open = async (path: string) => {
     focusOpen();
   }
 };
+const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
+  const selected = shown.value;
+  if (selected === undefined || !approved.value || busy.value) return;
+  emit("dispatch", {
+    kind: "owner-information",
+    source: selected.row,
+    preview: selected.preview,
+    resend,
+    trigger,
+  });
+};
 </script>
 
 <template>
@@ -153,6 +171,14 @@ const open = async (path: string) => {
       @review="review"
       @copy="copy"
       @open="open"
+    />
+    <OutboxDispatchActions
+      v-if="shown && approved"
+      kind="owner-information"
+      :source-id="shown.row.id"
+      :community-id="shown.row.values.community_id"
+      :busy="busy"
+      @begin="dispatch"
     />
     <OpenNoteButton :path="draft.path" :name="title" />
   </li>

@@ -1,6 +1,12 @@
 import { Layer } from "effect";
-import { messageBundleType, ownerInformationType } from "../../domain/outbox";
+import {
+  dispatchCorrectionType,
+  dispatchType,
+  messageBundleType,
+  ownerInformationType,
+} from "../../domain/outbox";
 import { defineModule } from "../module";
+import { dispatchWritesLayer } from "./dispatch-recording";
 import { OUTBOX_ERROR_TAGS } from "./errors";
 import { outboxDe } from "./i18n/de";
 import { outboxEn } from "./i18n/en";
@@ -13,7 +19,7 @@ export const outboxModule = defineModule({
   name: "outbox",
   catalog: { de: outboxDe, en: outboxEn },
   errors: { tags: OUTBOX_ERROR_TAGS, describe: describeOutboxError },
-  noteTypes: [messageBundleType, ownerInformationType],
+  noteTypes: [messageBundleType, ownerInformationType, dispatchType, dispatchCorrectionType],
   routes: [OutboxRoute],
-  services: Layer.merge(bundleWritesLayer, ownerInformationWritesLayer),
+  services: Layer.mergeAll(bundleWritesLayer, ownerInformationWritesLayer, dispatchWritesLayer),
 });

@@ -537,6 +537,10 @@ PBI-19 adds `weg-manager.owner-information/v1` on the same Outbox route ([DV-10]
 
 The application binds each explicit language review to the note's identity and the same SHA-256 fingerprint of its contents and selected originals. A save that changes the reviewed contents invalidates both proofs. Copying recomputes the fingerprint from live data, including the bytes read through `VaultFiles`, and requires both proofs. The Clipboard port writes exactly the approved text of the chosen language.
 
+PBI-20 records manual dispatches on the same Outbox route. It revalidates the shown source and saves the actual choice of language editions and exact text with the date, channel and recipient in an append-only `weg-manager.dispatch/v1` note ([DV-11](../contracts/DV-11%20-%20Versandbeleg%20v1.md)). The Outbox and each linked matter read that same event. Confirmations have stable identities so their retries converge on one record. A later dispatch is an explicitly selected new event linked to the earlier receipt.
+
+Corrections are separate `weg-manager.dispatch-correction/v1` notes linked by receipt ID and community ([DV-12](../contracts/DV-12%20-%20Versandkorrektur%20v1.md)). Both surfaces present them under the original. Recording and projecting dispatches leaves their source drafts and matter bodies intact.
+
 ## Repository layout
 
 | Where | What |

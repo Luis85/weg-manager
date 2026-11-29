@@ -16,29 +16,28 @@ Der ausdrücklich erfasste tatsächliche menschliche Versand einer bestimmten Na
 
 ## Felder
 
+Die Dateiverträge [[DV-11 - Versandbeleg v1]] und [[DV-12 - Versandkorrektur v1]] beschreiben die beiden Notiztypen.
+
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
-| Technische Identität | `id` | Text | P | Die `id` des Verlaufseintrags nach [[docs/adr/0007-vault-data-access.md\|ADR 0007]], wenn der Versand ein Verlaufseintrag ist (O-ENT11-1). |
-| Schema | `schema` | Text | P | Wie [[ENT-06 - Verlaufseintrag]]; Art `dispatch`. |
-| Versanddatum | `occurred_on` | Datum | P | WCS `VerlaufEintrag.am`. Tag des tatsächlichen Versands. |
-| Von | `actor` | Text | P | WCS `VerlaufEintrag.von`. Immer ein Mensch, nie ein Agent. |
-| Empfänger | `recipient_ids` | Liste | P | Dokumentierte Empfänger. |
-| Versandte Fassung | `message_draft_id`, `revision` | Text, Zahl | P | Die tatsächlich versandte Fassung des Nachrichtenentwurfs. |
+| Technische Identität | `id` | Text | P | Stabile ID `dispatch-<uuid>`. |
+| Schema | `schema` | Text | P | `weg-manager.dispatch/v1`. |
+| Versanddatum | `sent_on` | Datum | P | Kalendertag des tatsächlichen Versands. |
+| Kanal | `channel` | Text | P | Mail, Brief, Portal, Telefon oder sonstiger Kanal. |
+| Empfänger | `recipient_label`, `recipient_id` | Text | P/O | Gespeicherte Bezeichnung und beim Sammelentwurf dessen bestätigte Kontakt-ID. Bei Eigentümerinformationen steht der ausdrücklich benannte Verteiler. |
+| Versandte Fassung | `text`, `text_de`, `text_en` | Text | P | Momentaufnahme. Sammelentwürfe speichern den Wortlaut in `text`. Eigentümerinformationen speichern die ausdrücklich gewählten Sprachfassungen. |
+| Entwurf | `message_bundle_id`, `owner_information_id` | Text | P | Genau eine Vorlage des Belegs. |
 | Gemeinschaft | `community_id` | Text | P | Genau eine Gemeinschaft. |
-| Vorgänge | `matter_ids` | Liste | P | Betroffene Anliegen. |
-| Nachrichtenreferenz | `message_ref` | Text | O | Kennung der gesendeten Nachricht im Postfach, ohne Bindung an einen Dienst. |
-| Korrekturvermerk | `corrects_id` | Text | O | Berichtigt einen früheren Eintrag. |
-| Herkunft des Nachweises | `proof_source` | Text | O | Manuell oder Dienstnachweis (siehe unten). |
+| Vorgänge | `matter_ids` | Liste | O | Betroffene Vorgänge derselben Gemeinschaft. |
+| Anlagen | `attachment_paths` | Liste | O | Anlagenpfade aus der bestätigten Vorschau. |
+| Nachrichtenreferenz und Bemerkung | `message_ref`, `note` | Text | O | Freiwillige Referenz und Bemerkung zum manuellen Versand. |
+| Früherer Versand | `resend_of_id` | Text | O | Verweis auf den früheren Beleg beim erneut dokumentierten tatsächlichen Versand. |
 
-**Abbildung auf das WCS:** Versand = Verlaufseintrag (`am`, `von`, `text`, `quelle`) + `Eskalation.letzterSchritt` (zuletzt gesendete Anfrage oder Frist) + To-do mit Status „erledigt“.
-
-## Wertelisten
-
-**Herkunft des Nachweises (geschlossen, Vorschlag):** manuell erfasst (`manual`), Dienstnachweis (`service`, später).
+Der Beirat erfasst den Versand ausdrücklich. Ein Korrekturvermerk ist ein eigener Datensatz und verweist über `dispatch_id` auf den berichtigten Beleg.
 
 ## Beziehungen
 
-Besonderer Verlaufseintrag mit Bezug auf die versandte Nachricht. Liefert den Zeitanker für die Eskalation. Begründet keine zweite, unabhängig zu pflegende Kopie des Verlaufs.
+Ein Versandbeleg verweist auf die Vorlage und liefert den Zeitanker für die Eskalation. „Postausgang“ und die Verläufe aller verknüpften Vorgänge lesen denselben Beleg. Korrekturvermerke werden am Original angezeigt.
 
 [[ENT-06 - Verlaufseintrag]], [[ENT-10 - Nachrichtenentwurf]], [[ENT-12 - To-do]], [[ENT-13 - Eskalation]].
 
@@ -55,12 +54,12 @@ Empfängerangaben sind personenbezogen. Bei Eigentümern wird der Verteiler gena
 
 ## Abweichungen vom WCS
 
-Das WCS kennt keine eigene Versanddokumentation. Die Note bleibt als unsere Ergänzung eigenständig, weil sie die Regel „nur tatsächlicher menschlicher Versand“ und die versandte Fassung trägt.
+Das WCS kennt keine eigene Versanddokumentation. Die Note ist unsere eigenständige Ergänzung und hält die tatsächlich versandte Fassung fest.
 
 ## Offene Punkte
 
-- **O-ENT11-1:** Verlaufseintrag der Art `dispatch` oder eigener Datensatz? Bisher offen.
-- **O-ENT11-2:** Wird die Note mit [[ENT-06 - Verlaufseintrag]] zusammengeführt?
+- **O-ENT11-1 (erledigt 29.11.2026):** Ein eigener Versandbeleg je tatsächlichem Versand, bestätigt vom Produktverantwortlichen in [[PBI-20 - Tatsächlichen Versand dokumentieren]].
+- **O-ENT11-2 (erledigt 29.11.2026):** Die Vorgangsverläufe zeigen denselben verknüpften Beleg. Korrekturvermerke bleiben eigene Notizen.
 
 ## Herkunft und Anforderungen
 

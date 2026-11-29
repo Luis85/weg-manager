@@ -37,6 +37,57 @@ export type OutboxCatalog = {
   buildFor(community: string, recipient: string): string;
   openOriginal(name: string): string;
   readonly languages: Readonly<Record<"de" | "en", string>>;
+  readonly dispatch: {
+    readonly section: string;
+    readonly empty: string;
+    readonly record: string;
+    readonly resend: string;
+    readonly duplicateHint: string;
+    readonly formTitle: string;
+    readonly scopeNote: string;
+    readonly date: string;
+    readonly channel: string;
+    readonly chooseChannel: string;
+    readonly recipient: string;
+    readonly distribution: string;
+    readonly language: string;
+    readonly chooseLanguage: string;
+    readonly both: string;
+    readonly reference: string;
+    readonly comment: string;
+    readonly save: string;
+    readonly open: string;
+    readonly hide: string;
+    readonly correct: string;
+    readonly correctionTitle: string;
+    readonly correctionScope: string;
+    readonly correctionRemark: string;
+    readonly correctionSave: string;
+    readonly corrections: string;
+    readonly history: string;
+    readonly frozen: string;
+    readonly sentText: string;
+    readonly approvedAttachments: string;
+    readonly resendMarker: string;
+    confirmFor(recipient: string): string;
+    resendFor(date: string, recipient: string): string;
+    readonly channels: Readonly<Record<"mail" | "letter" | "portal" | "phone" | "other", string>>;
+    readonly issues: Readonly<
+      Record<
+        | "date.invalid"
+        | "date.future"
+        | "channel.invalid"
+        | "recipient.confirmation-required"
+        | "recipient.invalid"
+        | "versions.invalid"
+        | "correction.required",
+        string
+      >
+    >;
+    readonly errors: Readonly<
+      Record<"field" | "scope" | "stale" | "unreviewed" | "attachment" | "duplicate", Text>
+    >;
+  };
   readonly owner: {
     readonly section: string;
     readonly empty: string;

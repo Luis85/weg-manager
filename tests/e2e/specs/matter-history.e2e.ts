@@ -2,7 +2,7 @@ import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import { community, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
-import { ROOT, installConsoleSpy, openView, pluginProblems } from "../support";
+import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -39,7 +39,7 @@ describe("matters: history and status change", function () {
     );
     await openView();
     const root = browser.$(ROOT);
-    await root.$("[data-testid=frame-navigation]").$(`button*=${de.matters.route}`).click();
+    await openFrameScreen(de.matters.route, "matters-screen");
     await root.$("[data-testid=matter-history-toggle]").click();
     await expect(root.$("[data-testid=history-empty]")).toBeDisplayed();
   });

@@ -2,7 +2,15 @@ import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import { community, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
-import { ROOT, expectNotice, installConsoleSpy, openView, pluginProblems } from "../support";
+import {
+  ROOT,
+  VIEW_TYPE,
+  expectNotice,
+  installConsoleSpy,
+  openFrameScreen,
+  openView,
+  pluginProblems,
+} from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -40,9 +48,21 @@ describe("matters: capture and find", function () {
         "---",
       ),
     );
+    // Expose the gap between dispatching the open command and Obsidian finishing the reveal.
+    await browser.executeObsidian(({ app }, type) => {
+      const workspace = app.workspace;
+      const reveal = workspace.revealLeaf.bind(workspace);
+      workspace.revealLeaf = async (leaf) => {
+        if (leaf.view.getViewType() !== type) return reveal(leaf);
+        workspace.revealLeaf = reveal;
+        await new Promise<void>((resolve) => setTimeout(resolve, 500));
+        await reveal(leaf);
+        leaf.view.containerEl.dataset["e2eRevealed"] = "true";
+      };
+    }, VIEW_TYPE);
     await openView();
-    const root = browser.$(ROOT);
-    await root.$("[data-testid=frame-navigation]").$(`button*=${de.matters.route}`).click();
+    expect(await browser.$('[data-e2e-revealed="true"]').isExisting()).toBe(true);
+    await openFrameScreen(de.matters.route, "matters-screen");
     await browser.waitUntil(async () => (await names()).join() === "Alt");
   });
 

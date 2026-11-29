@@ -1,6 +1,13 @@
 import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
-import { ROOT, VIEW_TYPE, installConsoleSpy, openView, pluginProblems } from "../support";
+import {
+  ROOT,
+  VIEW_TYPE,
+  installConsoleSpy,
+  openFrameScreen,
+  openView,
+  pluginProblems,
+} from "../support";
 import { de } from "../texts";
 
 const WORKSPACE_FILE = ".obsidian/workspace.json";
@@ -157,8 +164,7 @@ describe("navigation and view state in Obsidian", function () {
     await expect(root.$("[data-testid=communities-screen]")).toBeDisplayed();
     await expect(root.$("[data-testid=frame-history]")).not.toExist();
 
-    await root.$("[data-testid=frame-navigation]").$("button=Probe").click();
-    await expect(root.$("[data-testid=not-found]")).toBeDisplayed();
+    await openFrameScreen("Probe", "not-found", root);
     await root.$("[data-testid=not-found] button").click();
     await expect(root.$("[data-testid=communities-screen]")).toBeDisplayed();
     expect(await probeRoute()).toEqual(COMMUNITIES);

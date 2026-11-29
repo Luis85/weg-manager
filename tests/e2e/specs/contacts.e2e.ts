@@ -1,7 +1,14 @@
 import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import { community, communityText, fileText, writeNote } from "../communities";
-import { ROOT, expectNotice, installConsoleSpy, openView, pluginProblems } from "../support";
+import {
+  ROOT,
+  expectNotice,
+  installConsoleSpy,
+  openFrameScreen,
+  openView,
+  pluginProblems,
+} from "../support";
 import { de } from "../texts";
 
 const FOLDER = "WEG Manager/Kontakte";
@@ -22,7 +29,7 @@ describe("contacts: create with a role, mark inactive", function () {
     await writeNote("WEG Manager/Gemeinschaften/Ahornweg.md", communityText(AW));
     await openView();
     const root = browser.$(ROOT);
-    await root.$("[data-testid=frame-navigation]").$(`button*=${de.contacts.route}`).click();
+    await openFrameScreen(de.contacts.route, "contacts-screen");
     await expect(root.$("[data-testid=contacts-empty]")).toBeDisplayed();
   });
 

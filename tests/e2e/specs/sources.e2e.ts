@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "mocha";
 import { community, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
-import { ROOT, installConsoleSpy, openView, pluginProblems } from "../support";
+import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -53,7 +53,7 @@ describe("sources", function () {
     writeFileSync(original, PNG);
     await openView();
     const root = browser.$(ROOT);
-    await root.$("[data-testid=frame-navigation]").$(`button*=${de.matters.route}`).click();
+    await openFrameScreen(de.matters.route, "matters-screen");
     await root.$("[data-testid=matter-history-toggle]").click();
     await root.$("[data-testid=source-add]").click();
     await root.$("[data-testid=source-subject]").setValue("Angebot Beleuchtung");

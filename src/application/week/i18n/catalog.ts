@@ -135,6 +135,75 @@ export type WeekCatalog = {
     readonly outcomes: Readonly<Record<"prepared" | "partial" | "failed", string>>;
     readonly states: Readonly<Record<"current" | "needs-review" | "superseded", string>>;
   };
+  readonly escalation: {
+    readonly title: string;
+    readonly none: string;
+    readonly promiseOn: string;
+    readonly currentDue: string;
+    readonly assignedStage: string;
+    readonly communicatedDue: string;
+    readonly unknownDate: string;
+    readonly noAssignment: string;
+    readonly noDue: string;
+    readonly unknownMeaning: string;
+    readonly unknownCheck: string;
+    readonly evidence: string;
+    readonly gaps: string;
+    readonly sources: string;
+    readonly noSources: string;
+    readonly receipts: string;
+    readonly currentReceipt: string;
+    readonly noReceipts: string;
+    readonly correction: string;
+    readonly review: string;
+    readonly proposal: string;
+    readonly reviewNeeded: string;
+    readonly assign: string;
+    readonly edit: string;
+    readonly chooseStage: string;
+    readonly stage: string;
+    readonly assignSave: string;
+    readonly unassigned: string;
+    readonly notEscalation: string;
+    wordingForReceipt(day: string, recipient: string): string;
+    proposedDate(day: string): string;
+    readonly stages: Readonly<
+      Record<"ask_for_date" | "request_reply" | "formal_follow_up" | "report", string>
+    >;
+    readonly gapsText: Readonly<
+      Record<
+        | "unknown-matter-source"
+        | "no-linked-sources"
+        | "undated-source"
+        | "unconfirmed-promise-date"
+        | "responsible-contact-unconfirmed"
+        | "unassigned-sources"
+        | "receipt-unconfirmed",
+        string
+      >
+    >;
+    readonly clarification: Readonly<
+      Record<
+        | "unassigned-receipt"
+        | "reply-date"
+        | "ambiguous-receipt"
+        | "ambiguous-assignment"
+        | "responsible-contact"
+        | "receipt-unconfirmed",
+        string
+      >
+    >;
+    readonly issues: Readonly<
+      Record<
+        | "stage.invalid"
+        | "response-date.invalid"
+        | "response-date.before-dispatch"
+        | "response-date.not-applicable",
+        string
+      >
+    >;
+    readonly wait: Readonly<Record<"promise" | "reply" | "seven-days", (day: string) => string>>;
+  };
   readonly errors: {
     readonly followUp: Readonly<
       Record<"confirmation" | "recipient" | "message" | "duplicate", Text>

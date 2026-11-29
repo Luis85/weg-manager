@@ -30,3 +30,18 @@ export {
   type DispatchInput,
   type DispatchOrigin,
 } from "./dispatch";
+export {
+  assessEscalation,
+  ESCALATION_STAGES,
+  EscalationAssignmentIssue,
+  escalationAssignmentType,
+  validateEscalationAssignment,
+  type EscalationAmbiguity,
+  type EscalationAssignmentInput,
+  type EscalationEvidence,
+} from "./escalation";
+export {
+  isActiveManagerPromise,
+  isEscalationReceipt,
+  isManagementContact,
+} from "./escalation-scope";

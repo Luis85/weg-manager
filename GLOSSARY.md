@@ -245,6 +245,12 @@ A separate remark linked to a dispatch record to correct the local documentation
 **Resend** (German: erneuter tatsächlicher Versand):
 A distinct dispatch explicitly recorded with a link to the earlier dispatch.
 
+**Escalation step** (German: Eskalationsstufe):
+One step in reviewing a management promise. The first three can be sent. The fourth is an internal suggestion to earmark the matter for a report or owners’ meeting.
+
+**Escalation assignment** (German: Stufenzuordnung):
+The board’s explicit classification of one dispatch for one matter. It can include the reply date communicated in that dispatch.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

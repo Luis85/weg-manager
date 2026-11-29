@@ -37,6 +37,26 @@ export const outboxDe: OutboxCatalog = {
   buildFor: (community, recipient) => `Sammelentwurf für ${recipient} · ${community}`,
   openOriginal: (name) => `Original öffnen · ${name}`,
   languages: { de: "Deutsch", en: "Englisch" },
+  escalation: {
+    errors: {
+      field: {
+        title: "Zuordnung unvollständig",
+        detail: "Prüfe die Stufe und den tatsächlich genannten Antworttermin.",
+      },
+      scope: {
+        title: "Versandbeleg passt nicht zur Zusage",
+        detail: "Wähle einen Beleg an die zuständige Verwaltung für diese offene Zusage.",
+      },
+      stale: {
+        title: "Grundlage der Zuordnung hat sich geändert",
+        detail: "Lade den Vorgang, den Beleg und die Zuordnung erneut und prüfe sie.",
+      },
+      duplicate: {
+        title: "Zuordnung bereits vorhanden",
+        detail: "Öffne die vorhandene Zuordnung und prüfe sie vor dem Bearbeiten.",
+      },
+    },
+  },
   dispatch: {
     section: "Versandnachweise",
     empty: "Es ist noch kein Versand dokumentiert.",

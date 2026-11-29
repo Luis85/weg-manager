@@ -49,6 +49,7 @@ Gehört fachlich zum betroffenen Vorgang oder To-do. Ein Vorgang kann unterschie
 ## Regeln und Lebenszyklus
 
 - Eine Wiedervorlage verändert keine fremde Frist ([[DF-03 - Terminbedeutung]]).
+- Die Eskalationsprüfung zeigt den geltenden Vorgangstermin und den im zugeordneten Versand kommunizierten Antworttermin mit ihrer jeweiligen Herkunft. Der kommunizierte Termin steht in [[DV-13 - Eskalationszuordnung v1]].
 - Unbekannte Termine bleiben unbekannt; sie sind weder null noch erledigt ([[DF-04 - Fehlender Termin]]).
 - Ein Datum ohne Uhrzeit gilt intern bis Tagesende Europe/Berlin. Überfällig ist ein Vorgang ab dem Folgetag.
 - Ein neuer akzeptierter Termin ersetzt `due_on`, erhält den bisherigen Verlauf und erledigt den Vorgang nicht ([[DF-06 - Reaktion und Pause]]).

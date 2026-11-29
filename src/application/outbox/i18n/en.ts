@@ -37,6 +37,26 @@ export const outboxEn: OutboxCatalog = {
   buildFor: (community, recipient) => `Prepare a bundle for ${recipient} · ${community}`,
   openOriginal: (name) => `Open original · ${name}`,
   languages: { de: "German", en: "English" },
+  escalation: {
+    errors: {
+      field: {
+        title: "Assignment is incomplete",
+        detail: "Check the step and the reply date that was actually communicated.",
+      },
+      scope: {
+        title: "Dispatch does not match the promise",
+        detail: "Choose a record sent to the responsible manager for this open promise.",
+      },
+      stale: {
+        title: "Assignment evidence has changed",
+        detail: "Reload and check the matter, dispatch record and assignment before saving.",
+      },
+      duplicate: {
+        title: "An assignment already exists",
+        detail: "Open and check the existing assignment before editing.",
+      },
+    },
+  },
   dispatch: {
     section: "Dispatch records",
     empty: "No dispatch has been recorded yet.",

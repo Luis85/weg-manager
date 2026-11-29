@@ -1,5 +1,9 @@
 import { Schema } from "effect";
-import { DispatchIssue, OwnerInformationIssue } from "../../domain/outbox";
+import {
+  DispatchIssue,
+  EscalationAssignmentIssue,
+  OwnerInformationIssue,
+} from "../../domain/outbox";
 
 export class InvalidMessageBundleError extends Schema.TaggedError<InvalidMessageBundleError>()(
   "InvalidMessageBundleError",
@@ -31,10 +35,23 @@ export class InvalidDispatchError extends Schema.TaggedError<InvalidDispatchErro
   },
 ) {}
 
-type OutboxError = InvalidMessageBundleError | InvalidOwnerInformationError | InvalidDispatchError;
+export class InvalidEscalationAssignmentError extends Schema.TaggedError<InvalidEscalationAssignmentError>()(
+  "InvalidEscalationAssignmentError",
+  {
+    reason: Schema.Literals(["field", "scope", "stale", "duplicate"]),
+    issues: Schema.Array(EscalationAssignmentIssue),
+  },
+) {}
+
+type OutboxError =
+  | InvalidMessageBundleError
+  | InvalidOwnerInformationError
+  | InvalidDispatchError
+  | InvalidEscalationAssignmentError;
 
 export const OUTBOX_ERROR_TAGS = {
   InvalidMessageBundleError: true,
   InvalidOwnerInformationError: true,
   InvalidDispatchError: true,
+  InvalidEscalationAssignmentError: true,
 } satisfies Record<OutboxError["_tag"], true>;

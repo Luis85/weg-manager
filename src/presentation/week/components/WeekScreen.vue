@@ -4,6 +4,7 @@ import { useWeek } from "../use-week";
 import WeekBriefing from "./WeekBriefing.vue";
 import WeekCoverage from "./WeekCoverage.vue";
 import WeekDecisions from "./WeekDecisions.vue";
+import WeekEscalation from "./WeekEscalation.vue";
 import WeekLists from "./WeekLists.vue";
 
 /**
@@ -49,5 +50,11 @@ const { sentenceText, computedText, note, savedText, reload } = week;
       :default-review-on="addDays(briefing.coverage.weekOf, 7)"
     />
     <WeekLists :briefing="briefing" :labels="labels" :outcomes="outcomes" />
+    <WeekEscalation
+      :matters="week.matters.value"
+      :sources="week.sources.value"
+      :today="week.day.value"
+      :labels="labels"
+    />
   </div>
 </template>

@@ -37,7 +37,7 @@ Der Beirat erfasst den Versand ausdrücklich. Ein Korrekturvermerk ist ein eigen
 
 ## Beziehungen
 
-Ein Versandbeleg verweist auf die Vorlage und liefert den Zeitanker für die Eskalation. „Postausgang“ und die Verläufe aller verknüpften Vorgänge lesen denselben Beleg. Korrekturvermerke werden am Original angezeigt.
+Ein Versandbeleg verweist auf die Vorlage. „Postausgang“ und die Verläufe aller verknüpften Vorgänge lesen denselben Beleg. Korrekturvermerke werden am Original angezeigt. Der Beirat kann einen Beleg über [[DV-13 - Eskalationszuordnung v1]] als Zeitanker für eine bestimmte Verwaltungszusage einordnen.
 
 [[ENT-06 - Verlaufseintrag]], [[ENT-10 - Nachrichtenentwurf]], [[ENT-12 - To-do]], [[ENT-13 - Eskalation]].
 
@@ -45,7 +45,7 @@ Ein Versandbeleg verweist auf die Vorlage und liefert den Zeitanker für die Esk
 
 - Nur eine ausdrückliche Nutzeraktion dokumentiert den tatsächlichen Versand ([[DF-07 - Wahl, Entwurf und Versand]]).
 - Versand bestätigt weder Zustellung noch Antwort oder Erfüllung.
-- Ein Entwurf startet keinen Zeitanker; erst der dokumentierte Versand tut es ([[DF-05 - Eskalationsleiter und Fristen]]).
+- Die Eskalationsprüfung nutzt den Versandtag eines ausdrücklich zugeordneten tatsächlichen Belegs und den tatsächlich kommunizierten Antworttermin ([[DF-05 - Eskalationsleiter und Fristen]]).
 - Eine Korrektur des lokalen Eintrags ruft die Nachricht nicht zurück.
 
 ## Datenschutz

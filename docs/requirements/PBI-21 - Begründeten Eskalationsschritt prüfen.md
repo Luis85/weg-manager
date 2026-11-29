@@ -75,3 +75,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-03 - Terminbedeutung]], [[DF-04 - Fehlender Termin]], [[DF-05 - Eskalationsleiter und Fristen]], [[DF-08 - Quellenabdeckung]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - „Woche“ erhält den Abschnitt „Nachhalten“. Der Beirat prüft dort Vorschläge für offene Verwaltungszusagen und kann Vorgang, Versandbeleg und Quellen öffnen.
+  - Der Beirat ordnet einen tatsächlichen Versandbeleg für jeden betroffenen Vorgang ausdrücklich einer Eskalationsstufe zu. Das geht auch nachträglich für bestehende Belege.
+  - Eine versandte Terminanfrage ohne Antworttermin wird frühestens nach sieben Kalendertagen erneut geprüft. Für höhere Stufen wird der tatsächlich kommunizierte Antworttermin geklärt. 14 und zehn Tage dienen als Arbeitsvorschläge für neu zu kommunizierende Antworttermine.
+  - Der Abschnitt zeigt den Quellenstand und bekannte Lücken. Erst wenn der Beirat nach der Quellenprüfung bestätigt, dass ihm keine relevante Antwort bekannt ist, erscheint ein begründeter nächster Schritt.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterien 1 und 4: „Nachhalten“ zeigt die Verwaltungszusage, geltende Termine, bekannte Versandbelege mit ihrer Einordnung und die verknüpften Quellen. Der Beirat speichert die Stufe je Beleg und Vorgang nach [[DV-13 - Eskalationszuordnung v1]]. Gewöhnliche Mitteilungen können als „Kein Eskalationsschritt“ eingeordnet werden. Die sichtbaren Schritte bleiben Vorschläge für den Beirat.
+  - Kriterien 2 und 3: Kommunizierte Antworttermine gelten bis Tagesende. Terminanfragen ohne Antworttermin sind frühestens am siebten Kalendertag wieder prüfbar. Der Vorschlag erscheint erst nach Quellenprüfung. Ein neuer Quellenstand erfordert eine neue Bestätigung. Prüfung und Vorschlag sind rein lesend.
+  - Freigaben und Pausen folgen in [[PBI-22 - Eskalationen begrenzen oder aussetzen]]. Das Einordnen tatsächlicher Antworten folgt in [[PBI-23 - Reaktion richtig einordnen]].
+  - Tests: `tests/unit/domain/outbox/escalation.test.ts`, `tests/unit/application/outbox/escalation.test.ts`, `tests/dom/presentation/week/escalation.test.ts` und `tests/e2e/specs/escalation.e2e.ts`. Geprüft werden unter anderem der Wochenwechsel bei laufender Frist, die Zuordnung eines vorhandenen Belegs und die erneute Quellenprüfung nach Änderung einer Quellennotiz.

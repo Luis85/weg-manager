@@ -103,6 +103,7 @@ Pflicht sind `schema`, `id`, `number`, `community_id`, `kind`, `topic`, `outcome
 - `v1` ist die Version dieses Vertrags; eine Notiz mit höherer Version zeigt das Plugin schreibgeschützt.
 - Die Schlüssel `due_kind`, `due_source`, `due_checked` und das Verlaufsfeld `previous` kamen am 26.11.2026 dazu, vor dem ersten Release mit Vorgängen; sie sind optional und bleiben deshalb in `v1`.
 - „Heute“ und damit „überfällig“ zählt das Plugin in Europe/Berlin: Ein Termin ohne Uhrzeit ist ab dem Folgetag dort überfällig.
+- „Woche“ verwendet `due_on` mit seinem Prüfstand für den geltenden Vorgangstermin. Ein tatsächlich kommunizierter Antworttermin gehört zur [[DV-13 - Eskalationszuordnung v1]]. Die eigene Wiedervorlage in `follow_up_on` startet keine Reaktionsfrist.
 
 ## Ablage und Dateiname
 

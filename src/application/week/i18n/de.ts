@@ -235,6 +235,78 @@ export const weekDe: WeekCatalog = {
       failed: "Vorbereitung fehlgeschlagen",
     },
   },
+  escalation: {
+    title: "Nachhalten",
+    none: "Keine offenen Verwaltungszusagen zur Prüfung.",
+    promiseOn: "Datum der Zusage",
+    currentDue: "Aktueller Vorgangstermin",
+    assignedStage: "Zugeordnete Stufe für die aktuelle Prüfung",
+    communicatedDue: "Kommunizierter Antworttermin",
+    unknownDate: "Datum unbekannt",
+    noAssignment: "Keine Stufe zugeordnet",
+    noDue: "Kein Termin hinterlegt",
+    unknownMeaning: "Terminbedeutung offen",
+    unknownCheck: "Prüfstatus offen",
+    evidence: "Quellenstand",
+    gaps: "Bekannte Lücken",
+    sources: "Verknüpfte Quellen",
+    noSources: "Keine Quelle zum Vorgang verknüpft.",
+    receipts: "Tatsächliche Versandnachweise",
+    currentReceipt: "Für die Prüfung maßgeblich",
+    noReceipts: "Kein tatsächlicher Versand an die zuständige Verwaltung dokumentiert.",
+    correction: "Korrektur zum Versandnachweis",
+    review: "Quellen geprüft. Mir ist keine relevante Antwort bekannt.",
+    proposal: "Arbeitsvorschlag",
+    reviewNeeded: "Prüfe die vorliegenden Angaben noch einmal.",
+    assign: "Stufe zuordnen",
+    edit: "Zuordnung bearbeiten",
+    chooseStage: "Stufe auswählen",
+    stage: "Tatsächlich vollzogene Stufe",
+    assignSave: "Zuordnung speichern",
+    unassigned: "Ohne Stufenzuordnung",
+    notEscalation: "Kein Eskalationsschritt",
+    wordingForReceipt: (day, recipient) => `Versand am ${day} · ${recipient}`,
+    proposedDate: (day) => `Arbeitsvorschlag für einen neuen Antworttermin am ${day}`,
+    stages: {
+      ask_for_date: "Termin erfragen",
+      request_reply: "Antworttermin vorschlagen",
+      formal_follow_up: "Förmlich nachfassen",
+      report: "Für Bericht oder ETV vormerken",
+    },
+    gapsText: {
+      "unknown-matter-source": "Die Quelle der Zusage ist unbekannt.",
+      "no-linked-sources": "Zum Vorgang ist keine Quelle verknüpft.",
+      "undated-source": "Mindestens einer verknüpften Quelle fehlt ein Datum.",
+      "unconfirmed-promise-date": "Der Zusagetermin ist noch ungeprüft.",
+      "responsible-contact-unconfirmed": "Der zuständige Verwaltungskontakt ist nicht bestätigt.",
+      "unassigned-sources": "Einige Quellen dieser Gemeinschaft sind keinem Vorgang zugeordnet.",
+      "receipt-unconfirmed": "Ein möglicherweise maßgeblicher Versandnachweis ist ungeklärt.",
+    },
+    clarification: {
+      "unassigned-receipt":
+        "Ordne dem jüngsten Versandnachweis die tatsächlich vollzogene Stufe zu.",
+      "reply-date": "Kläre, welchen Antworttermin du tatsächlich kommuniziert hast.",
+      "ambiguous-receipt":
+        "Mehrere Nachweise kommen als letzter Versand infrage. Kläre die Zuordnung.",
+      "ambiguous-assignment":
+        "Zum Nachweis gibt es widersprüchliche Stufenzuordnungen. Prüfe die Notizen.",
+      "responsible-contact":
+        "Prüfe den zuständigen Kontakt und seine Verwaltungsrolle in dieser Gemeinschaft.",
+      "receipt-unconfirmed": "Prüfe den ungeklärten Versandnachweis in den Notizen.",
+    },
+    issues: {
+      "stage.invalid": "Wähle die tatsächlich vollzogene Stufe.",
+      "response-date.invalid": "Gib ein gültiges Antwortdatum ein.",
+      "response-date.before-dispatch": "Wähle den mitgeteilten Antworttermin ab dem Versanddatum.",
+      "response-date.not-applicable":
+        "Entferne den Antworttermin für diesen Versand ohne Eskalationsschritt.",
+    },
+    wait: {
+      promise: (day) => `Der Zusagetermin gilt bis zum Tagesende am ${day}.`,
+      reply: (day) => `Antworttermin gilt bis zum Tagesende am ${day}.`,
+      "seven-days": (day) => `Erneut prüfen ab ${day}.`,
+    },
+  },
   errors: {
     followUp: {
       confirmation: {

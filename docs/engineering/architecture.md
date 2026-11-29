@@ -541,6 +541,12 @@ PBI-20 records manual dispatches on the same Outbox route. It revalidates the sh
 
 Corrections are separate `weg-manager.dispatch-correction/v1` notes linked by receipt ID and community ([DV-12](../contracts/DV-12%20-%20Versandkorrektur%20v1.md)). Both surfaces present them under the original. Recording and projecting dispatches leaves their source drafts and matter bodies intact.
 
+### Escalation review
+
+PBI-21 adds a review section to the Week screen for open management promises. The presentation reads the Outbox application facade, which projects scoped matter, dispatch, source and assignment records. The board can explicitly classify a receipt per matter in a `weg-manager.escalation-assignment/v1` note ([DV-13](../contracts/DV-13%20-%20Eskalationszuordnung%20v1.md)). The classification includes the actual step and, when communicated, the reply date. One receipt can carry different classifications for different linked matters.
+
+The domain computes the next proposal from the currently applicable confirmed date and the latest eligible actual dispatch. A missing or ambiguous classification is a reason to clarify. A receipt explicitly marked as a regular communication stays visible while the assessment uses the latest remaining receipt. Actual reply dates include their last day, and a date-free stage-one dispatch is eligible for review from its seventh calendar day. For later stages the board supplies the actual reply date. Proposed 14- and 10-day dates apply to future communications. In Week, source confirmation is tied to the evidence shown for that review. Opening or checking the view leaves the notes intact.
+
 ## Repository layout
 
 | Where | What |

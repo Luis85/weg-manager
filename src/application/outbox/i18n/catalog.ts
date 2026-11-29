@@ -37,6 +37,9 @@ export type OutboxCatalog = {
   buildFor(community: string, recipient: string): string;
   openOriginal(name: string): string;
   readonly languages: Readonly<Record<"de" | "en", string>>;
+  readonly escalation: {
+    readonly errors: Readonly<Record<"field" | "scope" | "stale" | "duplicate", Text>>;
+  };
   readonly dispatch: {
     readonly section: string;
     readonly empty: string;

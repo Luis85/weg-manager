@@ -14,7 +14,11 @@ date: 2026-11-22
 
 Der nachvollziehbare Stand der Eskalationsleiter für eine Zusage der Verwaltung ohne Termin oder mit verpasstem Termin. Die Eskalation zeigt die aktuelle Stufe, seit wann sie gilt und welcher Schritt zuletzt gesendet wurde. Sie gehört zur Bewertungsschicht und ist keine rechtliche Sanktion.
 
+In PBI-21 ordnet der Beirat einen vorhandenen Versandbeleg je Vorgang einem tatsächlich versandten Schritt zu. Diese Zuordnung ist eine eigene Notiz nach [[DV-13 - Eskalationszuordnung v1]]. Der Abschnitt „Nachhalten“ in „Woche“ zeigt die Zuordnungen, Termine und Quellen. Der nächste Schritt wird bei der Prüfung berechnet.
+
 ## Felder
+
+Die Tabelle beschreibt den geplanten vollständigen Eskalationsstand. Die Felder der von PBI-21 verwendeten Zuordnungsnotiz stehen im Dateivertrag [[DV-13 - Eskalationszuordnung v1]].
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
@@ -57,6 +61,9 @@ Bezieht sich auf genau einen Vorgang. Die Eskalationen der Woche einer Gemeinsch
 - Nach einer Pause oder erneutem Verzug folgt eine erneute Prüfung statt mehrfacher Hochsetzung.
 - Eine Pause braucht einen Grund und endet sichtbar ([[PBI-22 - Eskalationen begrenzen oder aussetzen]]).
 - Der Einstieg berücksichtigt vorhandene Historie.
+- Die Zuordnung eines Versandbelegs gilt für einen Vorgang derselben Gemeinschaft. Der Beirat kann bestehende Belege nachträglich zuordnen. Die Zuordnung kann den im Beleg tatsächlich kommunizierten Antworttermin nennen.
+- Der Beirat kann einen Beleg als „Kein Eskalationsschritt“ einordnen. Die Nachricht bleibt für die Quellenprüfung sichtbar. Eine solche Zuordnung trägt keinen Antworttermin für die Eskalationsleiter.
+- Vor einem Vorschlag bestätigt der Beirat nach Sichtung der Quellen, dass ihm keine relevante Antwort bekannt ist. Die Bestätigung gilt für den geprüften Stand in der Ansicht. Die Prüfung ändert weder Vorgang noch Versandbeleg oder Bearbeitungsstufe.
 
 ## Datenschutz
 
@@ -71,7 +78,7 @@ Die Eskalation gehört zur Bewertungsschicht. Stufe, Seit-Datum und Vormerkungen
 
 - **O-ENT13-1 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: Es gilt [[DF-05 - Eskalationsleiter und Fristen]]. Die nächste Stufe wird erst vorgeschlagen, wenn die Frist des zuletzt tatsächlich gesendeten Schritts abgelaufen ist; der Wochenwechsel allein hebt keine Stufe (AT-B09). Abweichung vom WCS.
 - **O-ENT13-2 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: Eine Pause hat einen Grund und ein frei wählbares Ende; vorgeschlagen wird eine Woche ([[DF-06 - Reaktion und Pause]]).
-- **O-ENT13-3:** Welche Teile aus Verlaufseinträgen berechnet und welche bewusst gespeichert werden, ist offen. Eigene Note, Felder am Vorgang oder Bewertungsschicht (O-ENT16-1)?
+- **O-ENT13-3 (erster Schnitt, 29.11.2026):** Die Zuordnung von Versandbeleg, Vorgang und tatsächlich versandter Stufe steht in [[DV-13 - Eskalationszuordnung v1]]. Der Vorschlag und sein Prüfzustand ergeben sich in „Woche“ aus dem aktuellen Datenstand. Die Speicherung von Freigaben und Pausen gehört zu [[PBI-22 - Eskalationen begrenzen oder aussetzen]].
 
 ## Herkunft und Anforderungen
 

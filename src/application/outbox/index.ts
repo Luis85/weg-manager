@@ -41,3 +41,10 @@ export {
   type DispatchPreview,
 } from "./dispatch-preview";
 export { recordDispatch } from "./dispatch-recording";
+export {
+  assignEscalationStep,
+  escalationAssignmentList,
+  escalationAssignmentListChanges,
+  type EscalationAssignment,
+} from "./escalation-assignments";
+export { escalationCases, type EscalationCase } from "./escalation-cases";

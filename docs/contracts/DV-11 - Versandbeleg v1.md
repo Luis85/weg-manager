@@ -56,3 +56,4 @@ text_en: Work starts on Monday.
 - Der Beleg speichert eine Momentaufnahme. Spätere Änderungen am Entwurf verändern seinen Wortlaut und seine Empfängerbezeichnung nicht. Aus dem Beleg folgen weder Zustellung noch Antwort oder Erfüllung.
 - Wiederholtes Speichern derselben Bestätigung verwendet dieselbe ID. Einen weiteren tatsächlichen Versand erfasst der Beirat mit der aktuellen geprüften Vorschau als neuen Beleg mit einem Verweis auf den früheren Versand.
 - Eine Berichtigung wird als eigener verknüpfter [[DV-12 - Versandkorrektur v1|Korrekturvermerk]] erfasst. Der Originalbeleg bleibt als Historie bestehen.
+- In „Woche“ kann der Beirat den Beleg je betroffenem Vorgang einem tatsächlich versandten Eskalationsschritt zuordnen. Die Zuordnung steht in [[DV-13 - Eskalationszuordnung v1]].

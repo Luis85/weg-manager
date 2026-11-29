@@ -130,7 +130,25 @@ export const cacheIdle = () =>
     });
   });
 
-export const openView = () => browser.executeObsidianCommand(`${PLUGIN_ID}:open-view`);
+/** Obsidian's command dispatcher returns when it invokes the callback, before the view opens. */
+export const openView = () =>
+  browser.executeObsidian(async ({ app }, id) => {
+    const { commands } = (
+      app as unknown as { commands: { commands: Record<string, { callback?: () => unknown }> } }
+    ).commands;
+    const command = commands[id];
+    if (command?.callback === undefined) throw new Error(`no callback for Obsidian command ${id}`);
+    await command.callback();
+  }, `${PLUGIN_ID}:open-view`);
+
+/** Clicks one frame entry after its layout settles, then waits for the destination to render. */
+export const openFrameScreen = async (label: string, screen: string, root = browser.$(ROOT)) => {
+  const entry = root.$("[data-testid=frame-navigation]").$(`button=${label}`);
+  await entry.waitForDisplayed();
+  await entry.waitForStable();
+  await entry.click();
+  await root.$(`[data-testid="${screen}"]`).waitForDisplayed();
+};
 
 export const leafCount = () =>
   browser.executeObsidian(({ app }, type) => app.workspace.getLeavesOfType(type).length, VIEW_TYPE);

@@ -2,7 +2,7 @@ import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import { community, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
-import { ROOT, installConsoleSpy, openView, pluginProblems } from "../support";
+import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -46,7 +46,7 @@ describe("week", function () {
     );
     await openView();
     const root = browser.$(ROOT);
-    await root.$("[data-testid=frame-navigation]").$(`button*=${de.week.route}`).click();
+    await openFrameScreen(de.week.route, "week-screen");
     await expect(root.$("[data-testid=week-title]")).toHaveText(de.week.screen.title(monday()));
     await expect(root.$("[data-testid=briefing-sentences]")).toHaveText(
       expect.stringContaining(de.week.briefing.sentences.overdue(1, "AW 005")),

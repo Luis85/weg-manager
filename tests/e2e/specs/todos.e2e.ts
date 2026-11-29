@@ -2,7 +2,7 @@ import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import { community, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
-import { ROOT, installConsoleSpy, openView, pluginProblems } from "../support";
+import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -37,7 +37,7 @@ describe("to-dos", function () {
     );
     await openView();
     const root = browser.$(ROOT);
-    await root.$("[data-testid=frame-navigation]").$(`button*=${de.matters.route}`).click();
+    await openFrameScreen(de.matters.route, "matters-screen");
     await root.$("[data-testid=segment-todos]").click();
     await expect(root.$("[data-testid=clarification-matter]")).toHaveText(
       expect.stringContaining("Lampe ersetzt"),

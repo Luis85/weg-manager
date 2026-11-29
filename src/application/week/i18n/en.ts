@@ -82,7 +82,82 @@ export const weekEn: WeekCatalog = {
     nextStep: (step) => `Next step: ${step}`,
     focusPending: "Last week's focus items count for the selection once the handover exists.",
   },
+  decisionCard: {
+    review: "Review draft",
+    title: "Decision draft",
+    save: "Save",
+    cancel: "Cancel",
+    readOnly: "This card is read-only. Open its note to review it.",
+    options: "Options and consequences",
+    optionsIncomplete: "Add an option and its consequences to complete the draft.",
+    none: "No selection",
+    noSource: "No source assigned.",
+    missingSource: "The source is missing or unavailable for this card.",
+    personalDecision: "Personal decision on how to proceed",
+    personalDecisionPending: "You confirm your choice in a separate step.",
+    reviewFor: (title) => `Review draft for ${title}`,
+    option: (number) => `Option ${number}`,
+    unchecked: (count) => `${count} unchecked and unassigned in this community`,
+    record: {
+      fields: {
+        community_id: "Community",
+        matter_ids: "Matters",
+        title: "Question",
+        context: "Context",
+        context_source_ids: "Sources for the context",
+        uncertainty: "Open questions and uncertainty",
+        recommendation: "Recommended option",
+        recommendation_source_ids: "Sources for the recommendation",
+        draft: "Recommendation draft",
+        resolution_draft: "Resolution draft",
+        resolution_source_id: "Resolution evidence",
+        status: "Card status",
+        option_1_label: "Option 1: Label",
+        option_1_detail: "Option 1: Details",
+        option_1_consequences: "Option 1: Consequences",
+        option_2_label: "Option 2: Label",
+        option_2_detail: "Option 2: Details",
+        option_2_consequences: "Option 2: Consequences",
+        option_3_label: "Option 3: Label",
+        option_3_detail: "Option 3: Details",
+        option_3_consequences: "Option 3: Consequences",
+        option_4_label: "Option 4: Label",
+        option_4_detail: "Option 4: Details",
+        option_4_consequences: "Option 4: Consequences",
+      },
+      issues: {
+        "title.invalid": () => "The question does not fit on one line. Use up to 300 characters.",
+        "option.label-required": () => "This option is missing a label. Give it a name.",
+        "option.consequences-required": () =>
+          "This option has no consequences listed. Describe what would change.",
+        "recommendation.unknown": () => "This option does not exist. Choose an existing option.",
+        "recommendation.option-missing": () =>
+          "The recommended option is incomplete. Add its label and consequences or change the recommendation.",
+        "decision.reference-unavailable": () =>
+          "This reference is unavailable for the card. Choose a source that belongs to the matter.",
+        "status.unknown": () => "The card status is unknown. Correct it in the note.",
+      },
+    },
+  },
   errors: {
+    decisionAssociation: {
+      title: "The card's links are inconsistent",
+      detail: "Check the community and matters in the note, then reopen the draft.",
+    },
+    decisionInvalid: {
+      title: "Decision draft could not be saved",
+      detail: "Check the marked fields and save again.",
+    },
+    decisionDuplicate: {
+      title: "Decision draft could not be opened or saved",
+      detail:
+        "This matter already has one or more drafts. Reopen the draft. If there are duplicates, resolve them in the vault.",
+    },
+    decisionUnavailable: {
+      title: "Decision draft unavailable",
+      detail:
+        "The notes are unavailable. Check Data issues or try again once the notes have loaded.",
+    },
     changed: {
       title: "Briefing not saved",
       detail:

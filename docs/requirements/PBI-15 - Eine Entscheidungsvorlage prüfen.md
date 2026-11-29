@@ -71,3 +71,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-01 - Beiratsarbeit und Befugnis]], [[DF-08 - Quellenabdeckung]], [[DF-15 - Entscheidungskarte und Beschluss]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - Die Vorlage wird aus „Woche“ für einen regulären oder dringenden Vorgang geöffnet. Der erste Speichervorgang legt die Karte an. Weitere Aufrufe öffnen dieselbe Karte.
+  - Bis zu vier Optionen stehen in flachen Obsidian-Properties. Jede eingegebene Option hat eine Bezeichnung und Folgen. Eine echte Option reicht. Eine noch leere Optionsliste bleibt als unvollständige Vorlage erkennbar.
+  - Der Kontext startet mit Thema und Ergebnis des Vorgangs. Ein vorhandener nächster Schritt wird als bearbeitbarer Empfehlungsentwurf übernommen. Die Empfehlung kann einer Option zugeordnet werden.
+  - Kontext und Empfehlung haben jeweils Quellenbezüge. Fehlende Quellen und Unsicherheit werden sichtbar. Beschlussentwurf und Quelle eines vorhandenen Beschlussnachweises sind eigene Felder. Die persönliche Vorgehensentscheidung wird erst in [[PBI-16 - Wahl mit Kontextnotiz bestätigen]] erfasst.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterien 1 und 3: Die Karte zeigt getrennte Quellenfelder für Kontext und Empfehlung, fehlende Quellen und ungeprüfte Eingänge. Die Unsicherheit und der vorbefüllte Empfehlungsentwurf lassen sich bearbeiten.
+  - Kriterium 2: Bis zu vier flache Optionsslots speichern Bezeichnung, optionales Detail und Folgen. Bereits eine ausgearbeitete Option reicht. Eine leere Vorlage zeigt ihren Bearbeitungsstand.
+  - Kriterium 4: Persönliche Vorgehensentscheidung, Beschlussentwurf und Beschlussnachweis sind separat bezeichnet. Wahl und Folgearbeit gehören zu PBI-16 und PBI-17. Die Karte speichert einen Quellenverweis als Nachweis.
+  - Tests: `tests/unit/domain/week/decision-card.test.ts`, `tests/unit/application/week/decision-cards.test.ts`, `tests/dom/presentation/week/decision-card.test.ts` und `tests/e2e/specs/week.e2e.ts`.

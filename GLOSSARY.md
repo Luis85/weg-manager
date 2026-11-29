@@ -184,6 +184,30 @@ _Avoid_: completeness
 The decisions the week puts forward: the urgent ones (overdue, or due by the acute deadline or the week's end) on top of the budget, all shown, and at most the budget of regular ones over every community, by due date, then by the age of the promise; computed, never stored.
 _Avoid_: queue, backlog (that is what is not chosen)
 
+**Decision card** (German: Entscheidungskarte):
+A note that prepares the board member's decision on how to proceed. It holds the question, context, options and their consequences, the recommendation draft and the sources that back the context or recommendation.
+_Avoid_: resolution, vote, decision selection (that is the computed weekly list)
+
+**Option** (German: Option):
+A possible next course of action and its consequences on a decision card. Its slot identifies it across edits.
+_Avoid_: alternative count, choice (that is the decision made)
+
+**Recommendation draft** (German: Empfehlungsentwurf):
+Editable text proposing a next step on a decision card, sometimes prefilled from the matter's next step.
+_Avoid_: decision, resolution draft, resolution evidence
+
+**Decision** (German: persönliche Vorgehensentscheidung, Entscheidung):
+The board member's choice of how to proceed on a decision card.
+_Avoid_: resolution, recommendation
+
+**Resolution draft** (German: Beschlussentwurf):
+Proposed wording for a possible resolution by the community.
+_Avoid_: resolution evidence, decision
+
+**Resolution evidence** (German: Beschlussnachweis):
+A source documenting an existing community resolution.
+_Avoid_: resolution draft, recommendation
+
 **Backlog** (German: Rückstand):
 The regular candidates of the week that the budget leaves out; they stay visible.
 _Avoid_: overflow (urgent ones are no overflow), archive

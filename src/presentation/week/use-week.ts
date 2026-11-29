@@ -116,6 +116,8 @@ export const useWeek = () => {
     t,
     briefing,
     selection,
+    matters,
+    sources,
     steps,
     labels,
     outcomes,

@@ -10,4 +10,4 @@ export { default as RecordSheet } from "./components/RecordSheet.vue";
 export { default as TextField } from "./components/TextField.vue";
 export { cardKey } from "./focus-after";
 export { useRecordForm } from "./use-record-form";
-export { useRecordScreen } from "./use-record-screen";
+export { useRecordScreen, type RecordSheetState } from "./use-record-screen";

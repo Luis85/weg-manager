@@ -36,7 +36,14 @@ const { sentenceText, computedText, note, savedText, reload } = week;
       :week="note"
       @saved="reload"
     />
-    <WeekDecisions :selection="selection" :labels="labels" :outcomes="outcomes" :steps="steps" />
+    <WeekDecisions
+      :selection="selection"
+      :labels="labels"
+      :outcomes="outcomes"
+      :steps="steps"
+      :matters="week.matters.value"
+      :sources="week.sources.value.records"
+    />
     <WeekLists :briefing="briefing" :labels="labels" :outcomes="outcomes" />
   </div>
 </template>

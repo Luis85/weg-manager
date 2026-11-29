@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { DecisionCardIssue } from "../../domain/week";
 
 /**
  * The week note changed outside the plugin since the briefing text was loaded: nothing was
@@ -11,9 +12,38 @@ export class WeekChangedError extends Schema.TaggedError<WeekChangedError>()(
 ) {}
 
 /** Every expected failure of the week module. Each needs a text in its describer. */
-export type WeekError = WeekChangedError;
+export class InvalidDecisionCardError extends Schema.TaggedError<InvalidDecisionCardError>()(
+  "InvalidDecisionCardError",
+  { issues: Schema.Array(DecisionCardIssue) },
+) {}
+
+export class DecisionCardDuplicateError extends Schema.TaggedError<DecisionCardDuplicateError>()(
+  "DecisionCardDuplicateError",
+  {},
+) {}
+
+export class DecisionCardUnavailableError extends Schema.TaggedError<DecisionCardUnavailableError>()(
+  "DecisionCardUnavailableError",
+  {},
+) {}
+
+export class DecisionCardAssociationError extends Schema.TaggedError<DecisionCardAssociationError>()(
+  "DecisionCardAssociationError",
+  {},
+) {}
+
+export type WeekError =
+  | DecisionCardAssociationError
+  | WeekChangedError
+  | InvalidDecisionCardError
+  | DecisionCardDuplicateError
+  | DecisionCardUnavailableError;
 
 /** One key per member of `WeekError`; typecheck fails while one is missing or extra. */
 export const WEEK_ERROR_TAG_KEYS = {
   WeekChangedError: true,
+  InvalidDecisionCardError: true,
+  DecisionCardDuplicateError: true,
+  DecisionCardUnavailableError: true,
+  DecisionCardAssociationError: true,
 } satisfies Record<WeekError["_tag"], true>;

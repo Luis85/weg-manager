@@ -4,9 +4,11 @@ import {
   defineNoteType,
   draftValues,
   lineOfText,
+  number,
   reference,
   required,
   text,
+  utcMoment,
   type FormInput,
   type RecordValues,
 } from "../notes";
@@ -41,6 +43,11 @@ export const todoType = defineNoteType({
     due_on: date(),
     follow_up_on: date(),
     reason: text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "reason.invalid" }),
+    decision_card_id: reference("decision-card"),
+    decision_confirmed_at: text({ schema: utcMoment, issue: "decision-confirmed-at.invalid" }),
+    decision_choice: text(),
+    decision_revision: number({ schema: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
+    decision_context: text(),
   },
   migrations: {},
 });
@@ -50,7 +57,14 @@ export type TodoKey = (typeof todoType.keys)[number];
 export type TodoValues = RecordValues<TodoFields>;
 
 /** What the to-do form holds: each field in the form of its kind. */
-export type TodoInput = FormInput<TodoFields>;
+type FollowUpFields =
+  | "decision_card_id"
+  | "decision_confirmed_at"
+  | "decision_choice"
+  | "decision_revision"
+  | "decision_context";
+
+export type TodoInput = Omit<FormInput<TodoFields>, FollowUpFields>;
 
 /** One field's issue of a to-do, language-free (ADR 0005). */
 export const TodoFieldIssue = Schema.Struct({
@@ -59,6 +73,9 @@ export const TodoFieldIssue = Schema.Struct({
     "field.missing",
     "field.reference",
     "field.date",
+    "field.text",
+    "field.number",
+    "decision-confirmed-at.invalid",
     "title.invalid",
     "responsible.invalid",
     "status.unknown",
@@ -99,7 +116,15 @@ const matterIssue = (
 };
 
 /** The values a form saves: every text trimmed, a blank one unset. */
-export const todoValues = (input: TodoInput) => draftValues(todoType, input);
+export const todoValues = (input: TodoInput) =>
+  draftValues(todoType, {
+    ...input,
+    decision_card_id: "",
+    decision_confirmed_at: "",
+    decision_choice: "",
+    decision_revision: undefined,
+    decision_context: "",
+  });
 
 /**
  * The rules a to-do must meet to be saved (PBI-10): the field rules of the note type, then the

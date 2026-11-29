@@ -40,6 +40,10 @@ Gehört genau einer Gemeinschaft und kann ohne Vorgangsbezug geführt werden. Ei
 
 [[ENT-01 - Gemeinschaft]], [[ENT-02 - Person und Rolle]], [[ENT-04 - Vorgang]], [[ENT-05 - Termin]], [[ENT-09 - Entscheidungskarte]], [[ENT-10 - Nachrichtenentwurf]], [[ENT-11 - Versanddokumentation]], [[ENT-33 - Vorbereitete Aktion]].
 
+## To-dos aus Entscheidungen
+
+PBI-17 bereitet einen konkreten Arbeitsschritt aus der gewählten Option vor. Das To-do trägt Entscheidung, Bestätigungsstand und freiwillige interne Kontextnotiz. Der Prüfstand der Folgearbeit ergibt sich aus der verknüpften Karte. Frühere To-dos bleiben in der Historie. Details stehen in [[DV-04 - To-do v1]].
+
 ## Regeln und Lebenszyklus
 
 - Die Erledigung eines Versand- oder Prüf-To-dos erfüllt keine fremde Zusage ([[DF-07 - Wahl, Entwurf und Versand]]).

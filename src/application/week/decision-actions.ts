@@ -32,7 +32,11 @@ const confirmDecision = ({ card, choice, note }: PreparedDecision) =>
 
     const decided_at = new Date(yield* Clock.currentTimeMillis).toISOString();
     const text = note.trim();
-    const fields = { status: "decided", choice, decided_at };
+    const confirmation_revision = (card.values.confirmation_revision ?? 0) + 1;
+    if (!Number.isSafeInteger(confirmation_revision)) {
+      return yield* Effect.fail(invalid("confirmation_revision", "field.number"));
+    }
+    const fields = { status: "decided", choice, decided_at, confirmation_revision };
     const patch =
       text === ""
         ? { set: fields, remove: ["note", "review_on"] }
@@ -68,4 +72,17 @@ export const reopenDecision = (card: DecisionCard) =>
       return yield* Effect.fail(invalid("status", "decision.action-unavailable"));
     }
     return yield* writeDecisionCardAction(card, { set: { status: "open" }, remove: ["review_on"] });
+  });
+
+/** Withdraws the last confirmation while leaving its notes and linked matter as they are. */
+export const withdrawDecision = (card: DecisionCard) =>
+  Effect.gen(function* () {
+    const { status, decided_at, choice } = card.values;
+    if (status === "withdrawn" || decided_at === undefined || choice === undefined) {
+      return yield* Effect.fail(invalid("status", "decision.action-unavailable"));
+    }
+    return yield* writeDecisionCardAction(card, {
+      set: { status: "withdrawn" },
+      remove: ["review_on"],
+    });
   });

@@ -212,6 +212,18 @@ Keeping a decision card open for review on a future day while the related matter
 **Reopen** (German: Wieder öffnen):
 Returning a confirmed decision card to an open status so that the board member can explicitly confirm a revised choice.
 
+**Decision follow-up** (German: Folgearbeit aus einer Entscheidung):
+A board to-do and, if explicitly requested, a message draft based on a confirmed choice. It refers to the version of the decision that produced it.
+
+**Message draft** (German: Nachrichtenentwurf):
+An editable proposed message for an explicitly selected recipient of the decision card's community, stored as its own note.
+
+**Withdraw** (German: Entscheidung zurücknehmen):
+Explicitly retracting the recorded choice on a card, which makes its prior follow-up superseded.
+
+**Decision revision** (German: Bestätigungsstand):
+The recorded confirmation of a decision card. Follow-up refers to this confirmation through its timestamp.
+
 **Resolution draft** (German: Beschlussentwurf):
 Proposed wording for a possible resolution by the community.
 _Avoid_: resolution evidence, decision

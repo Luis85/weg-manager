@@ -19,7 +19,7 @@ import {
   weekText,
 } from "../../application/week";
 import { shownNumber } from "../../domain/matters";
-import { decisionSelection, weekBriefing, type Sentence } from "../../domain/week";
+import { decisionSelection, followUpState, weekBriefing, type Sentence } from "../../domain/week";
 import { useCommand, useMessages, useQuery, useSettings, useStream } from "../shell";
 
 /**
@@ -35,6 +35,20 @@ export const useWeek = () => {
   const communities = useStream(communityList, communityListChanges);
   const weeks = useStream(weekList, weekListChanges);
   const decisionCards = useStream(decisionCardList, decisionCardListChanges);
+  const decisions = computed(
+    () =>
+      new Map(
+        decisionCards.value.records
+          .filter(({ editable }) => editable)
+          .map((card) => [card.id, card.values]),
+      ),
+  );
+  const activeTodos = computed(() =>
+    todos.value.records.filter(({ values }) => {
+      const id = values.decision_card_id;
+      return id === undefined || followUpState(values, decisions.value.get(id)) === "current";
+    }),
+  );
   const day = useStream(today, todayChanges);
   const settings = useSettings();
   /** When the screen computed the briefing first: shown, so nobody takes it for a background run. */
@@ -48,7 +62,7 @@ export const useWeek = () => {
       weekStart: settings.value.weekStart,
       acuteDays: settings.value.acuteDays,
       matters: matters.value.records,
-      todos: todos.value.records,
+      todos: activeTodos.value,
       sources: sources.value.records,
     }),
   );

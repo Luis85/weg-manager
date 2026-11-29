@@ -17,6 +17,11 @@ export const todosEn: TodosCatalog = {
   groups: { overdue: "Overdue", week: "This week", later: "Later", closed: "Done and dropped" },
   statuses: { open: "open", waiting: "waiting", done: "done", dropped: "dropped" },
   fields: {
+    decision_card_id: "Decision card",
+    decision_confirmed_at: "Decision confirmation time",
+    decision_choice: "Chosen option",
+    decision_revision: "Decision revision",
+    decision_context: "Internal context note",
     title: "What needs doing",
     community_id: "Community",
     matter_id: "Matter",
@@ -33,6 +38,8 @@ export const todosEn: TodosCatalog = {
     status: "Choose a state.",
   },
   issues: {
+    "decision-confirmed-at.invalid": () =>
+      "The decision time is invalid. Check the originating note.",
     "title.invalid": (_, label) => oneLine(label),
     "reason.invalid": (_, label) => oneLine(label),
     "responsible.invalid": () => "Choose the board or a contact from the list.",
@@ -52,7 +59,10 @@ export const todosEn: TodosCatalog = {
   followUp: (day) => `follow-up ${day}`,
   responsible: (name) => `Who: ${name}`,
   reason: (text) => `Reason: ${text}`,
+  followUpHistory: "Earlier follow-up work",
+  fromDecision: (title) => `From decision ${title}`,
   form: {
+    inheritedAssociation: "The community and matter come from the decision card.",
     createTitle: "Add to-do",
     editTitle: "Edit to-do",
     save: "Save",

@@ -107,6 +107,7 @@ export const weekDe: WeekCatalog = {
     unchecked: (count) => `${count} ungeprüft und ohne Vorgangszuordnung in dieser Gemeinschaft`,
     record: {
       fields: {
+        confirmation_revision: "Stand der Bestätigung",
         community_id: "Gemeinschaft",
         matter_ids: "Vorgänge",
         title: "Frage",
@@ -183,11 +184,73 @@ export const weekDe: WeekCatalog = {
     remove: "Entfernen",
     confirmed: "Bestätigt",
     failed: "Nicht bestätigt",
-    states: { open: "Offen", decided: "Bestätigt", deferred: "Vertagt", parked: "Geparkt" },
+    states: {
+      open: "Offen",
+      decided: "Bestätigt",
+      deferred: "Vertagt",
+      parked: "Geparkt",
+      withdrawn: "Zurückgenommen",
+    },
     choiceIssues,
     reviewIssues,
   },
+  followUp: {
+    action: "Folgearbeit vorbereiten",
+    preview: "Vorschau der Folgearbeit",
+    todo: "To-do",
+    message: "Nachrichtenentwurf",
+    internal: "Interne Kontextnotiz",
+    includeMessage: "Nachrichtenentwurf zusätzlich vorbereiten",
+    recipient: "Empfänger",
+    chooseRecipient: "Kontakt auswählen",
+    noRecipients: "In dieser Gemeinschaft ist kein aktiver Kontakt verfügbar.",
+    body: "Nachrichtentext",
+    messageHint:
+      "Der Text folgt der gewählten Option. Vorhandene Entwürfe bearbeitest du in ihrer Notiz.",
+    stage: "Vorschau übernehmen",
+    staged: "Vorgemerkte Folgearbeit",
+    remove: "Entfernen",
+    results: "Ergebnis der Vorbereitung",
+    existing: "Vorhandene Folgearbeit",
+    withdraw: "Entscheidung zurücknehmen",
+    withdrawTitle: "Entscheidung zurücknehmen?",
+    withdrawDetail:
+      "Die bisherige Folgearbeit wird als überholt angezeigt. Die Entscheidungskarte bleibt für den Verlauf erhalten.",
+    cancel: "Abbrechen",
+    recipientRequired: "Wähle einen Kontakt dieser Gemeinschaft.",
+    messageRequired: "Gib einen Text für den Entwurf ein.",
+    prepare: (count) =>
+      count === 1
+        ? "Folgearbeit für 1 Entscheidung vorbereiten"
+        : `Folgearbeit für ${count} Entscheidungen vorbereiten`,
+    removeFor: (title) => `Vorschau für ${title} entfernen`,
+    states: {
+      current: "Aktuell",
+      "needs-review": "Erneut prüfen",
+      superseded: "Überholt",
+    },
+    outcomes: {
+      prepared: "Vorbereitet",
+      partial: "Teilweise vorbereitet",
+      failed: "Vorbereitung fehlgeschlagen",
+    },
+  },
   errors: {
+    followUp: {
+      confirmation: {
+        title: "Folgearbeit gerade nicht möglich",
+        detail: "Öffne die Karte erneut und prüfe ihre aktuelle Bestätigung.",
+      },
+      recipient: {
+        title: "Empfänger nicht verfügbar",
+        detail: "Wähle einen aktiven Kontakt dieser Gemeinschaft.",
+      },
+      message: { title: "Nachrichtenentwurf fehlt", detail: "Gib einen Text für den Entwurf ein." },
+      duplicate: {
+        title: "Folgearbeit ist mehrfach vorhanden",
+        detail: "Bereinige die doppelten Notizen im Vault und öffne die Karte erneut.",
+      },
+    },
     decisionChanged: {
       title: "Entscheidungskarte wurde geändert",
       detail: "Öffne die Vorlage erneut, prüfe den aktuellen Stand und wiederhole deine Aktion.",

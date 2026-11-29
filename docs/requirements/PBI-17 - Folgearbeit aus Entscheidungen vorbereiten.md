@@ -67,3 +67,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-07 - Wahl, Entwurf und Versand]].
+
+## Kommentare
+
+- 29.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - In „Woche“ bereitet der Beirat die Folgearbeit für ausgewählte bestätigte Karten ausdrücklich vor. Vor dem Schreiben sieht er, was je Karte angelegt wird.
+  - Die tatsächlich gewählte Option liefert einen konkreten To-do-Vorschlag. Der Beirat wählt einen Nachrichtenentwurf ausdrücklich aus. Die Kontextnotiz bleibt intern und steht für die Prüfung zur Verfügung.
+  - Ein Nachrichtenentwurf ist eine verknüpfte Markdown-Notiz je Entscheidung und ausdrücklich gewähltem Empfänger derselben Gemeinschaft. Bündelung und Sprachfassungen sind spätere Schritte.
+  - Beim Wiederöffnen wird frühere Folgearbeit prüfbedürftig. Bei erneuter Bestätigung oder Rücknahme wird sie als überholt kenntlich gemacht und bleibt in der Historie. Bereits dokumentierter Versand bleibt unverändert.
+- 29.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterium 1: Der Beirat prüft die vorgeschlagene Handlung je Karte und kann die Vorschauen gemeinsam übernehmen. Bei ausdrücklicher Auswahl entsteht zusätzlich eine Entwurfsnotiz mit einem Empfänger derselben Gemeinschaft. Die gewählte Option bestimmt die Vorschläge. Die interne Kontextnotiz bleibt an Karte und To-do.
+  - Kriterium 2: Entscheidung und Bestätigungsstand identifizieren das To-do. Beim Entwurf gehört der Empfänger zum Schlüssel. Wiederholung und Fortsetzen nach einem Teilfehler verwenden vorhandene Notizen.
+  - Kriterien 3 und 4: Die Ansichten kennzeichnen prüfbedürftige und überholte Folgearbeit. Frühere Notizen bleiben auffindbar. Der Versand wird später separat dokumentiert und durch diese Aktion nicht geschrieben. Bündelung und Sprachfassungen folgen mit PBI-18 und PBI-19.
+  - Tests: `tests/unit/application/week/decision-follow-up.test.ts`, `tests/dom/presentation/week/decision-follow-up.test.ts` und `tests/e2e/specs/week.e2e.ts`.

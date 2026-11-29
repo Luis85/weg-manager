@@ -9,6 +9,7 @@ entities:
 requirements:
   - "[[PBI-15 - Eine Entscheidungsvorlage prüfen]]"
   - "[[PBI-16 - Wahl mit Kontextnotiz bestätigen]]"
+  - "[[PBI-17 - Folgearbeit aus Entscheidungen vorbereiten]]"
 ---
 
 # DV-07 · Dateivertrag Entscheidungskarte (`weg-manager.decision-card/v1`)
@@ -47,7 +48,7 @@ status: open
 | `community_id` | Text | Pflicht. ID der Gemeinschaft. |
 | `matter_ids` | Liste | Pflicht. Mindestens eine Vorgangs-ID. Im ersten Schnitt erzeugt die Ansicht die Karte aus genau einem Vorgang der Gemeinschaft. |
 | `title` | Text | Pflicht. Titel der Vorlage und Grundlage des Dateinamens. |
-| `status` | Text | Pflicht. `open`, `decided`, `deferred` oder `parked`. Neue Karten starten mit `open`. |
+| `status` | Text | Pflicht. `open`, `decided`, `deferred`, `parked` oder `withdrawn`. Neue Karten starten mit `open`. |
 | `context`, `uncertainty` | Text | Optional. Sachverhalt und offene Nachweise. Der Startkontext stammt aus Thema und Ergebnis des Vorgangs. |
 | `context_source_ids`, `recommendation_source_ids` | Liste | Optional. IDs der Quellen für den jeweiligen Abschnitt. |
 | `option_1_label` bis `option_4_label` | Text | Bezeichnung je belegtem Slot. |
@@ -61,6 +62,7 @@ status: open
 | `note` | Text | Freiwillige Kontextnotiz zur letzten bestätigten Wahl. |
 | `decided_at` | Text | Vollständiger UTC-Zeitpunkt der letzten Bestätigung im ISO-8601-Format, etwa `2026-11-29T13:15:00.000Z`. |
 | `review_on` | Datum | Lokaler Kalendertag für die vertagte Karte. Ein neuer Prüfzeitpunkt liegt nach dem heutigen Tag. |
+| `confirmation_revision` | Zahl | Bestätigungsnummer, wird bei jeder neuen Bestätigung erhöht. Fehlend bei Karten vor PBI-17. |
 
 ## Lese- und Schreibregeln
 
@@ -71,3 +73,4 @@ status: open
 - Die Sammelaktion schreibt jede ausgewählte Karte einzeln und meldet das Ergebnis je Karte. Sie löst keinen Versand und keine Folgearbeit aus.
 - Vertagen schreibt `status: deferred` und `review_on`. Am Prüfdatum wird die Karte wieder für die Auswahl berücksichtigt. Der zugehörige Vorgang behält seinen Bearbeitungsstand.
 - Wiederöffnen setzt eine entschiedene Karte auf `open`. Die Angaben der letzten Bestätigung einschließlich des Wortlauts der gewählten Option bleiben bis zur nächsten ausdrücklichen Bestätigung erhalten. Vertagte Karten bleiben bis zum vorgesehenen Prüfdatum terminiert. Vorlagen aus PBI-15 bleiben ohne die neuen Properties lesbar.
+- PBI-17 nimmt eine bestätigte Wahl ausdrücklich zurück. Der Bestätigungsstand bleibt nachvollziehbar. Eine zurückgenommene Karte kann der Beirat erneut ausdrücklich entscheiden. Folgearbeit verweist auf die Bestätigungsnummer, den Zeitpunkt und die Wahl. Der Prüfstand ergibt sich aus der aktuellen Karte. Siehe [[DV-04 - To-do v1]] und [[DV-08 - Nachrichtenentwurf v1]].

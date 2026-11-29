@@ -12,9 +12,11 @@ import { matterType } from "../../../domain/matters";
 import { cardKey, useRecordScreen } from "../../notes";
 import { ErrorNotice, useMessages, useQuery } from "../../shell";
 import { useDecisionBatch } from "../use-decision-batch";
+import { useFollowUpBatch, type FollowUpApproval } from "../use-follow-up-batch";
 import DecisionBatch from "./DecisionBatch.vue";
 import DecisionCard from "./DecisionCard.vue";
 import DecisionCardSheet from "./DecisionCardSheet.vue";
+import DecisionFollowUpBatch from "./DecisionFollowUpBatch.vue";
 import DecisionHistory from "./DecisionHistory.vue";
 
 /**
@@ -40,6 +42,7 @@ const root = shallowRef<HTMLElement>();
 const preview = shallowRef<StoredDecisionCard>();
 const lookup = useQuery(findDecisionCard);
 const batch = useDecisionBatch();
+const followUp = useFollowUpBatch();
 const actionDirty = shallowRef(false);
 const draftVersion = shallowRef(0);
 const draftMissing = shallowRef(false);
@@ -51,7 +54,8 @@ const screen = useRecordScreen({
 });
 const matter = computed(() => screen.editing.value?.record);
 const blocked = computed(
-  () => lookup.pending.value || screen.sheetOpen.value || batch.pending.value,
+  () =>
+    lookup.pending.value || screen.sheetOpen.value || batch.pending.value || followUp.pending.value,
 );
 const matterById = computed(() => new Map(props.matters.records.map((row) => [row.id, row])));
 const review = async (id: string) => {
@@ -88,17 +92,26 @@ const stage = (entry: { choice: string; note: string }) => {
   batch.stage(preview.value, entry);
   saved();
 };
+const stageFollowUp = (entry: FollowUpApproval) => {
+  followUp.stage(entry);
+  saved();
+};
 const focusKey = (id: string) => {
   const row = matterById.value.get(id);
   return row === undefined ? undefined : cardKey(row);
 };
 
-type PendingFocus = { cardId: string; matterKey: string; status: "deferred" | "open" };
+type PendingFocus = {
+  cardId: string;
+  matterKey: string;
+  status: "deferred" | "open" | "withdrawn";
+};
 const pendingFocus = shallowRef<PendingFocus>();
 const changed = (status: PendingFocus["status"]) => {
   const cardId = preview.value?.id;
   if (cardId !== undefined && matter.value !== undefined) {
     batch.remove(cardId);
+    followUp.remove(cardId);
     pendingFocus.value = { cardId, matterKey: cardKey(matter.value), status };
   }
   saved();
@@ -202,6 +215,14 @@ const history = computed(() => {
       @confirm="batch.confirm"
       @remove="batch.remove"
     />
+    <DecisionFollowUpBatch
+      :entries="followUp.entries.value"
+      :results="followUp.results.value"
+      :message="followUp.message.value"
+      :busy="blocked"
+      @prepare="followUp.prepare"
+      @remove="followUp.remove"
+    />
     <p v-if="groups.selected.length === 0" class="wm:text-sm wm:text-muted">{{ t.none }}</p>
     <ol v-else class="wm:flex wm:flex-col wm:gap-2" data-testid="decisions-selected">
       <DecisionCard
@@ -250,11 +271,13 @@ const history = computed(() => {
       :today="today"
       :default-review-on="defaultReviewOn"
       :staged="batch.get(preview)"
+      :follow-up-entry="followUp.get(preview?.id)"
       :draft-version="draftVersion"
       :draft-error="draftError"
       @done="saveDraft"
       @cancel="screen.close"
       @stage="stage"
+      @stage-follow-up="stageFollowUp"
       @changed="changed"
       @action-dirty="actionDirty = $event"
     />

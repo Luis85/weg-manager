@@ -2,6 +2,7 @@ import { Layer } from "effect";
 import { communityType } from "../../../src/domain/communities";
 import { contactType } from "../../../src/domain/contacts";
 import { matterType, sourceType, todoType } from "../../../src/domain/matters";
+import { decisionCardType } from "../../../src/domain/week";
 import {
   memoryLocalFiles,
   memoryVaultFiles,
@@ -61,7 +62,7 @@ export const todoNote = (n: number, title: string, extra: Record<string, unknown
  */
 export const mattersFixture = () => {
   const index = indexFixture({
-    types: [communityType, contactType, matterType, todoType, sourceType],
+    types: [communityType, contactType, matterType, todoType, sourceType, decisionCardType],
   });
   index.memory.seed(
     "WEG Manager/Gemeinschaften/Ahornweg.md",

@@ -5,21 +5,23 @@ import {
   draftValues,
   isCalendarDate,
   lineOfText,
+  number,
   reference,
   references,
   required,
   text,
+  utcMoment,
   type FormDraft,
   type FormInput,
   type PartialValues,
 } from "../notes";
 
 /** The stable option identifiers and flat properties on a decision card (DV-07). */
-const optionSlot = <const N extends 1 | 2 | 3 | 4>(number: N) => ({
-  id: `option_${number}` as const,
-  label: `option_${number}_label` as const,
-  detail: `option_${number}_detail` as const,
-  consequences: `option_${number}_consequences` as const,
+const optionSlot = <const N extends 1 | 2 | 3 | 4>(slotIndex: N) => ({
+  id: `option_${slotIndex}` as const,
+  label: `option_${slotIndex}_label` as const,
+  detail: `option_${slotIndex}_detail` as const,
+  consequences: `option_${slotIndex}_consequences` as const,
 });
 
 export const DECISION_OPTION_SLOTS = [
@@ -41,13 +43,6 @@ const optionFields = Object.fromEntries(
 
 const matterReferences = references("matter");
 const OptionId = Schema.Literals(DECISION_OPTION_SLOTS.map(({ id }) => id));
-
-const isUtcMoment = (value: string): boolean => {
-  const time = Date.parse(value);
-  if (!Number.isFinite(time)) return false;
-  const formatted = new Date(time).toISOString();
-  return value === formatted || value === formatted.replace(/\.000Z$/, "Z");
-};
 
 /** The editable decision card for a matter in the week view (PBI-15, DV-07). */
 export const decisionCardType = defineNoteType({
@@ -76,13 +71,14 @@ export const decisionCardType = defineNoteType({
     choice: text({ schema: OptionId, issue: "choice.unknown" }),
     note: text(),
     decided_at: text({
-      schema: Schema.String.check(Schema.makeFilter(isUtcMoment)),
+      schema: utcMoment,
       issue: "decided-at.invalid",
     }),
     review_on: date(),
+    confirmation_revision: number({ schema: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
     status: required(
       text({
-        schema: Schema.Literals(["open", "decided", "deferred", "parked"]),
+        schema: Schema.Literals(["open", "decided", "deferred", "parked", "withdrawn"]),
         issue: "status.unknown",
       }),
     ),
@@ -102,6 +98,7 @@ export const DecisionCardIssue = Schema.Struct({
   code: Schema.Literals([
     "field.missing",
     "field.date",
+    "field.number",
     "field.reference",
     "field.references",
     "field.text",
@@ -208,6 +205,7 @@ export const canChooseDecision = (
   today: string,
 ): boolean =>
   status === "open" ||
+  status === "withdrawn" ||
   (status === "deferred" &&
     review_on !== undefined &&
     isCalendarDate(review_on) &&

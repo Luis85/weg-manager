@@ -20,12 +20,14 @@ export const actionState = ({
   note,
   decided_at,
   review_on,
+  confirmation_revision,
 }: DecisionCardInput) => ({
   status,
   choice,
   note,
   decided_at,
   review_on,
+  confirmation_revision,
 });
 
 const sameAssociation = (a: Frontmatter, b: Frontmatter): boolean =>

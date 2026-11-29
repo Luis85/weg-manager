@@ -33,3 +33,9 @@ export {
   type DecisionCardFields,
   type DecisionCardInput,
 } from "./decision-card";
+export {
+  canReceiveDecisionDraft,
+  followUpState,
+  messageDraftType,
+  validateFollowUpMessage,
+} from "./follow-up";

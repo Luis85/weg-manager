@@ -101,11 +101,44 @@ export type WeekCatalog = {
     readonly remove: string;
     readonly confirmed: string;
     readonly failed: string;
-    readonly states: Readonly<Record<"open" | "decided" | "deferred" | "parked", string>>;
+    readonly states: Readonly<
+      Record<"open" | "decided" | "deferred" | "parked" | "withdrawn", string>
+    >;
     readonly choiceIssues: Readonly<Record<"choice.required" | "choice.option-missing", string>>;
     readonly reviewIssues: Readonly<Record<"review-on.invalid" | "review-on.past", string>>;
   };
+  readonly followUp: {
+    readonly action: string;
+    readonly preview: string;
+    readonly todo: string;
+    readonly message: string;
+    readonly internal: string;
+    readonly includeMessage: string;
+    readonly recipient: string;
+    readonly chooseRecipient: string;
+    readonly noRecipients: string;
+    readonly body: string;
+    readonly messageHint: string;
+    readonly stage: string;
+    readonly staged: string;
+    readonly remove: string;
+    readonly results: string;
+    readonly existing: string;
+    readonly withdraw: string;
+    readonly withdrawTitle: string;
+    readonly withdrawDetail: string;
+    readonly cancel: string;
+    readonly recipientRequired: string;
+    readonly messageRequired: string;
+    prepare(count: number): string;
+    removeFor(title: string): string;
+    readonly outcomes: Readonly<Record<"prepared" | "partial" | "failed", string>>;
+    readonly states: Readonly<Record<"current" | "needs-review" | "superseded", string>>;
+  };
   readonly errors: {
+    readonly followUp: Readonly<
+      Record<"confirmation" | "recipient" | "message" | "duplicate", Text>
+    >;
     readonly changed: Text;
     readonly decisionInvalid: Text;
     readonly decisionDuplicate: Text;

@@ -22,6 +22,11 @@ export const todosDe: TodosCatalog = {
   },
   statuses: { open: "offen", waiting: "wartet", done: "erledigt", dropped: "entfallen" },
   fields: {
+    decision_card_id: "Entscheidungskarte",
+    decision_confirmed_at: "Entscheidungszeitpunkt",
+    decision_choice: "Gewählte Option",
+    decision_revision: "Stand der Entscheidung",
+    decision_context: "Interne Kontextnotiz",
     title: "Was ist zu tun",
     community_id: "Gemeinschaft",
     matter_id: "Vorgang",
@@ -38,6 +43,8 @@ export const todosDe: TodosCatalog = {
     status: "Wähle einen Zustand.",
   },
   issues: {
+    "decision-confirmed-at.invalid": () =>
+      "Der Entscheidungszeitpunkt ist ungültig. Prüfe die Herkunftsnotiz.",
     "title.invalid": (_, label) => oneLine(label),
     "reason.invalid": (_, label) => oneLine(label),
     "responsible.invalid": () => "Wähle den Beirat oder einen Kontakt aus der Liste.",
@@ -57,7 +64,10 @@ export const todosDe: TodosCatalog = {
   followUp: (day) => `Wiedervorlage ${day}`,
   responsible: (name) => `Wer: ${name}`,
   reason: (text) => `Grund: ${text}`,
+  followUpHistory: "Frühere Folgearbeit",
+  fromDecision: (title) => `Aus Entscheidung ${title}`,
   form: {
+    inheritedAssociation: "Gemeinschaft und Vorgang stammen aus der Entscheidungskarte.",
     createTitle: "To-do anlegen",
     editTitle: "To-do bearbeiten",
     save: "Speichern",

@@ -13,4 +13,15 @@ export {
   type DecisionCard,
 } from "./decision-cards";
 export { describeDecisionCardIssue } from "./user-messages";
-export { confirmDecisions, deferDecision, reopenDecision } from "./decision-actions";
+export {
+  confirmDecisions,
+  deferDecision,
+  reopenDecision,
+  withdrawDecision,
+} from "./decision-actions";
+export {
+  decisionFollowUpPreview,
+  messageDraftList,
+  messageDraftListChanges,
+  prepareDecisionFollowUps,
+} from "./decision-follow-up";

@@ -128,7 +128,7 @@ export const defineRecords = <F extends NoteFields, Issue extends KeyedIssue = R
     return renameTo(note, recordFileName(titleOf(values), kind.fallbackName(values)), log);
   };
 
-  const create = (values: RecordValues<F>) =>
+  const create = (values: RecordValues<F>, body?: string) =>
     Effect.gen(function* () {
       const { rootFolder } = yield* (yield* SettingsService).current;
       const frontmatter = yield* newRecordFrontmatter(type, values);
@@ -136,6 +136,7 @@ export const defineRecords = <F extends NoteFields, Issue extends KeyedIssue = R
         folder: recordFolder(rootFolder, type),
         name: recordFileName(titleOf(values), kind.fallbackName(values)),
         frontmatter,
+        ...(body === undefined ? {} : { body }),
       });
       yield* confirm((notices) => notices.created(titleOf(values)));
       return note;

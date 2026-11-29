@@ -45,9 +45,13 @@ Eine Entscheidung im Wochenlauf, die der Beirat über sein nächstes Vorgehen tr
 | Verarbeitet | `processed` | Checkbox | A | WCS `verarbeitet`. Folgearbeit ist erzeugt. |
 | Überholt | `superseded` | Checkbox | O | Unsere Ergänzung: Folgetexte einer geänderten Entscheidung sind prüfbedürftig. |
 
+## Folgearbeit und Rücknahme
+
+PBI-17 bereitet Folgearbeit auf ausdrückliche Aktion in „Woche“ vor. Ein Bestätigungsstand trägt zusätzlich zum UTC-Zeitpunkt eine fortlaufende Nummer. Die Karte kann ausdrücklich zurückgenommen werden. Frühere Folgearbeit wird beim Wiederöffnen prüfbedürftig, bei neuer Bestätigung oder Rücknahme überholt. Die früheren Notizen bleiben als Historie erhalten.
+
 ## Wertelisten
 
-**Kartenstatus (geschlossen, WCS):** offen (`open`), entschieden (`decided`), vertagt (`deferred`), geparkt (`parked`). Unser bisheriger Stand „bestätigt“ entspricht „entschieden“.
+**Kartenstatus (geschlossen, WCS):** offen (`open`), entschieden (`decided`), vertagt (`deferred`), geparkt (`parked`). Unser bisheriger Stand „bestätigt“ entspricht „entschieden“. Das Plugin ergänzt zurückgenommen (`withdrawn`).
 
 ## Beziehungen
 

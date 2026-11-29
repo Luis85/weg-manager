@@ -10,17 +10,20 @@ import {
 } from "../../domain/matters";
 import {
   editedValues,
+  formInput,
   type FormDraft,
+  type Frontmatter,
   type MissingReference,
   type RecordIssue,
 } from "../../domain/notes";
-import { defineRecords, type RecordRow } from "../notes";
+import { defineRecords, NoteWriteRefusedError, type RecordRow } from "../notes";
 import { InvalidTodoError } from "./errors";
 import { matterCommunities } from "./list";
 
 /** An issue of a to-do field: the codec's, the rules', or a missing community or matter. */
 export type TodoIssue =
-  TodoFieldIssue | (MissingReference & { readonly key: "community_id" | "matter_id" });
+  | TodoFieldIssue
+  | (MissingReference & { readonly key: "community_id" | "matter_id" | "decision_card_id" });
 
 /** An issue of a to-do note: of the note as a whole, or of one field (by key). */
 export type TodoNoteIssue = RecordIssue | TodoIssue;
@@ -75,12 +78,36 @@ const checked = (input: TodoInput, draft: FormDraft<TodoFields> = todoValues(inp
 export const createTodo = (input: TodoInput) =>
   Effect.flatMap(checked(input), (values: TodoValues) => todoRecords.create(values));
 
+/** The week module supplies validated values for an internally prepared to-do. */
+export const createFollowUpTodo = (values: TodoValues) => todoRecords.create(values);
+
+const guardFollowUpScope = (loaded: TodoInput) => (current: Frontmatter) =>
+  current["community_id"] === loaded.community_id &&
+  (current["matter_id"] ?? "") === loaded.matter_id
+    ? Result.succeed(undefined)
+    : Result.fail(new NoteWriteRefusedError({ reason: "identity" }));
+
 /** Saves the form of `todo` (as it was loaded) with `input`, per field as the record kit merges. */
 export const updateTodo = (todo: Todo, input: TodoInput) =>
   Effect.gen(function* () {
-    const edited = editedValues(todoType, input, todoValues(input), todo.frontmatter);
-    const values = yield* checked(input, edited);
-    return yield* todoRecords.update(todo, values);
+    const loaded = formInput(todoType, todo.frontmatter);
+    const form = { ...loaded, ...input };
+    form.decision_card_id = loaded.decision_card_id;
+    form.decision_confirmed_at = loaded.decision_confirmed_at;
+    form.decision_choice = loaded.decision_choice;
+    form.decision_revision = loaded.decision_revision;
+    form.decision_context = loaded.decision_context;
+    const generated = loaded.decision_card_id !== "";
+    if (generated) {
+      form.community_id = loaded.community_id;
+      form.matter_id = loaded.matter_id;
+    }
+    const edited = editedValues(todoType, form, todoValues(form), todo.frontmatter);
+    const values = yield* checked(form, edited);
+    const options = generated
+      ? { guard: guardFollowUpScope(loaded), recentlyWrittenPath: undefined }
+      : undefined;
+    return yield* todoRecords.update(todo, values, options);
   });
 
 /** Marks `todo` done in one step; its matter stays as it is (PBI-10 criterion 3). */

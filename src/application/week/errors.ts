@@ -38,7 +38,14 @@ export class DecisionCardChangedError extends Schema.TaggedError<DecisionCardCha
   {},
 ) {}
 
+/** No work was written for the invalid part of this request. */
+export class InvalidDecisionFollowUpError extends Schema.TaggedError<InvalidDecisionFollowUpError>()(
+  "InvalidDecisionFollowUpError",
+  { reason: Schema.Literals(["confirmation", "recipient", "message", "duplicate"]) },
+) {}
+
 export type WeekError =
+  | InvalidDecisionFollowUpError
   | DecisionCardChangedError
   | DecisionCardAssociationError
   | WeekChangedError
@@ -49,6 +56,7 @@ export type WeekError =
 /** One key per member of `WeekError`; typecheck fails while one is missing or extra. */
 export const WEEK_ERROR_TAG_KEYS = {
   WeekChangedError: true,
+  InvalidDecisionFollowUpError: true,
   InvalidDecisionCardError: true,
   DecisionCardDuplicateError: true,
   DecisionCardUnavailableError: true,

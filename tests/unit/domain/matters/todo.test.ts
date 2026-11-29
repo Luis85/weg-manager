@@ -46,6 +46,11 @@ describe("the to-do note type (weg-manager.todo/v1)", () => {
       "due_on",
       "follow_up_on",
       "reason",
+      "decision_card_id",
+      "decision_confirmed_at",
+      "decision_choice",
+      "decision_revision",
+      "decision_context",
     ]);
     expect(TODO_STATUSES).toEqual(["open", "waiting", "done", "dropped"]);
   });

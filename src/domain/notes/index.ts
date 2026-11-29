@@ -12,6 +12,7 @@ export {
   references,
   required,
   text,
+  utcMoment,
   type FieldDeclaration,
   type FieldKind,
   type KindIssueCode,

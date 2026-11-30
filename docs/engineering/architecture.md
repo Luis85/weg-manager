@@ -530,6 +530,8 @@ The Week and To-do views derive the state of each generated record from its sour
 
 ## Outbox
 
+PBI-26 records classification and explicit disclosure review per source text or resolved original in the source note ([DV-05](../contracts/DV-05%20-%20Quelle%20v1.md)). Disclosure proof binds the exact body or bytes to the current source scope and target. Classification corrections append an audit entry and a new factual review is explicit. The outbox builds its attachment-name clipboard payload from the explicitly chosen eligible subset after rechecking live alias claims and classification. Internal original inspection, authored text copy and historical dispatch documentation have their own existing checks.
+
 PBI-18 adds the `outbox` module and route. It groups current individual message drafts by community and recipient. The board names the occasion, chooses the individual drafts and reviews the assembled text. The attachment picker resolves the current originals of sources linked to the included matters. Each attachment is selected explicitly.
 
 A saved `weg-manager.message-bundle/v1` note stores the chosen sources, recipient, body, attachment paths and a copy of the community's optional board profile ([DV-09](../contracts/DV-09%20-%20Sammelentwurf%20v1.md)). Creating a bundle uses the existing decision permit to check that the sources are still current, and a stable preview identity to make retry idempotent. The Clipboard port transfers the reviewed text and the selected attachment names in separate actions. The community profile is edited in the community form.

@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Result } from "effect";
-import { appServicesLayer } from "../../../../src/application/app-services-layer";
+import { matterList } from "../../../../src/application/matters";
 import { NoteStore, rebuildNoteIndex } from "../../../../src/application/notes";
 import {
   copyMessageBundle,
@@ -9,140 +9,163 @@ import {
   messageBundleList,
   outboxCandidates,
   previewMessageBundle,
+  readBundleAttachmentDisclosure,
 } from "../../../../src/application/outbox";
-import { testAdapters } from "../../../support/adapters";
+import { parseSourceClassificationHistory } from "../../../../src/domain/matters";
+import { AW, FOLDER, MANAGER, matterId, ready, stored } from "../../../support/matters/fixture";
 import {
-  AW,
-  FOLDER,
-  MANAGER,
-  communityId,
-  communityNote,
-  contactId,
-  contactNote,
-  matterId,
-  matterNote,
-  ready,
-  stored,
-} from "../../../support/matters/fixture";
-
-const COMMUNITY = "WEG Manager/Gemeinschaften/A.md";
-const ENGLISH_CLOSING = "Kind regards";
-const RELATED = "WEG Manager/Quellen/AW/Angebot.pdf";
-const OTHER_SCOPE = "WEG Manager/Quellen/TG/Plan.pdf";
-const INTERNAL = "WEG Manager/Datensatz.md";
-const OTHER_MATTER = "WEG Manager/Quellen/AW/Notiz.png";
-const ORDERED = "Bitte um Rückmeldung zum ersten Vorgang.\n\nBitte um das zweite Angebot.";
-const TG = communityId(102);
-const OTHER_RECIPIENT = contactId(202);
-const WHEN = "2026-11-29T12:00:00.000Z";
-const SOURCE_PATH = "WEG Manager/Quellen/Angebot.md";
-const draftId = (n: number) =>
-  `message-draft-00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const decisionId = (n: number) =>
-  `decision-card-00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const draftPath = (n: number) => "WEG Manager/Nachrichtenentwürfe/Entwurf " + String(n) + ".md";
-const decisionPath = (n: number) => "WEG Manager/Entscheidungskarten/Karte " + String(n) + ".md";
-
-const source = (n: number, community_id: string, matter: number, links: readonly string[]) => ({
-  schema: "weg-manager.source/v1",
-  id: "source-00000000-0000-4000-8000-00000000000" + String(n),
-  subject: "Quelle " + String(n),
-  kind: "document",
-  origin: "Ablage",
-  community_id,
-  matter_ids: [matterId(matter)],
-  files: links,
-});
-
-const fixture = () => {
-  const { adapters, clipboard, notes, files } = testAdapters();
-  notes.seed(
-    COMMUNITY,
-    communityNote(101, {
-      board_name: "Beirat",
-      board_role: "Vorsitz",
-      closing_de: "Mit freundlichen Grüßen",
-      closing_en: ENGLISH_CLOSING,
-    }),
-  );
-  notes.seed(
-    "WEG Manager/Gemeinschaften/B.md",
-    communityNote(102, { name: "Garage", short_code: "TG", color: "blue" }),
-  );
-  notes.seed(
-    "WEG Manager/Kontakte/Verwaltung.md",
-    contactNote(201, AW, {
-      roles: [AW + ":manager", TG + ":manager"],
-      language: "de+en",
-    }),
-  );
-  notes.seed("WEG Manager/Kontakte/Mitglied.md", contactNote(202, AW));
-  for (const n of [5, 6, 7, 8, 9]) {
-    const community_id = n === 7 ? TG : AW;
-    const recipient = n === 8 ? OTHER_RECIPIENT : MANAGER;
-    notes.seed(FOLDER + "/Vorgang " + String(n) + ".md", matterNote(n, { community_id }));
-    notes.seed(decisionPath(n), {
-      schema: "weg-manager.decision-card/v1",
-      id: decisionId(n),
-      community_id,
-      matter_ids: [matterId(n)],
-      title: "Bestätigung " + String(n),
-      status: n === 9 ? "open" : "decided",
-      choice: "option_1",
-      option_1_label: "Nachfragen",
-      option_1_consequences: "Information kommt hinzu.",
-      decided_at: WHEN,
-    });
-    const body =
-      n === 5 ? "Bitte um Rückmeldung zum ersten Vorgang." : "Bitte um das zweite Angebot.";
-    notes.seed(
-      draftPath(n),
-      {
-        schema: "weg-manager.message-draft/v1",
-        id: draftId(n),
-        title: "Entwurf " + String(n),
-        community_id,
-        recipient_ids: [recipient],
-        decision_card_id: decisionId(n),
-        decision_choice: "option_1",
-        decision_confirmed_at: WHEN,
-        matter_ids: [matterId(n)],
-      },
-      body,
-    );
-  }
-  notes.seed(
-    SOURCE_PATH,
-    source(1, AW, 5, ["[[Angebot.pdf]]", "[[Fehlt.pdf]]", "[[Plan.pdf]]", "[[" + INTERNAL + "]]"]),
-  );
-  notes.seed("WEG Manager/Quellen/Garage.md", source(2, TG, 7, ["[[" + OTHER_SCOPE + "]]"]));
-  notes.seed("WEG Manager/Quellen/Anderes.md", source(3, AW, 8, ["[[" + OTHER_MATTER + "]]"]));
-  for (const path of [RELATED, OTHER_SCOPE, OTHER_MATTER, INTERNAL]) files.seed(path);
-  return {
-    layer: appServicesLayer(adapters, { language: "de", developmentMode: false }),
-    clipboard,
-  };
-};
-
-const request = {
-  communityId: AW,
-  recipientId: MANAGER,
-  occasion: "Unterlagen zur Prüfung",
-  draftIds: [draftId(5), draftId(6)],
-  language: "en",
-} as const;
-
-const savedFixture = Effect.gen(function* () {
-  yield* ready;
-  const preview = yield* previewMessageBundle(request);
-  const note = yield* createMessageBundle(preview, [RELATED]);
-  yield* rebuildNoteIndex;
-  const bundle = (yield* messageBundleList).records[0];
-  assert.isDefined(bundle);
-  return { preview, note, bundle };
-});
+  COMMUNITY,
+  ENGLISH_CLOSING,
+  ORDERED,
+  OTHER_MATTER,
+  OTHER_SCOPE,
+  RELATED,
+  SOURCE_PATH,
+  TG,
+  decisionPath,
+  draftId,
+  draftPath,
+  fixture,
+  request,
+  savedFixture,
+} from "./message-bundle-fixture";
 
 describe("community and occasion message bundles (PBI-18)", () => {
+  it.effect(
+    "blocks a legacy unchecked original while still copying the authored text (PBI-26)",
+    () => {
+      const { layer, clipboard } = fixture();
+      return Effect.gen(function* () {
+        const { preview, bundle } = yield* savedFixture;
+        const review = { text: preview.text, attachmentPaths: [RELATED] };
+        yield* copyMessageBundle(bundle, review);
+        const attachments = yield* Effect.result(copyMessageBundleAttachments(bundle, review));
+        assert.isTrue(Result.isFailure(attachments));
+        assert.deepStrictEqual(clipboard.writes(), [preview.text]);
+      }).pipe(Effect.provide(layer));
+    },
+  );
+
+  for (const alias of ["private", "malformed", "invalid-identity"] as const) {
+    it.effect(`does not bypass a ${alias} alias outside the bundled matters`, () => {
+      const { layer, clipboard } = fixture({ reviewedOriginal: true, alias });
+      return Effect.gen(function* () {
+        const { preview, bundle } = yield* savedFixture;
+        const review = { text: preview.text, attachmentPaths: [RELATED] };
+        const [original] = yield* readBundleAttachmentDisclosure(bundle, review);
+        assert.isDefined(original);
+        assert.strictEqual(original.disclosure, alias === "private" ? "private" : "unreviewed");
+        const refused = yield* Effect.flip(copyMessageBundleAttachments(bundle, review));
+        assert.deepInclude(refused, { _tag: "InvalidMessageBundleError", reason: "disclosure" });
+        assert.deepStrictEqual(clipboard.writes(), []);
+      }).pipe(Effect.provide(layer));
+    });
+  }
+
+  it.effect("copies only the explicitly selected reviewed subset and checks current bytes", () => {
+    const { layer, clipboard, files } = fixture({ reviewedOriginal: true, extraOriginal: true });
+    return Effect.gen(function* () {
+      yield* ready;
+      const preview = yield* previewMessageBundle(request);
+      const attachmentPaths = [RELATED, OTHER_MATTER];
+      yield* createMessageBundle(preview, attachmentPaths);
+      yield* rebuildNoteIndex;
+      const bundle = (yield* messageBundleList).records[0];
+      assert.isDefined(bundle);
+      const review = { text: preview.text, attachmentPaths };
+      yield* Effect.flip(copyMessageBundleAttachments(bundle, review));
+      yield* Effect.flip(copyMessageBundleAttachments(bundle, review, [OTHER_SCOPE]));
+      assert.strictEqual(
+        yield* copyMessageBundleAttachments(bundle, review, [RELATED]),
+        "Angebot.pdf",
+      );
+      files.seed(RELATED, new Uint8Array([2]));
+      const stale = yield* Effect.flip(copyMessageBundleAttachments(bundle, review, [RELATED]));
+      assert.deepInclude(stale, { _tag: "InvalidMessageBundleError", reason: "disclosure" });
+      assert.deepStrictEqual(clipboard.writes(), ["Angebot.pdf"]);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("requires a nonempty selection drawn entirely from the saved bundle", () => {
+    const { layer, clipboard } = fixture({
+      reviewedOriginal: true,
+      extraOriginal: true,
+      reviewedExtraOriginal: true,
+    });
+    return Effect.gen(function* () {
+      const { preview, bundle } = yield* savedFixture;
+      const extra = preview.attachments.find(({ path }) => path === OTHER_MATTER);
+      assert.isDefined(extra);
+      assert.isUndefined(extra.disclosure);
+      const review = { text: preview.text, attachmentPaths: [RELATED] };
+      const outside = yield* Effect.flip(
+        copyMessageBundleAttachments(bundle, review, [RELATED, OTHER_MATTER]),
+      );
+      assert.deepInclude(outside, { _tag: "InvalidMessageBundleError", reason: "attachment" });
+      const empty = yield* Effect.flip(copyMessageBundleAttachments(bundle, review, []));
+      assert.deepInclude(empty, { _tag: "InvalidMessageBundleError", reason: "disclosure" });
+      assert.deepStrictEqual(clipboard.writes(), []);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("refuses a source when another linked matter has moved outside the community", () => {
+    const { layer, clipboard, notes } = fixture({
+      reviewedOriginal: true,
+      additionalSourceMatter: 8,
+    });
+    return Effect.gen(function* () {
+      const { preview, bundle } = yield* savedFixture;
+      const review = { text: preview.text, attachmentPaths: [RELATED] };
+      const path = FOLDER + "/Vorgang 8.md";
+      notes.seed(path, { ...(yield* stored(path)).frontmatter, community_id: TG });
+      const indexed = (yield* matterList).records.find(({ id }) => id === matterId(8));
+      assert.strictEqual(indexed?.values.community_id, AW);
+      assert.isTrue(
+        Result.isFailure(yield* Effect.result(copyMessageBundleAttachments(bundle, review))),
+      );
+      assert.deepStrictEqual(clipboard.writes(), []);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("refuses an original made private while checking its second source claim", () => {
+    const { layer, clipboard, notes, observeFileReads } = fixture({
+      reviewedOriginal: true,
+      alias: "reviewed",
+    });
+    return Effect.gen(function* () {
+      const { preview, bundle } = yield* savedFixture;
+      const review = { text: preview.text, attachmentPaths: [RELATED] };
+      const { frontmatter } = yield* stored(SOURCE_PATH);
+      const rawHistory = frontmatter["classification_history"];
+      if (!Array.isArray(rawHistory))
+        throw new Error("Fixture is missing its classification history");
+      const history: readonly unknown[] = rawHistory;
+      const previous = parseSourceClassificationHistory(history)?.at(-1);
+      assert.isDefined(previous);
+      const privateEvent = JSON.stringify({
+        ...previous,
+        at: "2026-11-29T12:02:00.000Z",
+        previous: "information",
+        classification: "private",
+        reviewed: false,
+        reason: "Enthält vertrauliche Angaben.",
+      });
+      let reads = 0;
+      observeFileReads((path) => {
+        if (path === RELATED && ++reads === 2) {
+          notes.seed(SOURCE_PATH, {
+            ...frontmatter,
+            classification_history: [...history, privateEvent],
+          });
+        }
+      });
+      const result = yield* Effect.result(copyMessageBundleAttachments(bundle, review));
+      assert.isAtLeast(reads, 2);
+      assert.isTrue(Result.isFailure(result));
+      assert.deepStrictEqual(clipboard.writes(), []);
+    }).pipe(Effect.provide(layer));
+  });
+
   it.effect(
     "only offers current drafts and limits preview to the selected community and recipient",
     () =>
@@ -178,7 +201,7 @@ describe("community and occasion message bundles (PBI-18)", () => {
   it.effect(
     "stores and copies the chosen bundle and attachment list without altering draft records",
     () => {
-      const { layer, clipboard } = fixture();
+      const { layer, clipboard } = fixture({ reviewedOriginal: true });
       return Effect.gen(function* () {
         yield* ready;
         const before = yield* stored(draftPath(5));

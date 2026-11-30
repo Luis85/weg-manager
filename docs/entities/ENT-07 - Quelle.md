@@ -44,6 +44,7 @@ Belegt Vorgänge, Verlaufseinträge, Termine, Empfehlungen und Bewertungen. Kann
 
 - Eine fehlende Quelle oder ein ungeprüfter Eingang bleibt sichtbar ([[DF-08 - Quellenabdeckung]]).
 - Für [[PBI-24 - Zwischendurch Dringlichkeit prüfen]] bestätigt der Beirat die Prüfung einer erfassten Portalquelle ausdrücklich. Die Prüfung ist eine eigene Handlung neben der Zuordnung zum Vorgang.
+- Für [[PBI-26 - Unterlagen einstufen und korrigieren]] stuft der Beirat Quelltext und jedes verknüpfte Original einzeln ein. Die Quelle protokolliert Einstufung, Korrekturgrund und ausdrückliche Prüfung für die Weitergabe nach [[DV-05 - Quelle v1]].
 - „Keine Antwort bekannt“ ist bei unvollständiger Abdeckung kein Nachweis einer ausgebliebenen Antwort.
 - Ein dokumentierter Beschlussnachweis bleibt von einer Empfehlung oder einem Beschlussentwurf unterscheidbar ([[DF-15 - Entscheidungskarte und Beschluss]]).
 - Die Nachrichtenreferenz bindet an keinen Dienst. Das Plugin liest kein Postfach von sich aus.

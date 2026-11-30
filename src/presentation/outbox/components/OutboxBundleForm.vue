@@ -73,6 +73,12 @@ const form = useForm({
 const occasion = form.useSelector((state) => state.values.occasion);
 const drafts = form.useSelector((state) => state.values.draftIds);
 const selectedPaths = form.useSelector((state) => state.values.attachmentPaths);
+const externalPaths = computed(
+  () =>
+    preview.value?.attachments
+      .filter((item) => item.disclosure === undefined && selectedPaths.value.includes(item.path))
+      .map(({ path }) => path) ?? [],
+);
 const dirty = form.useSelector((state) => state.isDirty);
 watch(
   [occasion, drafts],
@@ -175,6 +181,7 @@ const save = async () => {
         <BundleReview
           :text="preview.text"
           :attachment-paths="selectedPaths"
+          :external-paths="externalPaths"
           :community="reviewedCommunity"
           :recipient="reviewedRecipient"
           :language="preview.language"

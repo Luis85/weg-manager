@@ -15,6 +15,14 @@ export { describeMatterIssue, describeSourceIssue, describeTodoIssue } from "./i
 export { mergeMatters, splitMatter } from "./lineage";
 export { readReactionSourceProof, recordReaction, type ReactionSourceProof } from "./reactions";
 export { readPortalReview, reviewPortalSource, setMatterUrgency } from "./overview-actions";
+export {
+  classifySourceContent,
+  confirmSourceClassification,
+  openClassifiedOriginal,
+  readSourceClassification,
+  type ClassifiedSourceItem,
+} from "./source-classification";
+export { originalClaimUnchanged, originalDisclosure } from "./source-classification-proof";
 export { shownName, type Matter } from "./list";
 export { mattersModule } from "./module";
 export { MATTERS } from "./routes";

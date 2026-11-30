@@ -31,7 +31,11 @@ const MATCH_URGENCY = [
   ...URGENCY_KEYS,
 ] as const;
 
-const MATCH_PORTAL = ["id", "schema", ...sourceType.keys.filter((key) => key !== PORTAL_MARK)];
+const MATCH_PORTAL = [
+  "id",
+  "schema",
+  ...sourceType.keys.filter((key) => key !== PORTAL_MARK && key !== "classification_history"),
+];
 
 const compare = (shown: Frontmatter, actual: Frontmatter, keys: readonly string[]) =>
   keys.every((key) => Equal.equals(shown[key], actual[key]));

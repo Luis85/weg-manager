@@ -6,12 +6,17 @@ import { useMessages } from "../../shell";
 const props = defineProps<{
   text: string;
   attachmentPaths: readonly string[];
+  externalPaths: readonly string[];
+  checking?: boolean;
   community: string;
   recipient: string;
   language: "de" | "en";
 }>();
 const t = useMessages().outbox;
-const attachmentText = computed(() => messageBundleAttachmentText(props.attachmentPaths));
+const attachmentText = computed(() => messageBundleAttachmentText(props.externalPaths));
+const noAttachments = computed(() =>
+  props.attachmentPaths.length === 0 ? t.noAttachments : t.noEligibleAttachments,
+);
 </script>
 
 <template>
@@ -40,7 +45,7 @@ const attachmentText = computed(() => messageBundleAttachmentText(props.attachme
         class="wm:text-sm wm:whitespace-pre-wrap wm:wrap-anywhere"
         data-testid="outbox-bundle-preview-attachments"
         >{{ attachmentText }}</pre>
-      <p v-else class="wm:text-sm wm:text-muted">{{ t.noAttachments }}</p>
+      <p v-else-if="!checking" class="wm:text-sm wm:text-muted">{{ noAttachments }}</p>
       <details v-if="attachmentPaths.length > 0" class="wm:mt-2 wm:text-sm">
         <summary class="wm:cursor-pointer">{{ t.originalPaths }}</summary>
         <ul class="wm:mt-1 wm:flex wm:flex-col wm:gap-1" data-testid="outbox-original-paths">

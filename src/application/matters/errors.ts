@@ -3,6 +3,7 @@ import {
   MatterFieldIssue,
   MatterUrgencyIssue,
   ReactionIssue,
+  SourceClassificationIssue,
   SourceFieldIssue,
   TodoFieldIssue,
 } from "../../domain/matters";
@@ -110,6 +111,14 @@ export class InvalidSourceError extends Schema.TaggedError<InvalidSourceError>()
   { issues: Schema.Array(SourceFieldIssue) },
 ) {}
 
+export class InvalidSourceClassificationError extends Schema.TaggedError<InvalidSourceClassificationError>()(
+  "InvalidSourceClassificationError",
+  {
+    reason: Schema.Literals(["field", "scope", "stale", "review", "history"]),
+    issues: Schema.Array(SourceClassificationIssue),
+  },
+) {}
+
 /** Every expected failure of the matters module. Each needs a text in its describer. */
 export type MattersError =
   | InvalidMatterError
@@ -122,7 +131,8 @@ export type MattersError =
   | InvalidSplitError
   | InvalidMergeError
   | InvalidTodoError
-  | InvalidSourceError;
+  | InvalidSourceError
+  | InvalidSourceClassificationError;
 
 /** One key per member of `MattersError`; typecheck fails while one is missing or extra. */
 export const MATTERS_ERROR_TAG_KEYS = {
@@ -137,4 +147,5 @@ export const MATTERS_ERROR_TAG_KEYS = {
   InvalidMergeError: true,
   InvalidTodoError: true,
   InvalidSourceError: true,
+  InvalidSourceClassificationError: true,
 } satisfies Record<MattersError["_tag"], true>;

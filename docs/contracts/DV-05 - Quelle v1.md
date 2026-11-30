@@ -52,6 +52,15 @@ Reihenfolge beim Anlegen wie in der Tabelle.
 | `link` | Text, optional | Eine Webadresse (`http://`, `https://`, als Link gezeigt) oder ein Pfad im Vault, eine Zeile. | |
 | `files` | Liste, optional | Je Original ein Wikilink auf die Datei im Vault. Obsidian hält ihn beim Umbenennen aktuell, wenn „Interne Links automatisch aktualisieren“ an ist, und schreibt ihn dann in der kürzesten Form (`[[Angebot.pdf]]`). | |
 | `portal_reviewed_on` | Datum, optional | Lokaler Kalendertag der letzten ausdrücklich bestätigten Prüfung dieser erfassten Portalquelle. | `2026-11-30` |
+| `classification_history` | Liste, optional | JSON-Einträge als Text. Die Liste enthält Einstufungen und Weitergabeprüfungen in der Reihenfolge ihrer Erfassung. | |
+
+### Einstufung und Weitergabeprüfung
+
+Ein Eintrag in `classification_history` enthält `target` (`text` oder `original`), bei einem Original den damals aufgelösten Vault-Pfad `path`, den UTC-Zeitpunkt `at`, die frühere Einstufung `previous` (`null` beim ersten Eintrag), die neue `classification` (`information`, `assessment` oder `private`), den Prüfstand `reviewed` und den SHA-256-Wert `fingerprint`. Bei einer Korrektur steht die Begründung in `reason`. Originaltext und Dateiinhalte stehen weiterhin in der Quelle beziehungsweise im Original.
+
+Die Einstufung betrifft genau den Quelltext oder das einzelne Original. Die ausdrückliche Prüfung einer Sachinformation für die Weitergabe ist eine eigene Aktion. Sie gilt für die geprüfte Fassung und deren Quellenzuordnung. Der SHA-256-Wert bindet Quellen-ID, Gemeinschaft, Vorgangszuordnungen, Ziel und den tatsächlichen Text oder die Dateibytes zusammen. Nach einer Änderung steht die neue Fassung wieder zur Prüfung. Die Portal-Eingangsprüfung verwendet ihr eigenes Feld `portal_reviewed_on`.
+
+Eine fehlende oder fehlerhafte Historie reicht für eine Weitergabe nicht aus. Ein vorhandenes Original ist auch nach einer Verschiebung die Quelldatei.
 
 ## Originale
 

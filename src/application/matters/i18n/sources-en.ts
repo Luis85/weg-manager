@@ -1,10 +1,12 @@
 import { sourceLineIssues, type SourcesCatalog } from "./sources-catalog";
+import { classificationEn } from "./source-classification";
 
 const oneLine = (label: string, max: number) =>
   `Enter one line of at most ${max} characters for "${label}".`;
 
 /** English, sentence case: first the cause, then the action. */
 export const sourcesEn: SourcesCatalog = {
+  classification: classificationEn,
   kinds: {
     mail: "Mail",
     letter: "Letter",
@@ -25,6 +27,7 @@ export const sourcesEn: SourcesCatalog = {
     link: "Source link",
     files: "Originals",
     portal_reviewed_on: "Portal source reviewed on",
+    classification_history: "Classification history",
   },
   missing: {
     subject: "Enter a subject.",

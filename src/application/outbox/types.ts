@@ -16,6 +16,7 @@ export type BundleAttachment = {
   readonly path: string;
   readonly name: string;
   readonly sourceId: string;
+  readonly disclosure?: "unreviewed" | "private" | "internal" | "stale";
 };
 
 export type MessageBundlePreview = {

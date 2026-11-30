@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import UButton from "@nuxt/ui/components/Button.vue";
-import { computed, onMounted, watch } from "vue";
-import { openSourceFile, sourceFiles, sourceText, type Source } from "../../../application/matters";
+import { computed, onMounted, shallowRef, watch } from "vue";
+import {
+  readSourceClassification,
+  sourceFiles,
+  sourceText,
+  type Source,
+} from "../../../application/matters";
 import { isWebLink } from "../../../domain/matters";
-import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
+import { ErrorNotice, useAppEvents, useMessages, useQuery } from "../../shell";
+import SourceClassificationItem from "./SourceClassificationItem.vue";
+import SourceOriginalItem from "./SourceOriginalItem.vue";
 
 /**
  * One source of a matter (PBI-11 criterion 6): kind, subject, day and origin, the source link as
@@ -13,14 +19,53 @@ import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
 const props = defineProps<{ source: Source }>();
 const t = useMessages().matters.sources;
 const files = useQuery(sourceFiles);
+const originalFiles = shallowRef<NonNullable<typeof files.value.value>>([]);
 const text = useQuery(sourceText);
-const open = useCommand(openSourceFile);
+const review = useQuery(readSourceClassification);
+const classified = shallowRef<NonNullable<typeof review.value.value>>();
+const loadOriginals = async () => {
+  const result = await files.run(props.source);
+  if (result._tag !== "success") return;
+  originalFiles.value = [...new Map(result.value.map((file) => [file.path, file])).values()];
+};
+const refresh = async () => {
+  if (!props.source.editable) return;
+  const source = props.source;
+  const result = await review.run(source);
+  if (props.source.id !== source.id || result._tag === "interrupted") return;
+  classified.value = result._tag === "success" ? result.value : undefined;
+};
 const load = () => {
-  void files.run(props.source);
+  void loadOriginals();
   void text.run(props.source);
+  void refresh();
 };
 onMounted(load);
 watch(() => props.source.frontmatter, load);
+watch(
+  [() => props.source.id, () => props.source.values.community_id],
+  () => {
+    classified.value = undefined;
+    originalFiles.value = [];
+  },
+  { flush: "sync" },
+);
+useAppEvents((event) => {
+  if (
+    event._tag !== "FileModified" &&
+    event._tag !== "FileRenamed" &&
+    event._tag !== "FileDeleted" &&
+    event._tag !== "FileCreated"
+  )
+    return;
+  if (event.path === props.source.path) return load();
+  if (
+    originalFiles.value.some(
+      ({ path }) => path === event.path || (event._tag === "FileRenamed" && path === event.oldPath),
+    )
+  )
+    load();
+});
 const values = computed(() => props.source.values);
 const head = computed(() =>
   [
@@ -34,6 +79,14 @@ const head = computed(() =>
 const link = computed(() => values.value.link);
 const web = computed(() => link.value !== undefined && isWebLink(link.value));
 const body = computed(() => (text.value.value ?? "").trim());
+const originals = computed(
+  () =>
+    new Map(
+      classified.value?.originals.flatMap((item) =>
+        item.target.kind === "original" ? [[item.target.path, item] as const] : [],
+      ) ?? [],
+    ),
+);
 </script>
 
 <template>
@@ -59,44 +112,23 @@ const body = computed(() => (text.value.value ?? "").trim());
     <p class="wm:whitespace-pre-wrap wm:wrap-break-word" data-testid="source-body">
       {{ body === "" ? t.noText : body }}
     </p>
+    <SourceClassificationItem
+      v-if="classified"
+      :source="source"
+      :item="classified.text"
+      :body="classified.body"
+      :refreshing="review.pending.value"
+    />
     <ul class="wm:flex wm:flex-col wm:gap-2">
-      <li
-        v-for="file in files.value.value ?? []"
+      <SourceOriginalItem
+        v-for="file in originalFiles"
         :key="file.path"
-        class="wm:flex wm:flex-col wm:gap-1"
-        data-testid="source-file"
-      >
-        <img
-          v-if="file.image"
-          :src="file.image"
-          :alt="file.name"
-          class="wm:max-h-48 wm:max-w-full wm:rounded-md wm:object-contain"
-          data-testid="source-image"
-        />
-        <div class="wm:flex wm:flex-wrap wm:items-center wm:gap-2">
-          <span class="wm:font-mono wm:text-xs wm:break-all">{{ file.path }}</span>
-          <span
-            v-if="file.missing"
-            class="wm:text-xs wm:font-semibold wm:text-warning"
-            data-testid="source-missing"
-          >
-            {{ t.missingFile }}
-          </span>
-          <UButton
-            v-else
-            type="button"
-            size="xs"
-            color="neutral"
-            variant="outline"
-            icon="i-lucide-external-link"
-            :label="t.openFile"
-            :aria-label="t.openFileLabel(file.name)"
-            data-testid="source-open"
-            @click="open.run(file.path)"
-          />
-        </div>
-      </li>
+        :file="file"
+        :source="source"
+        :classification="originals.get(file.path)"
+        :refreshing="review.pending.value"
+      />
     </ul>
-    <ErrorNotice v-if="open.message.value" :message="open.message.value" />
+    <ErrorNotice v-if="review.message.value" :message="review.message.value" />
   </li>
 </template>

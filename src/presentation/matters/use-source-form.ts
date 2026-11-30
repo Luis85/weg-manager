@@ -119,12 +119,15 @@ export const useSourceForm = (matter: () => Matter, today: string, done: () => v
 /** The sources of `matter`, newest first (PBI-11 criterion 6). */
 export const useMatterSources = (matter: () => Matter) => {
   const list = useStream(sourceList, sourceListChanges);
-  return computed(() =>
-    list.value.records.filter(
+  return computed(() => {
+    const { id, values } = matter();
+    if (id === undefined || values.community_id === undefined) return [];
+    return list.value.records.filter(
       (source) =>
-        matter().id !== undefined && (source.values.matter_ids ?? []).includes(matter().id ?? ""),
-    ),
-  );
+        source.values.community_id === values.community_id &&
+        source.values.matter_ids?.includes(id),
+    );
+  });
 };
 
 /** Selectable proof of this reaction is an identified source in the matter's own community. */

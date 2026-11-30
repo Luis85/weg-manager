@@ -1,10 +1,12 @@
 import { sourceLineIssues, type SourcesCatalog } from "./sources-catalog";
+import { classificationDe } from "./source-classification";
 
 const oneLine = (label: string, max: number) =>
   `Gib für „${label}“ eine Zeile mit höchstens ${max} Zeichen ein.`;
 
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const sourcesDe: SourcesCatalog = {
+  classification: classificationDe,
   kinds: {
     mail: "Mail",
     letter: "Brief",
@@ -25,6 +27,7 @@ export const sourcesDe: SourcesCatalog = {
     link: "Quellenlink",
     files: "Originale",
     portal_reviewed_on: "Portalquelle geprüft am",
+    classification_history: "Verlauf der Einstufung",
   },
   missing: {
     subject: "Gib einen Betreff ein.",

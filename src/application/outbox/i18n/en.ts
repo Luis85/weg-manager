@@ -22,8 +22,18 @@ export const outboxEn: OutboxCatalog = {
   attachments: "Attachment list",
   originalPaths: "Paths of the selected originals",
   noAttachments: "No attachments selected.",
+  disclosureTitle: "Files for the external attachment list",
+  disclosureLoading: "Checking attachment classifications …",
+  disclosureUnavailable: "The attachment list cannot be checked for sharing right now.",
+  noEligibleAttachments: "No eligible file names selected for copying.",
+  disclosureReasons: {
+    unreviewed: "Unreviewed for sharing",
+    private: "Private document · Sharing blocked",
+    internal: "Internal assessment · Sharing blocked",
+    stale: "Review outdated or original unavailable",
+  },
   copy: "Copy message text",
-  copyAttachments: "Copy attachment list",
+  copyAttachments: "Copy eligible file names",
   copied: "Message text copied.",
   attachmentsCopied: "Attachment list copied.",
   recipient: "Recipient",
@@ -235,6 +245,11 @@ export const outboxEn: OutboxCatalog = {
     attachment: {
       title: "Attachment unavailable",
       detail: "Check the included matters' originals and select the attachments again.",
+    },
+    disclosure: {
+      title: "Attachment blocked from handoff",
+      detail:
+        "Check the classification at the source and select the reviewed factual attachments again.",
     },
     "missing-text": {
       title: "An individual draft has no message text",

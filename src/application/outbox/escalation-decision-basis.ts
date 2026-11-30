@@ -10,7 +10,14 @@ import {
 import { weekStartOf } from "../../domain/week";
 import { contactList } from "../contacts";
 import { matterList, sourceList } from "../matters";
-import { noteSnapshot, NoteStore, VaultFiles, type Note, type NoteIndexReadError } from "../notes";
+import {
+  noteSnapshot,
+  NoteStore,
+  sha256,
+  VaultFiles,
+  type Note,
+  type NoteIndexReadError,
+} from "../notes";
 import { SettingsService, today } from "../shell";
 import { availableAttachments } from "./attachments";
 import { dispatchCorrectionList, dispatchList } from "./dispatch-records";
@@ -24,7 +31,6 @@ import {
   type EscalationApprovalBasis,
 } from "./escalation-decision-records";
 import { requireLive } from "./live-records";
-import { sha256 } from "./owner-information-scope";
 
 export const decisionScopeOf = (entry: EscalationCase) => {
   const { id, values } = entry.matter;

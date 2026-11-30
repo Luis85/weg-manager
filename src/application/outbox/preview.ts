@@ -13,7 +13,7 @@ import { decisionCardType, messageDraftType } from "../../domain/week";
 import { recordId } from "../../domain/notes";
 import { IdGenerator, NoteStore } from "../notes";
 import { Messages } from "../shell";
-import { availableAttachments } from "./attachments";
+import { attachmentDisclosure, availableAttachments } from "./attachments";
 import { candidateFor, draftScope, outboxIndex } from "./candidates";
 import { invalidBundle, requireLive } from "./live-records";
 import type { MessageBundlePreview } from "./types";
@@ -75,7 +75,10 @@ const profileOf = ({
 });
 
 /** Rebuilds the same preview from the actual current vault data for approval and for the commit. */
-export const bundlePreviewContent = (input: MessageBundleInput) =>
+export const bundlePreviewContent = (
+  input: MessageBundleInput,
+  originals: "scope" | "disclosure" | "none" = "scope",
+) =>
   Effect.gen(function* () {
     const issues = validateMessageBundleInput(input);
     const issue = issues.occasion ?? issues.draftIds;
@@ -91,6 +94,8 @@ export const bundlePreviewContent = (input: MessageBundleInput) =>
     yield* validateIncludedMatters(index, community.id, matters);
     const profile = profileOf(community.values);
     const language = input.language ?? items[0]?.language ?? shell.language;
+    const attachmentQuery =
+      originals === "disclosure" ? attachmentDisclosure : availableAttachments;
     return {
       input: { ...input, occasion: input.occasion.trim(), draftIds: [...input.draftIds] },
       items,
@@ -101,14 +106,15 @@ export const bundlePreviewContent = (input: MessageBundleInput) =>
         profile,
         language,
       ),
-      attachments: yield* availableAttachments(community.id, matters, index.matters),
+      attachments:
+        originals === "none" ? [] : yield* attachmentQuery(community.id, matters, index.matters),
     };
   });
 
 /** One preview id can be approved repeatedly; each independently opened preview gets a new id. */
 export const previewMessageBundle = (input: MessageBundleInput) =>
   Effect.gen(function* () {
-    const content = yield* bundlePreviewContent(input);
+    const content = yield* bundlePreviewContent(input, "disclosure");
     const id = recordId("message-bundle", yield* IdGenerator.use(({ uuid }) => uuid));
     return { id, ...content } satisfies MessageBundlePreview;
   });

@@ -150,6 +150,17 @@ describe("the decision selection includes open and due deferred cards (PBI-16)",
 });
 
 describe("the weekly handover's focus priority (PBI-25)", () => {
+  it("keeps a linked focus before regular dated work regardless of input order", () => {
+    const selection = decisionSelection({
+      ...input([matter("focused"), matter("dated", { due_on: "2026-12-03" })], 1),
+      focuses: [{ communityId: "aw", matterId: "focused" }, { communityId: "aw" }],
+    });
+    expect(selection.selected.map(({ id, reason }) => [id, reason])).toEqual([
+      ["focused", "focus"],
+    ]);
+    expect(selection.backlog.map(({ id }) => id)).toEqual(["dated"]);
+  });
+
   it("keeps urgency ahead of scoped focus priorities, budget and card exclusions", () => {
     const selection = decisionSelection({
       ...input(

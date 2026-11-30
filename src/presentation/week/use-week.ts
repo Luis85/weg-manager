@@ -21,6 +21,7 @@ import {
 import { shownNumber } from "../../domain/matters";
 import { decisionSelection, followUpState, weekBriefing, type Sentence } from "../../domain/week";
 import { useCommand, useMessages, useQuery, useSettings, useStream } from "../shell";
+import { useWeekHandover } from "./use-week-handover";
 
 /**
  * The week screen's state (PBI-13): the briefing computed from the records whenever they or the
@@ -29,6 +30,7 @@ import { useCommand, useMessages, useQuery, useSettings, useStream } from "../sh
  */
 export const useWeek = () => {
   const t = useMessages().week;
+  const handover = useWeekHandover();
   const matters = useStream(matterList, matterListChanges);
   const todos = useStream(todoList, todoListChanges);
   const sources = useStream(sourceList, sourceListChanges);
@@ -97,6 +99,7 @@ export const useWeek = () => {
       budget: settings.value.weekDecisions,
       matters: matters.value.records,
       decisionCards: decisionCards.value.records,
+      focuses: handover.current.value?.focuses ?? [],
     }),
   );
   /** A matter's next step by id, on its decision card. */
@@ -137,6 +140,7 @@ export const useWeek = () => {
   );
   return {
     t,
+    handover,
     briefing,
     selection,
     decisionCards,

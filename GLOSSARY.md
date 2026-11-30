@@ -176,6 +176,12 @@ _Avoid_: report, digest, summary
 The note `weg-manager.week/v1` of one week, named by its first day, whose body is the briefing as the board member edited it.
 _Avoid_: journal, log
 
+**Handover** (German: Übergabe):
+A confirmed record with up to three focus items and context for resuming the board’s work.
+
+**Handover focus item** (German: Schwerpunkt der Übergabe):
+A short description of follow-up work for one community, optionally linked to a matter in that community.
+
 **Coverage** (German: Grundlage, Quellenabdeckung):
 What a briefing rests on: when it was computed, the sources taken into account, the unchecked ones and the known gaps (DF-08).
 _Avoid_: completeness

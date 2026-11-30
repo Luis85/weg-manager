@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { DecisionCardIssue } from "../../domain/week";
+import { DecisionCardIssue, HandoverIssue } from "../../domain/week";
 
 /**
  * The week note changed outside the plugin since the briefing text was loaded: nothing was
@@ -44,7 +44,13 @@ export class InvalidDecisionFollowUpError extends Schema.TaggedError<InvalidDeci
   { reason: Schema.Literals(["confirmation", "recipient", "message", "duplicate"]) },
 ) {}
 
+export class InvalidHandoverError extends Schema.TaggedError<InvalidHandoverError>()(
+  "InvalidHandoverError",
+  { reason: Schema.Literals(["field", "scope", "stale"]), issues: Schema.Array(HandoverIssue) },
+) {}
+
 export type WeekError =
+  | InvalidHandoverError
   | InvalidDecisionFollowUpError
   | DecisionCardChangedError
   | DecisionCardAssociationError
@@ -62,4 +68,5 @@ export const WEEK_ERROR_TAG_KEYS = {
   DecisionCardUnavailableError: true,
   DecisionCardAssociationError: true,
   DecisionCardChangedError: true,
+  InvalidHandoverError: true,
 } satisfies Record<WeekError["_tag"], true>;

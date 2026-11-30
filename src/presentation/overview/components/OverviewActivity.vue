@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { OverviewData } from "../../../application/overview";
-import { OpenNoteButton } from "../../notes";
 import { useMessages } from "../../shell";
+import OverviewActivityItems from "./OverviewActivityItems.vue";
 
 const props = defineProps<{
   data: OverviewData;
@@ -12,7 +12,7 @@ const props = defineProps<{
 const catalog = useMessages();
 const t = catalog.overview.activity;
 const items = computed(() =>
-  props.data.activity.map(({ matter, entry }) => {
+  props.data.activity.map(({ matter, entry, period }) => {
     const title = matter.values.outcome ?? matter.fileName;
     const facts = [
       props.communityName(matter.values.community_id),
@@ -22,10 +22,29 @@ const items = computed(() =>
     ]
       .filter(Boolean)
       .join(" · ");
-    return { id: `${matter.path}:${entry.id}`, path: matter.path, title, text: entry.text, facts };
+    return {
+      id: `${matter.path}:${entry.id}`,
+      path: matter.path,
+      title,
+      text: entry.text,
+      facts,
+      period,
+    };
   }),
 );
 const empty = computed(() => !props.refreshing && items.value.length === 0);
+const groups = computed(() =>
+  [
+    { key: "after-handover", title: t.afterHandover, testId: "handover-activity-after" },
+    { key: "on-handover-day", title: t.sameDay, testId: "handover-activity-same-day" },
+    { key: "recent", title: "", testId: undefined },
+  ]
+    .map((group) => ({
+      ...group,
+      items: items.value.filter(({ period }) => period === group.key),
+    }))
+    .filter((group) => group.items.length > 0),
+);
 </script>
 
 <template>
@@ -33,20 +52,14 @@ const empty = computed(() => !props.refreshing && items.value.length === 0);
     <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
     <p class="wm:text-xs wm:text-muted">{{ t.period(data.activitySince, data.today) }}</p>
     <p v-if="empty" class="wm:text-sm wm:text-muted">{{ t.empty }}</p>
-    <ol v-if="items.length > 0" class="wm:flex wm:flex-col wm:gap-2">
-      <li
-        v-for="item in items"
-        :key="item.id"
-        class="wm:flex wm:flex-wrap wm:items-start wm:justify-between wm:gap-2 wm:border-l-2 wm:border-default wm:pl-2"
-        data-testid="overview-activity"
-      >
-        <div class="wm:flex wm:min-w-0 wm:flex-col wm:gap-1 wm:wrap-anywhere">
-          <h4 class="wm:text-sm wm:font-semibold">{{ item.title }}</h4>
-          <p class="wm:text-sm">{{ item.text }}</p>
-          <p class="wm:text-xs wm:text-muted">{{ item.facts }}</p>
-        </div>
-        <OpenNoteButton :path="item.path" :name="item.title" />
-      </li>
-    </ol>
+    <div
+      v-for="group in groups"
+      :key="group.key"
+      :data-testid="group.testId"
+      class="wm:flex wm:flex-col wm:gap-2"
+    >
+      <h4 v-if="group.title" class="wm:text-sm wm:font-semibold">{{ group.title }}</h4>
+      <OverviewActivityItems :items="group.items" :labelled="group.title !== ''" />
+    </div>
   </section>
 </template>

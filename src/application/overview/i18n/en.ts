@@ -7,7 +7,6 @@ export const overviewEn: OverviewCatalog = {
   allCommunities: "All communities",
   unknownCommunity: "Community unavailable",
   nextWeek: (day) => `Next weekly session: ${day}`,
-  noHandover: "No confirmed handover",
   openWeek: "Open the week",
   matters: {
     title: "Urgency and dates",
@@ -55,6 +54,8 @@ export const overviewEn: OverviewCatalog = {
     recorded: (day) => `Recorded on ${day}`,
     occurred: (day) => `Happened on ${day}`,
     empty: "There are no new history entries recorded for this period.",
+    sameDay: "Recorded on the handover day",
+    afterHandover: "After the handover",
   },
   coverage: {
     title: "Sources and pending reviews",

@@ -13,6 +13,18 @@ export {
 } from "./briefing";
 export { weekType, type WeekFields } from "./week-type";
 export {
+  HANDOVER_FOCUS_LIMIT,
+  HandoverIssue,
+  confirmedHandover,
+  flattenHandoverFocuses,
+  handoverDay,
+  handoverType,
+  validateHandover,
+  type HandoverFields,
+  type HandoverFocus,
+  type HandoverInput,
+} from "./handover";
+export {
   decisionSelection,
   type Candidate,
   type Selection,

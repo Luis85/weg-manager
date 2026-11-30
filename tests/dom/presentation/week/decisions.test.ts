@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { de } from "../../../../src/application/messages";
 import { openRoute, type Memory } from "../../../support/communities/screen";
-import { matterNote } from "../../../support/matters/fixture";
+import { matterId, matterNote } from "../../../support/matters/fixture";
 import { TG, closeAll, vault } from "../../../support/matters/screen";
 
 afterEach(closeAll);
@@ -28,9 +28,12 @@ const seed = (count: number, urgent: number) => (notes: Memory) => {
   vault(...regular, ...pressing)(notes);
 };
 
-const openWeek = async (count: number, urgent: number) => {
+const openWeek = async (count: number, urgent: number, extra?: (notes: Memory) => void) => {
   const screen = await openRoute({ name: "week" }, "week-screen", {
-    seed: seed(count, urgent),
+    seed: (notes) => {
+      seed(count, urgent)(notes);
+      extra?.(notes);
+    },
     today: "2026-11-26",
   });
   await screen.until(() => expect(screen.q("week-decisions")).toBeDefined());
@@ -72,8 +75,27 @@ describe("the decisions of the week (PBI-14)", () => {
     expect(screen.text("decisions-budget")).toBe(t.budget(7, 7));
   });
 
-  it("says that last week's focus items do not count yet (criterion 2)", async () => {
-    const screen = await openWeek(1, 0);
-    expect(screen.text("week-decisions")).toContain(t.focusPending);
+  it("ranks a linked handover focus within the regular budget (criterion 2, PBI-25)", async () => {
+    const screen = await openWeek(10, 1, (notes) => {
+      notes.seed("WEG Manager/Übergaben/Übergabe.md", {
+        schema: "weg-manager.handover/v1",
+        id: "handover-00000000-0000-4000-8000-000000000001",
+        title: "Vorbereitung",
+        ended_on: "2026-11-25",
+        confirmed_at: "2026-11-25T10:00:00.000Z",
+        flow: "week",
+        confirmed: true,
+        community_ids: [TG],
+        focus_1: "Regulären Vorgang prüfen",
+        focus_1_community_id: TG,
+        focus_1_matter_id: matterId(19),
+      });
+    });
+    await screen.until(() =>
+      expect(screen.all("decision")[0]?.textContent).toContain(t.reasons.focus()),
+    );
+    expect(screen.all("decision")[0]?.textContent).toContain("TG 019 Regulär 9");
+    expect(screen.all("decision-urgent")).toHaveLength(1);
+    expect(screen.text("decisions-budget")).toBe(t.budget(7, 7));
   });
 });

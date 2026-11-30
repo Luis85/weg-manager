@@ -10,6 +10,7 @@ defineProps<{
   message: UserMessage | undefined;
 }>();
 const emit = defineEmits<{ cancel: [] }>();
+/** Action controls shared by the forms that record a weekly decision. */
 const t = useMessages().week.decisionCard;
 </script>
 

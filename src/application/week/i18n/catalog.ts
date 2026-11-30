@@ -1,5 +1,6 @@
 import type { DeadlineState, DecisionCardIssue, SentenceCode } from "../../../domain/week";
 import type { RecordTexts } from "../../notes";
+import type { handoverDe } from "./handover";
 
 type Text = { readonly title: string; readonly detail: string };
 
@@ -10,6 +11,7 @@ type Text = { readonly title: string; readonly detail: string };
 export type WeekCatalog = {
   /** The frame's navigation entry of the week screen. */
   readonly route: string;
+  readonly handover: typeof handoverDe;
   readonly screen: {
     title(weekOf: string): string;
     readonly intro: string;
@@ -61,10 +63,9 @@ export type WeekCatalog = {
       readonly due: (day: string) => string;
       readonly age: (days: number) => string;
       readonly "age-unknown": () => string;
+      readonly focus: () => string;
     };
     nextStep(step: string): string;
-    /** That the last focus items count only once the handover exists (PBI-25). */
-    readonly focusPending: string;
   };
   readonly decisionCard: {
     readonly review: string;

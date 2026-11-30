@@ -7,7 +7,6 @@ export const overviewDe: OverviewCatalog = {
   allCommunities: "Alle Gemeinschaften",
   unknownCommunity: "Gemeinschaft nicht verfügbar",
   nextWeek: (day) => `Nächster Wochenzeitpunkt: ${day}`,
-  noHandover: "Keine bestätigte Übergabe",
   openWeek: "Zur Wochenarbeit",
   matters: {
     title: "Dringlichkeit und Termine",
@@ -54,6 +53,8 @@ export const overviewDe: OverviewCatalog = {
     recorded: (day) => `Erfasst am ${day}`,
     occurred: (day) => `Geschehen am ${day}`,
     empty: "Für diesen Zeitraum sind keine neuen Verlaufseinträge erfasst.",
+    sameDay: "Am Übergabetag erfasst",
+    afterHandover: "Nach der Übergabe",
   },
   coverage: {
     title: "Quellen und offene Prüfungen",

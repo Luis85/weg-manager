@@ -4,6 +4,9 @@
  */
 export type CalendarDay = string;
 
+/** The calendar zone for the board's days (PBI-09). */
+export const BUSINESS_TIME_ZONE = "Europe/Berlin";
+
 /** Longer than any day in any time zone (25 hours across a daylight saving change, at most). */
 const LONGER_THAN_A_DAY_MS = 27 * 3_600_000;
 

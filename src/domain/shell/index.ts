@@ -1,5 +1,11 @@
 // The public face of the shell's domain (ADR 0006): other modules and layers import only this.
-export { localDay, untilNextLocalMidnight, type CalendarDay, type TimeZone } from "./calendar";
+export {
+  BUSINESS_TIME_ZONE,
+  localDay,
+  untilNextLocalMidnight,
+  type CalendarDay,
+  type TimeZone,
+} from "./calendar";
 export {
   DEFAULT_SETTINGS,
   LOG_LEVELS,

@@ -1,4 +1,5 @@
 import type { WeekCatalog } from "./catalog";
+import { handoverEn } from "./handover";
 
 /** "1 matter is" / "3 matters are": the count with its noun and verb. */
 const matters = (count: number, one: string, many: string) =>
@@ -16,6 +17,7 @@ const reviewIssues = {
 
 export const weekEn: WeekCatalog = {
   route: "Week",
+  handover: handoverEn,
   screen: {
     title: (weekOf) => `Week from ${weekOf}`,
     intro:
@@ -75,7 +77,7 @@ export const weekEn: WeekCatalog = {
   decisions: {
     title: "Decisions",
     budget: (selected, budget) => `${selected}/${budget} regular decisions`,
-    hint: "Over all communities together, chosen by deadline and age of the promise.",
+    hint: "Across all communities. Regular decisions favour focus items from the last relevant handover, followed by deadline and promise age.",
     none: "No regular decision is pending.",
     urgentTitle: "Urgent · on top",
     urgentHint:
@@ -87,9 +89,9 @@ export const weekEn: WeekCatalog = {
       due: (day) => `next date ${day}`,
       age: (days) => `promised ${days} days ago`,
       "age-unknown": () => "no due date, age of the promise unknown",
+      focus: () => "focus item from the last handover",
     },
     nextStep: (step) => `Next step: ${step}`,
-    focusPending: "Last week's focus items count for the selection once the handover exists.",
   },
   decisionCard: {
     review: "Review draft",

@@ -68,3 +68,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-09 - Begrenzte Auswahl und Dringlichkeit]].
+
+## Kommentare
+
+- 30.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - Der Beirat erfasst und bestätigt die Übergabe in „Woche“ über eine eigene Aktion. „Woche“ und „Lage“ zeigen die letzte bestätigte Übergabe.
+  - Jede ausdrückliche Bestätigung erzeugt eine eigene Übergabenotiz. Frühere Übergaben bleiben nachvollziehbar.
+  - Die Gesamtansicht zeigt die jüngste bestätigte Übergabe vollständig. Bei ausgewählter Gemeinschaft erscheint die jüngste passende Übergabe mit deren Schwerpunkten. Gemeinsamer Kontext ist in der Gesamtansicht lesbar.
+  - Das Plugin speichert den Bestätigungszeitpunkt. „Lage“ zeigt Einträge mit unbekannter Erfassungsuhrzeit vom selben Kalendertag als „Am Übergabetag erfasst“. Einträge von späteren Tagen erscheinen unter „Nach der Übergabe“.
+- 30.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterium 1: „Woche“ erfasst bis zu drei Schwerpunkte und eine Kontextnotiz. Jeder Schwerpunkt erhält eine Gemeinschaft. Ein verknüpfter Vorgang liefert diese Zuordnung. Jede Bestätigung schreibt eine eigene datierte Notiz nach [[DV-15 - Übergabe v1]].
+  - Kriterium 2: „Woche“ und „Lage“ lesen die jüngste passende Übergabe. Die Gesamtübergabe ist ausdrücklich aufrufbar und zeigt den gemeinsamen Kontext. „Lage“ trennt Einträge am Übergabetag von Einträgen späterer Tage.
+  - Kriterium 3: Die Aktion schreibt allein die Übergabenotiz. „Woche“ priorisiert verknüpfte Schwerpunkte der aktiven Gemeinschaftsauswahl im regulären Gesamtbudget. Dringliche Vorgänge bleiben außerhalb dieses Budgets vorrangig.
+  - Tests: `tests/unit/domain/week/handover.test.ts`, `tests/unit/application/week/handover.test.ts`, `tests/unit/domain/week/selection.test.ts`, `tests/dom/presentation/week/handover.test.ts` und `tests/e2e/specs/handover.e2e.ts`. Geprüft werden unter anderem frühere Bestätigungen, die Gemeinschaftstrennung und Einträge am Übergabetag.

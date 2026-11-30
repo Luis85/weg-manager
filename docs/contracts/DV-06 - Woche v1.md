@@ -11,6 +11,8 @@ requirements:
 
 # DV-06 · Dateivertrag Woche (`weg-manager.week/v1`)
 
+Die bestätigte Übergabe für den nächsten Lauf steht in einer eigenen [[DV-15 - Übergabe v1|Übergabenotiz]].
+
 Eine Wochennotiz hält die Lage einer Woche so, wie der Beirat sie bearbeitet hat. Sie ist genau eine Markdown-Notiz mit YAML-Frontmatter; der Lagetext steht im Text der Notiz ([[K-14 - Markdown und Frontmatter als offene Datengrundlage]], [[DF-22 - Notizen als maßgeblicher Datenbestand]]). Die berechnete Lage (Sätze, Fristen, To-dos, Grundlage) speichert das Plugin nie: Es berechnet sie beim Öffnen der Ansicht Woche aus Vorgängen, To-dos und Quellen ([[K-04 - Wochenpaket beim Einstieg aktualisieren]]). Entschieden vom Produktverantwortlichen am 26.11.2026 ([[PBI-13 - Aktuelle Wochenlage öffnen]], Kommentare).
 
 ## Beispiel

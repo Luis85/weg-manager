@@ -15,6 +15,7 @@ import { rebuildNoteIndex } from "../../application/notes";
 import { readOverview, type OverviewData } from "../../application/overview";
 import { today, todayChanges } from "../../application/shell";
 import { describeError } from "../../application/user-messages";
+import { handoverList, handoverListChanges } from "../../application/week";
 import { useAppEvents, useCommand, useMessages, useQuery, useSettings, useStream } from "../shell";
 
 export const useOverview = () => {
@@ -24,6 +25,7 @@ export const useOverview = () => {
   const communities = useStream(communityList, communityListChanges);
   const matters = useStream(matterList, matterListChanges);
   const sources = useStream(sourceList, sourceListChanges);
+  const handovers = useStream(handoverList, handoverListChanges);
   const day = useStream(today, todayChanges);
   const settings = useSettings();
   const read = useQuery(readOverview);
@@ -33,7 +35,13 @@ export const useOverview = () => {
   const scope = computed(() => selection.value.id);
   const lists = computed(() => [communities.value, matters.value, sources.value]);
   const failure = computed(() => lists.value.find((list) => list.failure)?.failure);
-  const ready = computed(() => selection.value.ready && lists.value.every((list) => list.ready));
+  const handoversSettled = computed(
+    () => handovers.value.ready || handovers.value.failure !== undefined,
+  );
+  const ready = computed(
+    () =>
+      selection.value.ready && handoversSettled.value && lists.value.every((list) => list.ready),
+  );
   const canRead = computed(() => ready.value && failure.value === undefined);
   const retryable = computed(() => failure.value !== undefined);
   const message = computed(() => {
@@ -51,9 +59,12 @@ export const useOverview = () => {
   const trackedPaths = computed(
     () =>
       new Set(
-        matters.value.records
-          .filter((row) => scope.value === undefined || row.values.community_id === scope.value)
-          .map((row) => row.path),
+        [
+          ...matters.value.records.filter(
+            (row) => scope.value === undefined || row.values.community_id === scope.value,
+          ),
+          ...handovers.value.records,
+        ].map((row) => row.path),
       ),
   );
 
@@ -85,12 +96,12 @@ export const useOverview = () => {
     },
     { immediate: true, flush: "sync" },
   );
-  watch([matters, sources, day, () => settings.value.weekStart], schedule);
+  watch([matters, sources, handovers, day, () => settings.value.weekStart], schedule);
   useAppEvents((event) => {
     if (event._tag === "FileModified" && trackedPaths.value.has(event.path)) schedule();
   });
   onScopeDispose(() => window.clearTimeout(timer));
 
   const retry = () => (retryable.value ? rebuild.run() : refresh());
-  return { t, data, message, scopeName, communityName, retry, refreshing };
+  return { t, data, message, scope, scopeName, communityName, retry, refreshing, matters };
 };

@@ -5,7 +5,6 @@ export type OverviewCatalog = {
   readonly allCommunities: string;
   readonly unknownCommunity: string;
   nextWeek(day: string): string;
-  readonly noHandover: string;
   readonly openWeek: string;
   readonly matters: {
     readonly title: string;
@@ -46,6 +45,8 @@ export type OverviewCatalog = {
     recorded(day: string): string;
     occurred(day: string): string;
     readonly empty: string;
+    readonly sameDay: string;
+    readonly afterHandover: string;
   };
   readonly coverage: {
     readonly title: string;

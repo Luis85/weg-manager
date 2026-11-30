@@ -10,7 +10,7 @@ import {
 import { ESCALATION_STAGES, validateEscalationAssignment } from "../../../domain/outbox";
 import { ChoiceField, TextField } from "../../notes";
 import { useCommand, useMessages } from "../../shell";
-import EscalationFormFooter from "./EscalationFormFooter.vue";
+import WeekActionFooter from "./WeekActionFooter.vue";
 
 const props = defineProps<{
   matter: Matter;
@@ -96,7 +96,7 @@ const submit = () => {
         />
       </template>
     </form.Field>
-    <EscalationFormFooter
+    <WeekActionFooter
       :label="t.assignSave"
       test-id="escalation-assign-save"
       :pending="command.pending.value"

@@ -1,4 +1,5 @@
 import type { WeekCatalog } from "./catalog";
+import { handoverDe } from "./handover";
 
 /** „1 Vorgang ist“ / „3 Vorgänge sind“: the count with its noun and verb. */
 const matters = (count: number, one: string, many: string) =>
@@ -16,6 +17,7 @@ const reviewIssues = {
 
 export const weekDe: WeekCatalog = {
   route: "Woche",
+  handover: handoverDe,
   screen: {
     title: (weekOf) => `Woche ab ${weekOf}`,
     intro:
@@ -74,7 +76,7 @@ export const weekDe: WeekCatalog = {
   decisions: {
     title: "Entscheidungen",
     budget: (selected, budget) => `${selected}/${budget} reguläre Entscheidungen`,
-    hint: "Über alle Gemeinschaften zusammen, ausgewählt nach Frist und Alter der Zusage.",
+    hint: "Über alle Gemeinschaften zusammen. Regulär zählen Schwerpunkte der letzten passenden Übergabe, danach Frist und Alter der Zusage.",
     none: "Keine reguläre Entscheidung steht an.",
     urgentTitle: "Dringend · zusätzlich",
     urgentHint:
@@ -86,10 +88,9 @@ export const weekDe: WeekCatalog = {
       due: (day) => `nächster Termin ${day}`,
       age: (days) => `Zusage vor ${days} Tagen`,
       "age-unknown": () => "ohne Termin, Alter der Zusage unbekannt",
+      focus: () => "Schwerpunkt der letzten Übergabe",
     },
     nextStep: (step) => `Nächster Schritt: ${step}`,
-    focusPending:
-      "Die Schwerpunkte der letzten Woche zählen für die Auswahl, sobald es die Übergabe gibt.",
   },
   decisionCard: {
     review: "Vorlage prüfen",

@@ -3,14 +3,24 @@ import { isCalendarDate } from "../notes";
 import type { CalendarDay, Weekday } from "../shell";
 import { addDays, weekStartOf } from "../week";
 
-/** The interim window before a confirmed handover exists (PBI-24). */
-export const overviewWindow = (today: CalendarDay, weekStart: Weekday) => {
+/** The activity starts on the latest handover day, with a rolling fallback (PBI-24/25). */
+export const overviewWindow = (
+  today: CalendarDay,
+  weekStart: Weekday,
+  handoverDay?: CalendarDay,
+) => {
   const start = weekStartOf(today, weekStart);
   return {
     today,
-    activitySince: addDays(today, -6),
+    activitySince: handoverDay ?? addDays(today, -6),
     nextWeek: today === start ? start : addDays(start, 7),
   };
+};
+
+/** History stores the recorded day only, so timing within the handover day stays unknown. */
+export const activityPeriod = (recordedOn: CalendarDay, handoverDay: CalendarDay | undefined) => {
+  if (handoverDay === undefined) return "recent";
+  return recordedOn === handoverDay ? "on-handover-day" : "after-handover";
 };
 
 type Window = ReturnType<typeof overviewWindow>;

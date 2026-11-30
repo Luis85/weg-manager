@@ -100,7 +100,7 @@ describe("updateNoteText", () => {
 
   it("saves a note that starts with a BOM, and keeps the BOM and CRLF", () => {
     const text = `${BOM}---\r\nschema: x\r\nkind: WEG\r\n---\r\nBody\r\n`;
-    const change = vi.fn(setting({ kind: "Haus" }));
+    const change = vi.fn<FrontmatterChange<never>>(setting({ kind: "Haus" }));
     expect(textOf(updateNoteText(text, change, parse))).toBe(
       `${BOM}---\r\nschema: x\r\nkind: Haus\r\n---\r\nBody\r\n`,
     );

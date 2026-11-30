@@ -11,6 +11,7 @@ import {
 import type { UserMessage } from "../../../application/shell";
 import { describeError } from "../../../application/user-messages";
 import type { CalendarDay } from "../../../domain/shell";
+import type { ReactionIntent } from "../../matters";
 import { ErrorNotice, useCommand, useMessages } from "../../shell";
 import EscalationCard from "./EscalationCard.vue";
 
@@ -25,7 +26,10 @@ const props = defineProps<{
   checked: (entry: EscalationCase) => boolean;
   revision: (entry: EscalationCase) => number;
 }>();
-const emit = defineEmits<{ checked: [entry: EscalationCase, value: boolean] }>();
+const emit = defineEmits<{
+  checked: [entry: EscalationCase, value: boolean];
+  reaction: [intent: ReactionIntent];
+}>();
 const catalog = useMessages();
 const t = catalog.week.escalation.approvals;
 const command = useCommand(approveEscalationBatch);
@@ -125,6 +129,7 @@ const approve = async () => {
         :busy="command.pending.value"
         @checked="emit('checked', entry, $event)"
         @selection="stage(entry, $event)"
+        @reaction="emit('reaction', $event)"
       />
     </ul>
     <div v-if="selected.size > 0" class="wm:flex wm:flex-wrap wm:items-center wm:gap-2">

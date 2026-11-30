@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed, onMounted, shallowRef, watch } from "vue";
+import { computed, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import type { Matter } from "../../../application/matters";
 import {
   dispatchList,
@@ -10,6 +10,8 @@ import {
 } from "../../../application/outbox";
 import { useHistoryList } from "../use-history";
 import { useMessages, useStream } from "../../shell";
+import type { ReactionKind } from "../../../domain/matters";
+import type { ReactionIntent } from "../reaction-intent";
 import DueChangeForm from "./DueChangeForm.vue";
 import HistoryEntryForm from "./HistoryEntryForm.vue";
 import HistoryList from "./HistoryList.vue";
@@ -18,6 +20,8 @@ import MatterEscalationDecisions from "./MatterEscalationDecisions.vue";
 import MatterSources from "./MatterSources.vue";
 import MatterTodos from "./MatterTodos.vue";
 import MergeForm from "./MergeForm.vue";
+import ReactionAction from "./ReactionAction.vue";
+import ReactionDialog from "./ReactionDialog.vue";
 import SourceForm from "./SourceForm.vue";
 import SplitForm from "./SplitForm.vue";
 import StatusChangeForm from "./StatusChangeForm.vue";
@@ -76,6 +80,9 @@ const empty = computed(
     lines.value.length === 0 && receipts.value.length === 0 && escalationHistory.value.length === 0,
 );
 const open = shallowRef<Form | undefined>();
+const reaction = shallowRef<ReactionIntent>();
+const reactionNotice = shallowRef("");
+const heading = useTemplateRef<HTMLElement>("heading");
 onMounted(() => void reload());
 watch(
   () => props.matter.frontmatter,
@@ -117,6 +124,11 @@ const done = () => {
   open.value = undefined;
   void reload();
 };
+const recorded = (kind: ReactionKind) => {
+  reactionNotice.value =
+    kind === "fulfilment" ? catalog.reactions.fulfilled : catalog.reactions.saved;
+  done();
+};
 </script>
 
 <template>
@@ -125,7 +137,7 @@ const done = () => {
     :aria-label="t.title"
     data-testid="matter-history"
   >
-    <h4 class="wm:text-sm wm:font-semibold">{{ t.title }}</h4>
+    <h4 ref="heading" tabindex="-1" class="wm:text-sm wm:font-semibold">{{ t.title }}</h4>
     <p
       v-if="history.pending.value && lines.length === 0"
       role="status"
@@ -138,16 +150,21 @@ const done = () => {
     </p>
     <HistoryList
       v-else-if="lines.length > 0"
+      :matter="matter"
       :lines="lines"
       :corrected="corrected"
       :contact-names="contactNames"
       :numbers="numbers"
     />
-    <MatterDispatches :entries="receipts" />
+    <MatterDispatches :entries="receipts" :matter="matter" />
     <MatterEscalationDecisions :entries="escalationHistory" />
     <MatterTodos :matter="matter" />
     <MatterSources :matter="matter" />
+    <div role="status" class="wm:contents">
+      <p v-if="reactionNotice" class="wm:text-sm">{{ reactionNotice }}</p>
+    </div>
     <div v-if="open === undefined && matter.editable" class="wm:flex wm:flex-wrap wm:gap-2">
+      <ReactionAction :matter="matter" @open="reaction = $event" />
       <UButton
         v-for="action in actions"
         :key="action.form"
@@ -168,5 +185,6 @@ const done = () => {
       @done="done"
       @cancel="open = undefined"
     />
+    <ReactionDialog :intent="reaction" :today="today" :fallback="heading" @saved="recorded" />
   </section>
 </template>

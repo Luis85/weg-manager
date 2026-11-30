@@ -2,6 +2,7 @@ import { Effect, Result } from "effect";
 import {
   BOARD_ACTOR,
   matterType,
+  mergeConflicts,
   nextNumber,
   validateMerge,
   validateSplit,
@@ -116,9 +117,8 @@ export const mergeMatters = (target: Matter, duplicate: Matter, input: MergeInpu
     const targetId = target.id ?? "";
     const duplicateId = duplicate.id ?? "";
     const taken: Record<string, unknown> = {};
-    for (const [key, side] of Object.entries(input.choices)) {
-      const value = duplicate.values[key as MergeKey];
-      if (side === "duplicate" && value !== undefined) taken[key] = value;
+    for (const { key, duplicate: value } of mergeConflicts(target.values, duplicate.values)) {
+      if (input.choices[key] === "duplicate") taken[key] = value;
     }
     const intoTarget = yield* closingEntry("merge", input.reason, [duplicateId], undefined);
     yield* write(target, intoTarget, {

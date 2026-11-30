@@ -46,6 +46,7 @@ describe("the matter note type (weg-manager.matter/v1)", () => {
       "due_kind",
       "due_source",
       "due_checked",
+      "reply_date_accepted_on",
       "follow_up_on",
       "status",
       "done_on",

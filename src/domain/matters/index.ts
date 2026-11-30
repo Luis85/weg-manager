@@ -43,6 +43,7 @@ export {
   type EntryKind,
   type HistoryEntry,
   type HistoryLine,
+  type ManualEntryKind,
   type StatusChangeIssue,
 } from "./history";
 export { promiseAge, validateDueChange, type DueChangeIssue } from "./rules";
@@ -86,3 +87,12 @@ export {
   type SourceKey,
   type SourceKind,
 } from "./source";
+export {
+  REACTION_KINDS,
+  ReactionIssue,
+  canAcceptReactionDate,
+  canRecordReaction,
+  validateReaction,
+  type ReactionInput,
+  type ReactionKind,
+} from "./reaction";

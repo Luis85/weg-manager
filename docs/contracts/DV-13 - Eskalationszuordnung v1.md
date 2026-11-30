@@ -47,3 +47,5 @@ Die Einordnung „Kein Eskalationsschritt“ hält gewöhnliche Nachrichten im s
 Ein kommunizierter Antworttermin gilt bis einschließlich des eingetragenen Kalendertags. Eine versandte Terminanfrage ohne Antworttermin kann ab sieben Kalendertagen nach Versand erneut geprüft werden. In Stufe zwei oder drei bleibt ein fehlender Antworttermin ein Klärungsbedarf. Die 14 und zehn Tage helfen beim Entwurf künftig zu kommunizierender Antworttermine. Die Stufe „für Bericht/ETV vormerken“ bleibt ein interner Vorschlag.
 
 Interne Freigaben und Pausen aus „Woche → Nachhalten“ verwenden den Dateivertrag [[DV-14 - Eskalationsentscheidung v1]].
+
+Nach einer ausdrücklich akzeptierten neuen Zusage verwendet die erneute Prüfung Versandtage nach dem Annahmetag aus [[DV-03 - Vorgang v1]]. Frühere kommunizierte Antworttermine bleiben im Vorgangsverlauf am ursprünglichen Beleg sichtbar.

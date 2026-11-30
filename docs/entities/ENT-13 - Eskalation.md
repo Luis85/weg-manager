@@ -60,6 +60,7 @@ Bezieht sich auf genau einen Vorgang. Die Eskalationen der Woche einer Gemeinsch
 - Die Wochenprüfung schlägt den nächsten Schritt vor. Sie vollzieht keine Stufe automatisch; der Beirat bestätigt ([[K-06 - Eskalation an Versand und Fristen ausrichten]], [[DF-05 - Eskalationsleiter und Fristen]]).
 - Maßgeblich sind ein dokumentierter tatsächlicher Schritt und der kommunizierte Termin. Laufende kommunizierte Fristen bleiben maßgeblich.
 - Ein neuer akzeptierter Termin beendet das aktuelle Terminnachfragen, nicht den Vorgang ([[DF-06 - Reaktion und Pause]]).
+- Nach Überschreitung des neu akzeptierten Termins prüft der Beirat erneut die Belege. Für diesen Prüfungslauf zählt als Versandanker ein Versand nach dem Tag der Terminannahme. Ältere Belege, Freigaben und Zuordnungen bleiben im Verlauf lesbar.
 - Nach einer Pause oder erneutem Verzug folgt eine erneute Prüfung statt mehrfacher Hochsetzung.
 - Eine Pause braucht einen Grund und endet sichtbar ([[PBI-22 - Eskalationen begrenzen oder aussetzen]]).
 - Der Einstieg berücksichtigt vorhandene Historie.

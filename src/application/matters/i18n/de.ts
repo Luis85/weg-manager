@@ -1,5 +1,6 @@
 import type { MattersCatalog } from "./catalog";
 import { lineIssues } from "./line-issues";
+import { reactionsDe } from "./reactions";
 import { sourcesDe } from "./sources-de";
 import { todosDe } from "./todos-de";
 
@@ -9,6 +10,7 @@ const oneLine = (label: string, max: number) =>
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const mattersDe: MattersCatalog = {
   route: "Vorgänge",
+  reactions: reactionsDe,
   screen: {
     title: "Vorgänge",
     intro: (folder) => `Jeder Vorgang ist eine Notiz im Ordner „${folder}“.`,
@@ -42,6 +44,7 @@ export const mattersDe: MattersCatalog = {
     responsible_id: "Wer",
     promised_on: "Zugesagt am",
     due_on: "Bis wann",
+    reply_date_accepted_on: "Neuen Termin akzeptiert am",
     due_kind: "Art des Termins",
     due_source: "Herkunft des Termins",
     due_checked: "Prüfstand",

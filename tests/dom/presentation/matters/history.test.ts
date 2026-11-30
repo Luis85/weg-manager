@@ -126,7 +126,7 @@ describe("a matter's history", () => {
     expect(screen.notes.body(PATH)).toBe("");
   });
 
-  it("shows earlier escalation decisions on a closed matter within its community (PBI-22)", async () => {
+  it("shows earlier escalation decisions and reply deadlines on a closed matter within its community", async () => {
     const screen = await openMatters((notes) => {
       vault([
         "A.md",
@@ -159,6 +159,37 @@ describe("a matter's history", () => {
       };
       seedDecision(2, pause);
       seedDecision(3, { ...pause, community_id: TG, reason: "Fremde Begründung." });
+      const receipt = "dispatch-00000000-0000-4000-8000-000000000005";
+      notes.seed("WEG Manager/Versandnachweise/Frühere Anfrage.md", {
+        schema: "weg-manager.dispatch/v1",
+        id: receipt,
+        title: "Frühere Anfrage",
+        community_id: AW,
+        matter_ids: [matterId(5)],
+        message_bundle_id: "message-bundle-00000000-0000-4000-8000-000000000005",
+        sent_on: "2026-11-16",
+        channel: "mail",
+        recipient_id: MANAGER,
+        recipient_label: "Verwaltung",
+        text: "Bitte antworte bis zum 23.11.",
+      });
+      const assignment = {
+        schema: "weg-manager.escalation-assignment/v1",
+        id: "escalation-assignment-00000000-0000-4000-8000-000000000005",
+        title: "Frühere Anfrage",
+        community_id: AW,
+        matter_id: matterId(5),
+        dispatch_id: receipt,
+        stage: "request_reply",
+        response_due_on: "2026-11-23",
+      };
+      notes.seed("WEG Manager/Eskalationszuordnungen/Frühere Anfrage.md", assignment);
+      notes.seed("WEG Manager/Eskalationszuordnungen/Kein Nachfassen.md", {
+        ...assignment,
+        id: "escalation-assignment-00000000-0000-4000-8000-000000000006",
+        stage: "not_escalation",
+        response_due_on: "2026-11-27",
+      });
     });
     await screen.until(() => expect(screen.names()).toEqual(["Lampe ersetzt"]));
     await screen.click(screen.q("matter-history-toggle"));
@@ -167,6 +198,9 @@ describe("a matter's history", () => {
     expect(decisions()[0]).toContain("Unterlagen abwarten.");
     expect(decisions()[0]).toContain("2026-12-02");
     expect(decisions()[1]).toContain("Termin erfragen");
+    const deadlines = screen.all("matter-dispatch-reply-due").map((row) => row.textContent);
+    expect(deadlines).toHaveLength(1);
+    expect(deadlines[0]).toContain("2026-11-23");
     expect(screen.q("history-empty")).toBeUndefined();
     expect(screen.notes.body(PATH)).toBe("");
   });

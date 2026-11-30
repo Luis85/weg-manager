@@ -63,6 +63,7 @@ Gehört genau einer Gemeinschaft. Trägt Termine, Verlauf und Quellen. Kann in E
 - **Prüfvermerke** „überfällig“ und „Termin erfragen“ berechnet das System. Sie sind Hinweise, keine Bewertung.
 - **Aufgeteilt** und **zusammengeführt** kennzeichnen Herkunft, keine erfüllte Leistung. Ein Sammelvorgang wird in Folgevorgänge aufgeteilt; eine Dublette wird mit dem Ziel zusammengeführt.
 - Teilerfüllung und neuer Termin erledigen den Vorgang nicht automatisch ([[DF-04 - Fehlender Termin]], [[DF-06 - Reaktion und Pause]]).
+- PBI-23 hält bei einer Teillieferung den belegten Teil und den offenen Rest fest. Bei vollständiger Erfüllung bestätigt der Beirat das erwartete Ergebnis mit Nachweis. Eintrag und Bearbeitungsstand `done` werden zusammen gespeichert ([[DV-03 - Vorgang v1]]).
 - Ein Vorgang wird nie gelöscht und seine Nummer nie neu vergeben.
 - Eine Wiedervorlage ändert keine fremde Frist.
 

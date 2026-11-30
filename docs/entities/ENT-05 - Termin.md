@@ -53,6 +53,7 @@ Gehört fachlich zum betroffenen Vorgang oder To-do. Ein Vorgang kann unterschie
 - Unbekannte Termine bleiben unbekannt; sie sind weder null noch erledigt ([[DF-04 - Fehlender Termin]]).
 - Ein Datum ohne Uhrzeit gilt intern bis Tagesende Europe/Berlin. Überfällig ist ein Vorgang ab dem Folgetag.
 - Ein neuer akzeptierter Termin ersetzt `due_on`, erhält den bisherigen Verlauf und erledigt den Vorgang nicht ([[DF-06 - Reaktion und Pause]]).
+- PBI-23 hält die ausdrückliche Annahme mit Herkunft, vorherigem und neuem Termin im Verlauf fest. `reply_date_accepted_on` grenzt die nächste Eskalationsprüfung von früheren Versandfristen ab. Der bestätigte Termin gilt bis zum Tagesende.
 - Keine automatische rechtliche Fristprüfung. Eskalationsfristen sind Arbeitsdefaults ([[DF-05 - Eskalationsleiter und Fristen]]).
 
 ## Datenschutz

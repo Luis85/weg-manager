@@ -13,6 +13,7 @@ defineProps<{
   testId: string;
   required?: boolean;
   disabled?: boolean;
+  autofocus?: boolean;
 }>();
 const emit = defineEmits<{ change: [value: string]; blur: [] }>();
 const id = useId();
@@ -30,6 +31,7 @@ const errorId = useId();
       :aria-required="required ? 'true' : undefined"
       :disabled="disabled"
       :aria-describedby="error ? errorId : undefined"
+      :data-autofocus="autofocus ? '' : undefined"
       :data-testid="testId"
       @change="(event) => emit('change', (event.target as HTMLSelectElement).value)"
       @blur="emit('blur')"

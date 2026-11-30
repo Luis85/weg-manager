@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Effect, Result } from "effect";
 import { appServicesLayer } from "../../../../src/application/app-services-layer";
 import { contactList } from "../../../../src/application/contacts";
-import { matterList, sourceList } from "../../../../src/application/matters";
+import { matterList, recordReaction, sourceList } from "../../../../src/application/matters";
 import { NoteStore, rebuildNoteIndex } from "../../../../src/application/notes";
 import {
   assignEscalationStep,
@@ -126,17 +126,20 @@ const fixture = (extra?: "same-day" | "later") => {
   return appServicesLayer(adapters, { language: "de", developmentMode: false });
 };
 
-const cases = Effect.gen(function* () {
-  return escalationCases({
-    matters: (yield* matterList).records,
-    contacts: (yield* contactList).records,
-    dispatches: (yield* dispatchList).records,
-    corrections: (yield* dispatchCorrectionList).records,
-    assignments: (yield* escalationAssignmentList).records,
-    sources: (yield* sourceList).records,
-    today: NOW,
+const casesAt = (day = NOW) =>
+  Effect.gen(function* () {
+    return escalationCases({
+      matters: (yield* matterList).records,
+      contacts: (yield* contactList).records,
+      dispatches: (yield* dispatchList).records,
+      corrections: (yield* dispatchCorrectionList).records,
+      assignments: (yield* escalationAssignmentList).records,
+      sources: (yield* sourceList).records,
+      today: day,
+    });
   });
-});
+
+const cases = casesAt();
 
 const firstCase = Effect.gen(function* () {
   const item = (yield* cases)[0];
@@ -376,5 +379,84 @@ describe("explicitly linking escalation evidence (PBI-21)", () => {
           reason: "receipt-unconfirmed",
         });
       }).pipe(Effect.provide(fixture())),
+  );
+  it.effect(
+    "starts a fresh review after acceptance and excludes all prior or same-day receipt anchors",
+    () =>
+      Effect.gen(function* () {
+        yield* ready;
+        const original = yield* firstCase;
+        const store = yield* NoteStore;
+        yield* recordReaction(original.matter, {
+          kind: "new_date",
+          text: "Termin akzeptiert.",
+          occurredOn: NOW,
+          sourceId: "",
+          sourceOrigin: "Telefonnotiz",
+          dueOn: NOW,
+          remaining: "",
+          confirmed: true,
+        });
+        yield* store.create({
+          folder: "WEG Manager/Versandnachweise",
+          name: "Gleicher Tag",
+          frontmatter: receipt("8", { sent_on: NOW }),
+        });
+        yield* store.update(DISPATCH_PATH, () => Result.succeed({ set: { channel: "unbekannt" } }));
+        yield* rebuildNoteIndex;
+        const [sameDay] = yield* casesAt(NOW);
+        assert.isDefined(sameDay);
+        assert.deepStrictEqual(assessEscalation(sameDay.evidence, true), {
+          kind: "wait",
+          anchor: "promise",
+          until: NOW,
+        });
+        const [expired] = yield* casesAt("2026-11-24");
+        assert.isDefined(expired);
+        assert.isUndefined(expired.dispatch);
+        assert.lengthOf(expired.dispatches, 2);
+        assert.deepStrictEqual(assessEscalation(expired.evidence, false), { kind: "review" });
+        assert.deepStrictEqual(assessEscalation(expired.evidence, true), {
+          kind: "suggest",
+          stage: "ask_for_date",
+        });
+
+        const later = yield* store.create({
+          folder: "WEG Manager/Versandnachweise",
+          name: "Spätere unklare Anfrage",
+          frontmatter: receipt("9", { sent_on: "2026-11-24", channel: "unbekannt" }),
+        });
+        yield* rebuildNoteIndex;
+        const [unclear] = yield* casesAt("2026-11-24");
+        assert.isDefined(unclear);
+        assert.deepStrictEqual(assessEscalation(unclear.evidence, true), {
+          kind: "clarify",
+          reason: "receipt-unconfirmed",
+        });
+
+        yield* store.update(later.path, () => Result.succeed({ set: { channel: "mail" } }));
+        yield* store.create({
+          folder: "WEG Manager/Eskalationszuordnungen",
+          name: "Neue Terminanfrage",
+          frontmatter: {
+            schema: "weg-manager.escalation-assignment/v1",
+            id: "escalation-assignment-00000000-0000-4000-8000-000000000001",
+            title: "Neue Terminanfrage",
+            matter_id: matterId(5),
+            community_id: AW,
+            dispatch_id: later.frontmatter["id"],
+            stage: "ask_for_date",
+            response_due_on: "2026-11-24",
+          },
+        });
+        yield* rebuildNoteIndex;
+        const [progressed] = yield* casesAt("2026-11-25");
+        assert.isDefined(progressed);
+        assert.strictEqual(progressed.dispatch?.path, later.path);
+        assert.deepInclude(assessEscalation(progressed.evidence, true), {
+          kind: "suggest",
+          stage: "request_reply",
+        });
+      }).pipe(Effect.provide(fixture("later"))),
   );
 });

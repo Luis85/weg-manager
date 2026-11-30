@@ -22,16 +22,9 @@ const ENTRY_KINDS = [
 ] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
-/** The kinds a person adds by hand; a status change, a dispatch and an assessment have their own way. */
-export const MANUAL_ENTRY_KINDS = [
-  "request",
-  "acknowledgement",
-  "reply",
-  "new_date",
-  "partial",
-  "fulfilment",
-  "note",
-] as const satisfies readonly EntryKind[];
+/** The unstructured history form's entries; classified reactions have their own command. */
+export const MANUAL_ENTRY_KINDS = ["request", "note"] as const satisfies readonly EntryKind[];
+export type ManualEntryKind = (typeof MANUAL_ENTRY_KINDS)[number];
 
 /** The actor of an entry the board member did: the default actor (ENT-06). */
 export const BOARD_ACTOR = "board";
@@ -58,6 +51,10 @@ export type HistoryEntry = {
   /** The other matters a `split` or `merge` entry names, by id (PBI-06, PBI-07). */
   readonly related?: readonly string[] | undefined;
   readonly source?: string | undefined;
+  readonly source_id?: string | undefined;
+  readonly due_on?: CalendarDay | undefined;
+  readonly remaining?: string | undefined;
+  readonly expected_outcome?: string | undefined;
   readonly corrects?: string | undefined;
   readonly recorded_on: CalendarDay;
 };
@@ -71,6 +68,13 @@ export type HistoryLine =
 const clean = (text: string): string =>
   text.replace(/\[/g, "(").replace(/\]/g, ")").replace(/\s+/g, " ").trim();
 
+/** Keep the reviewed outcome's punctuation without opening or closing an inline field. */
+const encodeOutcome = (text: string | undefined): string | undefined =>
+  text?.replace(/&/g, "&amp;").replace(/\[/g, "&#91;").replace(/\]/g, "&#93;");
+
+const decodeOutcome = (text: string): string =>
+  text.replace(/&#91;/g, "[").replace(/&#93;/g, "]").replace(/&amp;/g, "&");
+
 /** One entry as its list item: day (`?` unknown), text, then the fields in a fixed order. */
 export const formatEntry = (entry: HistoryEntry): string => {
   const fields: [string, string | undefined][] = [
@@ -80,6 +84,10 @@ export const formatEntry = (entry: HistoryEntry): string => {
     ["previous", entry.previous],
     ["related", entry.related?.join(" ")],
     ["source", entry.source === undefined ? undefined : clean(entry.source)],
+    ["source_id", entry.source_id],
+    ["due_on", entry.due_on],
+    ["remaining", entry.remaining === undefined ? undefined : clean(entry.remaining)],
+    ["expected_outcome", encodeOutcome(entry.expected_outcome)],
     ["corrects", entry.corrects],
     ["recorded", entry.recorded_on],
     ["id", entry.id],
@@ -109,7 +117,14 @@ const requiredOf = (fields: ReadonlyMap<string | undefined, string | undefined>)
 };
 
 /** The text fields an entry may carry, kept as written. */
-const OPTIONAL_FIELDS = ["previous", "source", "corrects"] as const;
+const OPTIONAL_FIELDS = [
+  "previous",
+  "source",
+  "source_id",
+  "due_on",
+  "remaining",
+  "corrects",
+] as const;
 
 /** One list item as an entry, or `undefined` when it lacks what every entry has. */
 const parseItem = (line: string): HistoryEntry | undefined => {
@@ -125,6 +140,7 @@ const parseItem = (line: string): HistoryEntry | undefined => {
     OPTIONAL_FIELDS.flatMap((key) => (fields.has(key) ? [[key, fields.get(key)]] : [])),
   ) as Pick<HistoryEntry, (typeof OPTIONAL_FIELDS)[number]>;
   const related = fields.get("related");
+  const outcome = fields.get("expected_outcome");
   return {
     id,
     occurred_on: day === "?" ? undefined : day,
@@ -134,6 +150,7 @@ const parseItem = (line: string): HistoryEntry | undefined => {
     ...(isStatus(status) ? { status } : {}),
     ...(related === undefined ? {} : { related: related.split(" ").filter(Boolean) }),
     ...optional,
+    ...(outcome === undefined ? {} : { expected_outcome: decodeOutcome(outcome) }),
     recorded_on: recorded,
   };
 };

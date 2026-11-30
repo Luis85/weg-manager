@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { Community } from "../../../application/communities";
 import { contactList, contactListChanges } from "../../../application/contacts";
 import type { Matter, Source } from "../../../application/matters";
@@ -17,7 +17,9 @@ import {
   type EscalationCase,
 } from "../../../application/outbox";
 import { describeError } from "../../../application/user-messages";
+import type { ReactionKind } from "../../../domain/matters";
 import type { CalendarDay } from "../../../domain/shell";
+import { ReactionDialog, type ReactionIntent } from "../../matters";
 import { ErrorNotice, useCommand, useMessages, useStream } from "../../shell";
 import { useEscalationReview } from "../use-escalation-review";
 import EscalationCommunity from "./EscalationCommunity.vue";
@@ -33,6 +35,9 @@ const props = defineProps<{
 }>();
 const catalog = useMessages();
 const t = catalog.week.escalation;
+const reaction = shallowRef<ReactionIntent>();
+const reactionNotice = shallowRef("");
+const heading = useTemplateRef<HTMLElement>("heading");
 const dispatches = useStream(dispatchList, dispatchListChanges);
 const assignments = useStream(escalationAssignmentList, escalationAssignmentListChanges);
 const corrections = useStream(dispatchCorrectionList, dispatchCorrectionListChanges);
@@ -70,6 +75,12 @@ const cases = computed(() => {
 });
 const review = useEscalationReview(() => cases.value);
 watch(() => props.weekOf, review.reset, { flush: "sync" });
+const recorded = (kind: ReactionKind) => {
+  reactionNotice.value =
+    kind === "fulfilment" ? catalog.matters.reactions.fulfilled : catalog.matters.reactions.saved;
+  const entry = cases.value.find((item) => item.matter.id === reaction.value?.matter.id);
+  if (entry !== undefined) review.set(entry, false);
+};
 const groups = computed(() => {
   const byCommunity = new Map<string, EscalationCase[]>();
   for (const entry of cases.value) {
@@ -93,7 +104,19 @@ const groups = computed(() => {
 
 <template>
   <section class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.title" data-testid="week-escalation">
-    <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
+    <h3
+      ref="heading"
+      tabindex="-1"
+      class="wm:text-base wm:font-semibold"
+      data-testid="week-escalation-heading"
+    >
+      {{ t.title }}
+    </h3>
+    <div role="status" class="wm:contents">
+      <p v-if="reactionNotice" class="wm:text-sm" data-testid="reaction-result">
+        {{ reactionNotice }}
+      </p>
+    </div>
     <ErrorNotice v-if="unavailable" :message="unavailable" :handlers="{ retry: rebuild.run }" />
     <p v-else-if="!ready" role="status" class="wm:text-sm wm:text-muted">
       {{ catalog.week.screen.loading }}
@@ -113,7 +136,9 @@ const groups = computed(() => {
         :checked="review.checked"
         :revision="review.revision"
         @checked="review.set"
+        @reaction="reaction = $event"
       />
     </div>
+    <ReactionDialog :intent="reaction" :today="today" :fallback="heading" @saved="recorded" />
   </section>
 </template>

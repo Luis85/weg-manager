@@ -126,3 +126,19 @@ export const useMatterSources = (matter: () => Matter) => {
     ),
   );
 };
+
+/** Selectable proof of this reaction is an identified source in the matter's own community. */
+export const useReactionSources = (matter: () => Matter) => {
+  const linked = useMatterSources(matter);
+  return computed(() => {
+    const community = matter().values.community_id;
+    if (community === undefined) return [];
+    return linked.value.filter(
+      (source) =>
+        source.editable &&
+        source.id !== undefined &&
+        source.values.origin !== undefined &&
+        source.values.community_id === community,
+    );
+  });
+};

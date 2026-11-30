@@ -7,6 +7,7 @@ import type {
 } from "../../../application/outbox";
 import { assessEscalation } from "../../../domain/outbox";
 import type { CalendarDay } from "../../../domain/shell";
+import { ReactionAction, type ReactionIntent } from "../../matters";
 import { OpenNoteButton } from "../../notes";
 import { ErrorNotice, useMessages } from "../../shell";
 import { useEscalationBasis } from "../use-escalation-basis";
@@ -30,6 +31,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   checked: [value: boolean];
   selection: [value: ReviewedEscalation | undefined];
+  reaction: [intent: ReactionIntent];
 }>();
 const t = useMessages().week.escalation;
 const { state, paused, reviewed, pending, message } = useEscalationBasis(props);
@@ -57,6 +59,7 @@ watch(paused, (active) => {
     </div>
     <EscalationEvidence :entry="entry" />
     <EscalationReceipts :entry="entry" @assigned="emit('checked', false)" />
+    <div><ReactionAction :matter="entry.matter" @open="emit('reaction', $event)" /></div>
     <label v-if="!paused" class="wm:flex wm:items-center wm:gap-2 wm:text-sm">
       <input
         type="checkbox"

@@ -4,6 +4,15 @@ export { weekModule } from "./module";
 export { saveWeekText, weekList, weekListChanges, weekText, type WeekNote } from "./notes";
 export { WEEK } from "./routes";
 export {
+  confirmHandover,
+  handoverList,
+  handoverListChanges,
+  openHandoverMatter,
+  readLatestHandover,
+  type Handover,
+  type ScopedHandover,
+} from "./handover";
+export {
   createDecisionCard,
   decisionCardInitial,
   decisionCardList,

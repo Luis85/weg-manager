@@ -16,7 +16,7 @@ export const offsetDay = (day: string, difference: number) => {
 
 export const matterFixtureNote = (
   type: string,
-  fields: Readonly<Record<string, string | number | readonly string[]>>,
+  fields: Readonly<Record<string, string | number | boolean | readonly string[]>>,
 ) => `---\n${stringify({ schema: `weg-manager.${type}/v1`, ...fields })}---\n`;
 
 const lines = (...parts: string[]) => [...parts, ""].join("\n");

@@ -22,6 +22,8 @@ export const describeWeekError = (error: WeekError, messages: WeekCatalog): User
       return { severity: "warning", ...messages.errors.decisionDuplicate };
     case "DecisionCardUnavailableError":
       return { severity: "warning", ...messages.errors.decisionUnavailable };
+    case "InvalidHandoverError":
+      return { severity: "warning", ...messages.handover.errors[error.reason] };
   }
 };
 

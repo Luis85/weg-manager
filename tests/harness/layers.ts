@@ -21,6 +21,7 @@ import {
   sequentialIdGenerator,
 } from "../../src/infrastructure/memory/notes";
 import { localDay } from "../../src/domain/shell";
+import { addDays } from "../../src/domain/week";
 import { deviceStoreInMemory, memoryToday } from "../../src/infrastructure/memory/shell";
 import { consoleSinkLayer } from "../../src/infrastructure/logging/console-sink";
 import { incidentsLayer } from "../../src/infrastructure/logging/incidents";
@@ -113,6 +114,24 @@ const seedOverviewExample = (notes: Memory, day: string) => {
     received_on: day,
     origin: "Verwaltung",
   });
+  const endedOn = addDays(day, -1);
+  notes.seed(
+    "WEG Manager/Übergaben/Beispiel.md",
+    {
+      schema: "weg-manager.handover/v1",
+      id: "handover-00000000-0000-4000-8000-000000000001",
+      title: "Übergabe zur Beleuchtung",
+      ended_on: endedOn,
+      confirmed_at: `${endedOn}T12:00:00.000Z`,
+      flow: "week",
+      confirmed: true,
+      community_ids: [AHORNWEG.id],
+      focus_1: "Termin für den Austausch der Leuchte prüfen",
+      focus_1_community_id: AHORNWEG.id,
+      focus_1_matter_id: matter,
+    },
+    "Die Terminnachricht steht im Vorgang.\n",
+  );
 };
 
 /** The notes each scenario starts with, as Sync or a person put them into the vault. */

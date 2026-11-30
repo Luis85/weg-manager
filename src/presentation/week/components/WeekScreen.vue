@@ -5,6 +5,7 @@ import WeekBriefing from "./WeekBriefing.vue";
 import WeekCoverage from "./WeekCoverage.vue";
 import WeekDecisions from "./WeekDecisions.vue";
 import WeekEscalation from "./WeekEscalation.vue";
+import WeekHandover from "./WeekHandover.vue";
 import WeekLists from "./WeekLists.vue";
 
 /**
@@ -15,6 +16,7 @@ import WeekLists from "./WeekLists.vue";
 const week = useWeek();
 const { t, briefing, selection, steps, labels, outcomes } = week;
 const { sentenceText, computedText, note, savedText, reload } = week;
+const { current, list, scope, loading, message } = week.handover;
 </script>
 
 <template>
@@ -58,6 +60,15 @@ const { sentenceText, computedText, note, savedText, reload } = week;
       :week-of="briefing.coverage.weekOf"
       :acute-days="week.settings.value.acuteDays"
       :labels="labels"
+    />
+    <WeekHandover
+      :current="current"
+      :list="list"
+      :scope="scope"
+      :loading="loading"
+      :message="message"
+      :communities="week.communities.value.records"
+      :matters="week.matters.value.records"
     />
   </div>
 </template>

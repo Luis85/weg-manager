@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import {
   UNKNOWN_SOURCE,
   canSetMatterUrgency,
@@ -7,15 +7,25 @@ import {
   parseHistory,
   type HistoryEntry,
 } from "../../domain/matters";
-import { overviewDeadlines, overviewWindow, recentHistory } from "../../domain/overview";
+import {
+  activityPeriod,
+  overviewDeadlines,
+  overviewWindow,
+  recentHistory,
+} from "../../domain/overview";
 import { matterList, sourceList, type Matter, type Source } from "../matters";
 import { readCurrentNote } from "../notes";
 import { SettingsService, today } from "../shell";
+import { readLatestHandover, type ScopedHandover } from "../week";
 
 type Window = ReturnType<typeof overviewWindow>;
 type Deadline = ReturnType<typeof overviewDeadlines<Matter>>[number];
 type HistoryGap = { readonly matter: Matter; readonly reason: "unreadable" | "malformed" };
-type Activity = { readonly matter: Matter; readonly entry: HistoryEntry };
+type Activity = {
+  readonly matter: Matter;
+  readonly entry: HistoryEntry;
+  readonly period: ReturnType<typeof activityPeriod>;
+};
 
 type Coverage = {
   readonly state: "loading" | "incomplete" | "known";
@@ -29,6 +39,8 @@ type Coverage = {
 export type OverviewData = Window & {
   readonly communityId: string | undefined;
   readonly activity: readonly Activity[];
+  readonly handover?: ScopedHandover;
+  readonly handoverUnavailable: boolean;
   readonly deadlines: readonly Deadline[];
   readonly activeMatters: readonly Matter[];
   readonly urgent: readonly Matter[];
@@ -60,12 +72,16 @@ const readableHistory = (matter: Matter, window: Window) =>
     return recentHistory(parseHistory(current.body), window);
   });
 
-const historyOf = (matter: Matter, window: Window) =>
+const historyOf = (matter: Matter, window: Window, handoverDay: string | undefined) =>
   readableHistory(matter, window).pipe(
     Effect.map((history): History => {
       if (history === undefined) return { entries: [], gap: { matter, reason: "unreadable" } };
       return {
-        entries: history.entries.map((entry) => ({ matter, entry })),
+        entries: history.entries.map((entry) => ({
+          matter,
+          entry,
+          period: activityPeriod(entry.recorded_on, handoverDay),
+        })),
         ...(history.malformed ? { gap: { matter, reason: "malformed" } } : {}),
       };
     }),
@@ -106,15 +122,22 @@ const coverageState = (
 export const readOverview = (communityId?: string) =>
   Effect.gen(function* () {
     const { weekStart } = yield* (yield* SettingsService).current;
-    const window = overviewWindow(yield* today, weekStart);
+    const handoverResult = yield* Effect.result(readLatestHandover(communityId));
+    const handover = Result.isSuccess(handoverResult) ? handoverResult.success : undefined;
+    const handoverUnavailable = Result.isFailure(handoverResult) || handover?.incomplete === true;
+    const window = overviewWindow(yield* today, weekStart, handover?.endedOn);
     const matterRows = yield* matterList;
     const sourceRows = yield* sourceList;
     const matters = scoped(matterRows.records, communityId);
     const sources = scoped(sourceRows.records, communityId);
     const activeMatters = matters.filter(({ values }) => canSetMatterUrgency(values));
-    const histories = yield* Effect.forEach(matters, (matter) => historyOf(matter, window), {
-      concurrency: 4,
-    });
+    const histories = yield* Effect.forEach(
+      matters,
+      (matter) => historyOf(matter, window, handover?.endedOn),
+      {
+        concurrency: 4,
+      },
+    );
     const activity = histories
       .flatMap(({ entries }) => entries)
       .toSorted((left, right) => right.entry.recorded_on.localeCompare(left.entry.recorded_on));
@@ -128,12 +151,14 @@ export const readOverview = (communityId?: string) =>
     const state = coverageState(
       !matterRows.ready || !sourceRows.ready,
       indexUnavailable,
-      Object.values(gaps).some((each) => each.length > 0),
+      handoverUnavailable || Object.values(gaps).some((each) => each.length > 0),
     );
     const data: OverviewData = {
       ...window,
       communityId,
       activity,
+      ...(handover === undefined ? {} : { handover }),
+      handoverUnavailable,
       deadlines: overviewDeadlines(activeMatters, window),
       activeMatters,
       urgent: activeMatters.filter(({ values }) => effectiveMatterUrgency(values) === "urgent"),

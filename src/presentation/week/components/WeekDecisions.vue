@@ -154,6 +154,7 @@ const REASONS: Readonly<Record<SelectionReason, (candidate: Candidate) => string
   due: (candidate) => t.reasons.due(candidate.due ?? ""),
   age: (candidate) => t.reasons.age(candidate.age ?? 0),
   "age-unknown": () => t.reasons["age-unknown"](),
+  focus: () => t.reasons.focus(),
 };
 const cardsOf = (candidates: readonly Candidate[]) =>
   candidates.map((candidate) => ({
@@ -205,7 +206,7 @@ const history = computed(() => {
         {{ t.budget(selection.selected.length, selection.budget) }}
       </span>
     </div>
-    <p class="wm:text-xs wm:text-muted">{{ t.hint }} {{ t.focusPending }}</p>
+    <p class="wm:text-xs wm:text-muted">{{ t.hint }}</p>
     <ErrorNotice v-if="lookup.message.value" :message="lookup.message.value" />
     <DecisionBatch
       :entries="batch.entries.value"

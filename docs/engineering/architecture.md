@@ -556,9 +556,15 @@ PBI-23 checks a newly accepted promise date through its last day. A subsequent a
 
 ## Overview
 
-PBI-24 adds the lazy `overview` route as “Lage” in the frame. The feature reads matters, recorded history and captured sources in the selected community. When the context has no selection, the view shows all communities and labels each result with its community. The current slice shows the last seven local calendar days by recording date. The handover view anchoring is planned in PBI-25. The next working day comes from `weekStart` and includes the configured weekday itself.
+PBI-24 adds the lazy `overview` route as “Lage” in the frame. The feature reads matters, recorded history and captured sources in the selected community. When the context has no selection, the view shows all communities and labels each result with its community. The next working day comes from `weekStart` and includes the configured weekday itself.
 
 Overview shows deadline data independently of the urgency highlight. Manual urgency writes the scoped fields in [DV-03](../contracts/DV-03%20-%20Vorgang%20v1.md). Portal review compares the presented body in the same `NoteStore.update` callback that checks the current source fields before recording the local review date ([DV-05](../contracts/DV-05%20-%20Quelle%20v1.md)). Unreviewed portal sources and incomplete history reads are visible in the source coverage.
+
+### Handover
+
+PBI-25 confirms up to three focus items and context from the Week view into a new `weg-manager.handover/v1` note ([DV-15](../contracts/DV-15%20-%20%C3%9Cbergabe%20v1.md)). Each focus belongs to one community. A linked matter supplies that community and is checked against the current vault state. One recorded instant supplies the UTC timestamp and the Berlin calendar day. The week module projects the latest confirmed handover for the requested scope and supplies the shared read-only presentation used by Overview.
+
+Overview anchors its activity to the local day of the latest matching confirmation. Entries recorded on that day have their own group because the matter history stores a recording day. Entries from later days appear after the handover. Before the first matching handover the window covers seven local calendar days. Week considers linked focus items in the active community scope within its shared regular decision budget. The explicit overall handover display changes the displayed card. Urgent cases keep their separate priority.
 
 ## Repository layout
 

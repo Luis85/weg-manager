@@ -19,6 +19,8 @@ export type SelectionInput = {
   readonly budget: number;
   /** The persisted cards can keep an otherwise eligible matter out of this week's selection. */
   readonly decisionCards?: readonly { readonly values: SchedulingValues }[] | undefined;
+  readonly focuses?:
+    readonly { readonly communityId: string; readonly matterId?: string }[] | undefined;
   readonly matters: readonly {
     readonly id: string | undefined;
     readonly values: {
@@ -31,7 +33,7 @@ export type SelectionInput = {
 };
 
 /** Why a matter is put forward: urgent ones by their date, regular ones by date or by age. */
-export type SelectionReason = "overdue" | "due-this-week" | "due" | "age" | "age-unknown";
+export type SelectionReason = "overdue" | "due-this-week" | "focus" | "due" | "age" | "age-unknown";
 
 /** One candidate: the matter, why it is put forward, its due date and its age in days. */
 export type Candidate = {
@@ -65,11 +67,13 @@ const candidateOf = (
   values: SelectionInput["matters"][number]["values"],
   input: SelectionInput,
   until: CalendarDay,
+  focused: boolean,
 ): Candidate => {
   const due = values.due_on;
   const age = promiseAge(values.promised_on, input.today);
   if (due !== undefined && due < input.today) return { id, reason: "overdue", due, age };
   if (due !== undefined && due <= until) return { id, reason: "due-this-week", due, age };
+  if (focused) return { id, reason: "focus", due, age: due === undefined ? age : undefined };
   if (due !== undefined) return { id, reason: "due", due, age: undefined };
   return { id, reason: age === undefined ? "age-unknown" : "age", due, age };
 };
@@ -86,8 +90,18 @@ const byUrgency = (a: Candidate, b: Candidate): number => {
 const isUrgent = (candidate: Candidate) =>
   candidate.reason === "overdue" || candidate.reason === "due-this-week";
 
+const byRegularPriority = (a: Candidate, b: Candidate) =>
+  Number(b.reason === "focus") - Number(a.reason === "focus") || byUrgency(a, b);
+
 const matterKey = (community: string | undefined, id: string): string =>
   JSON.stringify([community, id]);
+
+const focusKeys = (focuses: SelectionInput["focuses"]): ReadonlySet<string> =>
+  new Set(
+    focuses?.flatMap(({ communityId, matterId }) =>
+      matterId === undefined ? [] : [matterKey(communityId, matterId)],
+    ),
+  );
 
 const excludesMatter = (card: SchedulingValues, day: CalendarDay): boolean =>
   card.status === "decided" ||
@@ -107,22 +121,33 @@ const excludedMatters = ({ decisionCards, today }: SelectionInput): ReadonlySet<
  * The decisions of the week (PBI-14, DF-09, K-05; owner decision 26.11.2026): every open or
  * unclear matter is a candidate, computed on opening and never stored. Overdue ones and those due
  * by the acute deadline or the end of the week are urgent: outside the budget and all shown. Of
- * the rest, the `budget` most urgent over every community are selected, by due date, then by the
- * age of the promise; the others stay visible as backlog. An unknown age stays unknown.
+ * the rest, the `budget` candidates are selected, first by the confirmed handover's linked
+ * focuses, then by due date and age. The others stay visible as backlog. An unknown age stays unknown.
  */
 export const decisionSelection = (input: SelectionInput): Selection => {
   const until = urgentUntil(input);
   const excluded = excludedMatters(input);
+  const focused = focusKeys(input.focuses);
   const candidates = input.matters
     .flatMap((matter) =>
       matter.id !== undefined &&
       !excluded.has(matterKey(matter.values.community_id, matter.id)) &&
       (matter.values.status === "open" || matter.values.status === "unclear")
-        ? [candidateOf(matter.id, matter.values, input, until)]
+        ? [
+            candidateOf(
+              matter.id,
+              matter.values,
+              input,
+              until,
+              focused.has(matterKey(matter.values.community_id, matter.id)),
+            ),
+          ]
         : [],
     )
     .toSorted(byUrgency);
-  const regular = candidates.filter((candidate) => !isUrgent(candidate));
+  const regular = candidates
+    .filter((candidate) => !isUrgent(candidate))
+    .toSorted(byRegularPriority);
   return {
     urgent: candidates.filter(isUrgent),
     selected: regular.slice(0, input.budget),

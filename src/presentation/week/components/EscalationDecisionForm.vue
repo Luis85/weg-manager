@@ -15,7 +15,7 @@ import type { CalendarDay } from "../../../domain/shell";
 import { addDays } from "../../../domain/week";
 import { TextField } from "../../notes";
 import { useCommand, useMessages } from "../../shell";
-import EscalationFormFooter from "./EscalationFormFooter.vue";
+import WeekActionFooter from "./WeekActionFooter.vue";
 
 const props = defineProps<{
   mode: "acute" | "pause";
@@ -113,7 +113,7 @@ const submit = () => {
         />
       </template>
     </form.Field>
-    <EscalationFormFooter
+    <WeekActionFooter
       :label="pausing ? t.pauseSave : t.acuteSave"
       :test-id="saveId"
       :pending="command.pending.value"

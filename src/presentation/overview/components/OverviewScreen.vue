@@ -2,13 +2,15 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import { WEEK } from "../../../application/week";
 import { ErrorNotice, useNavigate } from "../../shell";
+import { HandoverPanel } from "../../week";
 import { useOverview } from "../use-overview";
 import OverviewActivity from "./OverviewActivity.vue";
 import OverviewCases from "./OverviewCases.vue";
 import OverviewCoverage from "./OverviewCoverage.vue";
 
 const navigate = useNavigate();
-const { t, data, message, scopeName, communityName, retry, refreshing } = useOverview();
+const { t, data, message, scope, scopeName, communityName, retry, refreshing, matters } =
+  useOverview();
 </script>
 
 <template>
@@ -19,9 +21,6 @@ const { t, data, message, scopeName, communityName, retry, refreshing } = useOve
         <p class="wm:text-sm wm:text-muted" data-testid="overview-scope">{{ scopeName }}</p>
         <p v-if="data" class="wm:text-sm" data-testid="overview-next-week">
           {{ t.nextWeek(data.nextWeek) }}
-        </p>
-        <p class="wm:text-xs wm:text-muted" data-testid="overview-no-handover">
-          {{ t.noHandover }}
         </p>
       </div>
       <UButton
@@ -43,6 +42,15 @@ const { t, data, message, scopeName, communityName, retry, refreshing } = useOve
     </p>
     <template v-if="data">
       <OverviewCases :data="data" :community-name="communityName" :refreshing="refreshing" />
+      <HandoverPanel
+        :current="data.handover"
+        :scope="scope"
+        :loading="refreshing"
+        :unavailable="data.handoverUnavailable"
+        :matters="matters.records"
+        :community-name="communityName"
+        empty-id="overview-no-handover"
+      />
       <OverviewCoverage
         :coverage="data.coverage"
         :community-name="communityName"

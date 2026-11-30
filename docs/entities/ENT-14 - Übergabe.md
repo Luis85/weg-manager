@@ -12,20 +12,22 @@ date: 2026-11-22
 
 ## Zweck
 
-Der Abschluss einer Wochenarbeit oder eines Lagechecks: bis zu drei Schwerpunkte und eine Notiz. Die Übergabe ist der gespeicherte Anknüpfungspunkt für den nächsten Lauf.
+Der gespeicherte Anknüpfungspunkt für den nächsten Lauf mit bis zu drei Schwerpunkten und einer Kontextnotiz. In PBI-25 bestätigt der Beirat die Übergabe in „Woche“. Die Notiz folgt [[DV-15 - Übergabe v1]].
 
 ## Felder
 
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
 | Technische Identität | `id` | Text | P | `handover-<uuid>` nach [[docs/adr/0007-vault-data-access.md\|ADR 0007]]. |
-| Schema | `schema` | Text | P | `weg-manager.handover/v1` (vorgeschlagen). |
-| Am | `ended_on` | Datum | P | WCS `am`. Ende der Stunde. |
-| Ablauf | `flow` | Text | P | WCS `ablauf`: `week` oder `situation_check` (siehe Wertelisten). |
-| Schwerpunkte | `focus` | Liste | P | WCS `schwerpunkte`. Höchstens drei Einträge; Startpunkte des nächsten Laufs. |
-| Bezüge der Schwerpunkte | `matter_ids`, `community_ids` | Liste | O | Unsere Ergänzung: eindeutige Gemeinschafts- und Vorgangsbezüge oder ein konkret benannter neuer Bedarf. |
-| Notiz | Body | Text | P | WCS `notiz`. Freitext, auch Feedback an den Entwickler. |
-| Bestätigter Stand | `confirmed` | Checkbox | O | Unsere Ergänzung: Der Beirat hat die Übergabe bestätigt. |
+| Schema | `schema` | Text | P | `weg-manager.handover/v1`. |
+| Am | `ended_on` | Datum | P | Bestätigungstag in Europe/Berlin. |
+| Bestätigt um | `confirmed_at` | Text | P | Bestätigungszeitpunkt in UTC. |
+| Ablauf | `flow` | Text | P | PBI-25 erfasst `week`. |
+| Schwerpunkte | `focus_1` bis `focus_3` | Text | O | Höchstens drei Einträge für den nächsten Lauf. |
+| Bezüge der Schwerpunkte | `focus_1_community_id` bis `focus_3_community_id`, `focus_1_matter_id` bis `focus_3_matter_id` | Text | O | Gemeinschaft je belegtem Slot. Ein verknüpfter Vorgang bestimmt die Gemeinschaft. |
+| Betroffene Gemeinschaften | `community_ids` | Liste | P | Geltungsbereich für die Anzeige der Übergabe. |
+| Notiz | Body | Text | O | Freitext für den Wiedereinstieg. |
+| Bestätigter Stand | `confirmed` | Checkbox | P | Der Beirat hat die Übergabe ausdrücklich bestätigt. |
 
 ## Wertelisten
 
@@ -43,6 +45,8 @@ Kann Schwerpunkte mehrerer Gemeinschaften enthalten, wenn ihre Zugehörigkeit er
 - Die Übergabe ändert weder fachliche Fristen noch Bearbeitungsstände unbemerkt.
 - Neue dringende Verlaufseinträge werden durch alte Schwerpunkte nicht verdrängt ([[DF-09 - Begrenzte Auswahl und Dringlichkeit]]).
 - Die jüngste bestätigte Übergabe ist der Start des nächsten Laufs. Ältere Übergaben bleiben erhalten.
+- Bei ausgewählter Gemeinschaft erscheinen die jüngste passende Übergabe und deren eigene Schwerpunkte. Der gemeinsame Kontext mehrerer Gemeinschaften ist in der Gesamtansicht lesbar.
+- Ohne Erfassungsuhrzeit werden Einträge vom Bestätigungstag als „Am Übergabetag erfasst“ gezeigt. Spätere Tage zählt „Lage“ zur Zeit nach der Übergabe.
 - Bis zur ersten bestätigten Übergabe zeigt „Lage“ die letzten sieben Kalendertage und den Hinweis „Keine bestätigte Übergabe“ ([[PBI-24 - Zwischendurch Dringlichkeit prüfen]]).
 
 ## Datenschutz
@@ -57,7 +61,7 @@ Schwerpunkte und Notiz sind intern. Sie können Bewertungen enthalten und gehen 
 ## Offene Punkte
 
 - **O-ENT14-1 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: Schwerpunkte sind freier Text wie im WCS, wahlweise mit Link auf einen Vorgang; dann gilt dessen Gemeinschaft.
-- **O-ENT14-2:** Konkrete Speicherung und spätere Übergabeversionen sind technisch offen.
+- **O-ENT14-2 (erledigt 30.11.2026):** Jede Bestätigung erhält eine eigene Notiz nach [[DV-15 - Übergabe v1]]. Die Anzeige wählt den jüngsten relevanten Bestätigungszeitpunkt.
 - **O-ENT14-3:** Gehört das Feedback an den Entwickler in die Übergabe (WCS) oder in ein eigenes [[ENT-17 - Produktfeedback]]?
 
 ## Herkunft und Anforderungen

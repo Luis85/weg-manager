@@ -54,6 +54,13 @@ describe("harnessLayer scenarios", () => {
             frontmatter["portal_reviewed_on"] === undefined,
         ),
       );
+      assert.isTrue(
+        notes.some(
+          ({ frontmatter }) =>
+            frontmatter["schema"] === "weg-manager.handover/v1" &&
+            frontmatter["confirmed"] === true,
+        ),
+      );
     }).pipe(Effect.provide(harnessLayer("loaded"))),
   );
 

@@ -148,3 +148,32 @@ describe("the decision selection includes open and due deferred cards (PBI-16)",
     ]);
   });
 });
+
+describe("the weekly handover's focus priority (PBI-25)", () => {
+  it("keeps urgency ahead of scoped focus priorities, budget and card exclusions", () => {
+    const selection = decisionSelection({
+      ...input(
+        [
+          matter("regular", { due_on: "2026-12-03" }),
+          matter("focused"),
+          matter("wrong-community", { community_id: "tg", promised_on: "2026-11-22" }),
+          matter("deferred"),
+          matter("urgent", { due_on: "2026-11-27" }),
+        ],
+        1,
+      ),
+      focuses: ["focused", "wrong-community", "deferred", "urgent"].map((matterId) => ({
+        communityId: "aw",
+        matterId,
+      })),
+      decisionCards: [card("deferred", "deferred", "2026-12-01")],
+    });
+    expect(selection.urgent.map(({ id, reason }) => [id, reason])).toEqual([
+      ["urgent", "due-this-week"],
+    ]);
+    expect(selection.selected.map(({ id, reason }) => [id, reason])).toEqual([
+      ["focused", "focus"],
+    ]);
+    expect(selection.backlog.map(({ id }) => id)).toEqual(["regular", "wrong-community"]);
+  });
+});

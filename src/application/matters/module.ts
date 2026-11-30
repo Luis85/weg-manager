@@ -3,6 +3,7 @@ import { defineModule } from "../module";
 import { MATTERS_ERROR_TAG_KEYS } from "./errors";
 import { mattersDe } from "./i18n/de";
 import { mattersEn } from "./i18n/en";
+import { originalRetentionWritesLayer } from "./private-content-decision";
 import { MattersRoute } from "./routes";
 import { describeMattersError } from "./user-messages";
 
@@ -16,5 +17,6 @@ export const mattersModule = defineModule({
   catalog: { de: mattersDe, en: mattersEn },
   errors: { tags: MATTERS_ERROR_TAG_KEYS, describe: describeMattersError },
   noteTypes: [matterType, todoType, sourceType],
+  services: originalRetentionWritesLayer,
   routes: [MattersRoute],
 });

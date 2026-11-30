@@ -16,6 +16,14 @@ export { mergeMatters, splitMatter } from "./lineage";
 export { readReactionSourceProof, recordReaction, type ReactionSourceProof } from "./reactions";
 export { readPortalReview, reviewPortalSource, setMatterUrgency } from "./overview-actions";
 export {
+  RETENTION_HISTORY,
+  withOriginalRetentionPermit,
+  type RemovalReference,
+  type RetentionDecision,
+} from "./private-content-decision";
+export { decideOriginalRemoval, previewOriginalRemoval } from "./private-original-removal";
+export { applyTextRemoval, readTextRemoval, type TextRemovalTarget } from "./private-text-removal";
+export {
   classifySourceContent,
   confirmSourceClassification,
   openClassifiedOriginal,

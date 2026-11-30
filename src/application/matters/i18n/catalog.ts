@@ -15,6 +15,7 @@ import type {
 } from "../../../domain/matters";
 import type { IssueSentences } from "../../notes";
 import type { ReactionsCatalog } from "./reactions";
+import type { PrivateContentCatalog } from "./private-content";
 import type { SourcesCatalog } from "./sources-catalog";
 import type { TodosCatalog } from "./todos-catalog";
 
@@ -168,6 +169,7 @@ export type MattersCatalog = {
   /** The sources (PBI-11). */
   readonly sources: SourcesCatalog;
   readonly reactions: ReactionsCatalog;
+  readonly privateContent: PrivateContentCatalog;
   readonly missing: Partial<Readonly<Record<MatterKey, string>>>;
   readonly issues: IssueSentences<MatterFieldIssue>;
   readonly errors: {

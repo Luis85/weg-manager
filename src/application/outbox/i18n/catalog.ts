@@ -22,6 +22,7 @@ export type OutboxCatalog = {
   readonly attachments: string;
   readonly originalPaths: string;
   readonly noAttachments: string;
+  readonly removedAttachments: (count: number) => string;
   readonly disclosureTitle: string;
   readonly disclosureLoading: string;
   readonly disclosureUnavailable: string;

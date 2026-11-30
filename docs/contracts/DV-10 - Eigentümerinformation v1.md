@@ -42,6 +42,7 @@ text_en: The commissioned work begins on Monday. Please keep the entrance clear.
 | `text_de`, `text_en` | Text | Bearbeitbare deutsche und englische Fassung, jeweils für die Prüfung erforderlich. |
 | `matter_ids` | Liste, optional | Vorgänge derselben Gemeinschaft, die Originale als Anlagen beisteuern können. |
 | `attachment_paths` | Liste, optional | Einzeln gewählte aktuelle Originale aus Quellen der berücksichtigten Vorgänge. |
+| `removed_attachment_count` | Ganze Zahl, optional | Anzahl der durch kontrollierte Entfernung bereinigten Anlagen. Die geänderte Auswahl braucht eine erneute Prüfung beider Sprachfassungen. |
 | `review_de`, `review_en` | Text, optional | Prüfbelege, die das Plugin je ausdrücklicher Prüfung für den aktuellen Stand schreibt. |
 
 ## Regeln zum Prüfen und Kopieren

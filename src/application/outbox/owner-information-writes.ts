@@ -9,6 +9,7 @@ import {
   type OwnerInformationFields,
   type OwnerInformationInput,
 } from "../../domain/outbox";
+import { withOriginalRetentionPermit } from "../matters";
 import {
   editChange,
   NoteStore,
@@ -47,7 +48,7 @@ export const createOwnerInformation = (input: OwnerInformationInput) =>
       yield* checkOwnerInformationScope(ownerInformationContent(values));
       return yield* ownerRecords.create(values);
     }),
-  );
+  ).pipe(withOriginalRetentionPermit);
 
 export const updateOwnerInformation = (owner: OwnerInformation, input: OwnerInformationInput) =>
   withOwnerInformationWrite(
@@ -93,4 +94,4 @@ export const updateOwnerInformation = (owner: OwnerInformation, input: OwnerInfo
         }),
       );
     }),
-  );
+  ).pipe(withOriginalRetentionPermit);

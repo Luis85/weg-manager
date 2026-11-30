@@ -22,6 +22,8 @@ export const outboxEn: OutboxCatalog = {
   attachments: "Attachment list",
   originalPaths: "Paths of the selected originals",
   noAttachments: "No attachments selected.",
+  removedAttachments: (count) =>
+    count === 1 ? "1 attachment removed" : `${count} attachments removed`,
   disclosureTitle: "Files for the external attachment list",
   disclosureLoading: "Checking attachment classifications …",
   disclosureUnavailable: "The attachment list cannot be checked for sharing right now.",

@@ -1,6 +1,8 @@
 import { isCalendarDate } from "../notes";
 import type { CalendarDay } from "../shell";
 import { MATTER_STATUSES, type MatterStatus } from "./matter-type";
+import { removeTextSelection, type TextSelection } from "./private-text-removal";
+import { validRetentionEntryId } from "./retention";
 
 /** The heading of a matter note's history section (DV-03, owner decision 26.11.2026). */
 export const HISTORY_HEADING = "## Verlauf";
@@ -35,8 +37,8 @@ const ENTRY_TEXT_MAX_LENGTH = 500;
 /**
  * One entry of a matter's history (ENT-06). `occurred_on` is when it happened, `undefined` when
  * that is not known (PBI-12 criterion 3); `recorded_on` when it was written down. `actor` is
- * `board` or a contact's id. Entries are never changed: a correction is a new entry that names the
- * one it corrects.
+ * `board` or a contact's id. A correction is a new entry that names the one it corrects. An
+ * explicit removal of selected private text keeps the original entry and its metadata.
  */
 export type HistoryEntry = {
   readonly id: string;
@@ -126,11 +128,18 @@ const OPTIONAL_FIELDS = [
   "corrects",
 ] as const;
 
-/** One list item as an entry, or `undefined` when it lacks what every entry has. */
-const parseItem = (line: string): HistoryEntry | undefined => {
+const itemParts = (line: string) => {
   const match = ITEM.exec(line);
   if (match === null) return undefined;
   const [, day, text, rest] = match as unknown as [string, string, string, string];
+  return { day, text, rest };
+};
+
+/** One list item as an entry, or `undefined` when it lacks what every entry has. */
+const parseItem = (line: string): HistoryEntry | undefined => {
+  const parts = itemParts(line);
+  if (parts === undefined) return undefined;
+  const { day, text, rest } = parts;
   const fields = new Map([...rest.matchAll(FIELD)].map((found) => [found[1], found[2]?.trim()]));
   const required = requiredOf(fields);
   if (required === undefined) return undefined;
@@ -185,6 +194,48 @@ export const parseHistory = (body: string): readonly HistoryLine[] => {
       const entry = parseItem(line);
       return entry === undefined ? { kind: "unreadable", line } : { kind: "entry", entry };
     });
+};
+
+const manualTextAt = (body: string, entryId: string) => {
+  if (!validRetentionEntryId(entryId)) return undefined;
+  const lines = linesOf(body);
+  const section = sectionOf(lines);
+  if (section === undefined) return undefined;
+  let offset = lines.slice(0, section.start + 1).join("\n").length + 1;
+  const matches = lines.slice(section.start + 1, section.end).flatMap((line) => {
+    const start = offset;
+    offset += line.length + 1;
+    const entry = parseItem(line);
+    return entry?.id === entryId ? [{ line, start, kind: entry.kind }] : [];
+  });
+  const [match] = matches;
+  if (
+    matches.length !== 1 ||
+    match === undefined ||
+    !MANUAL_ENTRY_KINDS.some((kind) => kind === match.kind)
+  )
+    return undefined;
+  const parts = itemParts(match.line);
+  if (parts === undefined) return undefined;
+  return { text: parts.text, start: match.start + parts.day.length + 3 };
+};
+
+/** The exact free-text range of one unambiguous, manually recorded history entry. */
+export const manualHistoryText = (body: string, entryId: string): string | undefined =>
+  manualTextAt(body, entryId)?.text;
+
+/** Replace just the selected text and refuse edits that create an inline field from literal text. */
+export const removeManualHistoryText = (
+  body: string,
+  entryId: string,
+  selection: TextSelection,
+) => {
+  const match = manualTextAt(body, entryId);
+  if (match === undefined) return undefined;
+  const text = removeTextSelection(match.text, selection);
+  if (text === undefined) return undefined;
+  const edited = body.slice(0, match.start) + text + body.slice(match.start + match.text.length);
+  return manualHistoryText(edited, entryId) === text ? edited : undefined;
 };
 
 /**

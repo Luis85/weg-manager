@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NoteStore } from "../../../../src/application/notes";
 import {
@@ -231,6 +232,44 @@ describe("the outbox bundle preview and clipboard (PBI-18)", () => {
     await screen.click(screen.button("Verwerfen"));
     await screen.until(() => expect(screen.q("outbox-bundle-form")).toBeUndefined());
     await screen.until(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("replaces removed attachment names with a neutral marker in an open bundle (PBI-27)", async () => {
+    const screen = await openOutbox();
+    const bundle = await screen.runtime.runPromise(
+      NoteStore.use((store) =>
+        store.create({
+          folder: "WEG Manager/Nachrichtenbündel",
+          name: "Lokaler Entwurf",
+          frontmatter: {
+            schema: "weg-manager.message-bundle/v1",
+            id: "message-bundle-00000000-0000-4000-8000-000000000099",
+            title: "Lokaler Entwurf",
+            community_id: AW,
+            recipient_id: MANAGER,
+            draft_ids: [draft(1, AW, MANAGER, TASKS[0]).id],
+            matter_ids: [matterId(1)],
+            language: "de",
+            attachment_paths: [ORIGINALS[0]],
+          },
+          body: "Bitte um Rückmeldung.",
+        }),
+      ),
+    );
+    await screen.until(() => expect(screen.q("outbox-bundle-open")).toBeDefined());
+    await screen.click(screen.q("outbox-bundle-open"));
+    await screen.until(() => expect(screen.text("outbox-bundle")).toContain("Dach.pdf"));
+
+    await screen.runtime.runPromise(
+      NoteStore.use((store) =>
+        store.update(bundle.path, () =>
+          Result.succeed({ set: { removed_attachment_count: 1 }, remove: ["attachment_paths"] }),
+        ),
+      ),
+    );
+    await screen.until(() => expect(screen.text("removed-attachments")).toBe("1 Anlage entfernt"));
+    expect(screen.text("outbox-bundle")).not.toContain("Dach.pdf");
+    expect(screen.q("outbox-bundle-copy-attachments")).toBeUndefined();
   });
 });
 

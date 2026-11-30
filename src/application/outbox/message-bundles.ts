@@ -1,6 +1,7 @@
 import { Context, Effect, Equal, Layer, Result, Semaphore } from "effect";
 import { parseRecordId, type RecordValues } from "../../domain/notes";
 import { messageBundleAttachmentText, messageBundleType } from "../../domain/outbox";
+import { withOriginalRetentionPermit } from "../matters";
 import { defineRecords, noteSnapshot, NoteStore, type Note, type RecordRow } from "../notes";
 import { Clipboard } from "../shell";
 import { withDecisionCardPermit } from "../week";
@@ -129,7 +130,7 @@ export const createMessageBundle = (preview: MessageBundlePreview, paths: readon
         }),
       ),
     ),
-  );
+  ).pipe(withOriginalRetentionPermit);
 
 const findSavedBundle = (bundle: MessageBundle) =>
   Effect.gen(function* () {
@@ -279,4 +280,4 @@ export const copyMessageBundleAttachments = (
       }
       return yield* clipboardText(messageBundleAttachmentText(selectedPaths));
     }),
-  );
+  ).pipe(withOriginalRetentionPermit);

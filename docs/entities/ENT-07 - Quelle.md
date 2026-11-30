@@ -51,6 +51,8 @@ Belegt Vorgänge, Verlaufseinträge, Termine, Empfehlungen und Bewertungen. Kann
 
 ## Datenschutz
 
+[[PBI-27 - Unnötige private Inhalte entfernen]] hält die bewusste Aufbewahrungsentscheidung für ausgewählten Quelltext oder ein Original an der Quelle fest. Der Vermerk enthält eine Grundkategorie und den Zeitpunkt. Die Quellennotiz behält ihre Kennung ([[DV-05 - Quelle v1]]).
+
 Nachrichten und Protokolle können Daten anderer Eigentümer enthalten. Solche Quellen sind vertraulich und gehen nur nach Prüfung in eine Ausgabe. Die Nachrichtenreferenz ist eine Kennung, kein Inhalt.
 
 ## Abweichungen vom WCS

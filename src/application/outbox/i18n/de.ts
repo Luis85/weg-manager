@@ -22,6 +22,7 @@ export const outboxDe: OutboxCatalog = {
   attachments: "Anlagenliste",
   originalPaths: "Pfade der ausgewählten Originale",
   noAttachments: "Keine Anlagen ausgewählt.",
+  removedAttachments: (count) => (count === 1 ? "1 Anlage entfernt" : `${count} Anlagen entfernt`),
   disclosureTitle: "Dateien für die externe Anlagenliste",
   disclosureLoading: "Einstufungen der Anlagen werden geprüft …",
   disclosureUnavailable: "Die Anlagenliste kann derzeit nicht zur Weitergabe geprüft werden.",

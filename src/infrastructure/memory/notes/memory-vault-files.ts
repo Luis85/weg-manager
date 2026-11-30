@@ -4,6 +4,8 @@ import {
   LocalFiles,
   NoteNotFoundError,
   VaultFiles,
+  sha256,
+  type OriginalBacklink,
   type PickedFile,
 } from "../../../application/notes";
 import { planNewFile } from "../../../application/notes/adapter";
@@ -23,6 +25,8 @@ const parentOf = (path: string) => {
 export const memoryVaultFiles = () => {
   const files = new Map<string, Uint8Array>();
   const opened: string[] = [];
+  const trash = new Map<string, Uint8Array>();
+  const backlinks = new Map<string, OriginalBacklink[]>();
   const siblingsOf = (folder: string) => {
     const children = new Set<string>();
     for (const path of files.keys()) {
@@ -45,6 +49,17 @@ export const memoryVaultFiles = () => {
         if (files.has(exact)) return exact;
         const named = [...files.keys()].filter((path) => path.endsWith(`/${exact}`));
         return named.length === 1 ? named[0] : undefined;
+      }),
+    originalBacklinks: (path) => Effect.sync(() => [...(backlinks.get(normalizePath(path)) ?? [])]),
+    trashOriginal: (path, digest) =>
+      Effect.gen(function* () {
+        const canonical = normalizePath(path);
+        const original = files.get(canonical);
+        if (/\.md$/i.test(canonical) || original === undefined) return false;
+        if ((yield* sha256(original)) !== digest || files.get(canonical) !== original) return false;
+        files.delete(canonical);
+        trash.set(canonical, original);
+        return true;
       }),
     freePath: (folder, name, planned) =>
       Effect.map(plan(folder, name, planned), ({ path }) => path),
@@ -75,6 +90,11 @@ export const memoryVaultFiles = () => {
     bytes: (path: string) => files.get(normalizePath(path)),
     paths: () => [...files.keys()].toSorted(),
     opened: () => [...opened],
+    trashed: () => [...trash.keys()].toSorted(),
+    seedReference: (path: string, reference: OriginalBacklink) => {
+      const canonical = normalizePath(path);
+      backlinks.set(canonical, [...(backlinks.get(canonical) ?? []), reference]);
+    },
   };
 };
 

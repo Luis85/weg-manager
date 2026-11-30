@@ -1,15 +1,40 @@
 import { Effect, Layer, Result } from "effect";
-import { Platform, normalizePath, type App } from "obsidian";
+import { Platform, normalizePath, type App, type TFile } from "obsidian";
 import {
   LocalFileRemoveError,
   LocalFiles,
   NoteNotFoundError,
   VaultFiles,
+  sha256,
   type PickedFile,
 } from "../../../application/notes";
-import { planNewFile, writeCommand } from "../../../application/notes/adapter";
+import { planNewFile, trashCommand, writeCommand } from "../../../application/notes/adapter";
 import { VaultReadError } from "../../../application/shell";
+import { originalBacklinks } from "./original-backlinks";
 import { openInTab, vaultTree } from "./vault-tree";
+
+const readBinary = (app: App, file: TFile) =>
+  Effect.tryPromise({
+    try: async () => new Uint8Array(await app.vault.readBinary(file)),
+    catch: (cause) => new VaultReadError({ cause }),
+  });
+
+const localTrash = (app: App, trashed: WeakSet<TFile>) => (path: string, digest: string) =>
+  Effect.gen(function* () {
+    const canonical = normalizePath(path);
+    const file = app.vault.getFileByPath(canonical);
+    if (file === null || file.extension.toLowerCase() === "md") return false;
+    if (trashed.has(file)) return false;
+    const { mtime, size } = file.stat;
+    const currentDigest = yield* Effect.flatMap(readBinary(app, file), sha256);
+    if (currentDigest !== digest || file.stat.mtime !== mtime || file.stat.size !== size)
+      return false;
+    if (app.vault.getFileByPath(canonical) !== file) return false;
+    // This command explicitly moves to recoverable local trash, independent of the Delete setting.
+    yield* trashCommand(() => app.vault.adapter.trashLocal(canonical));
+    trashed.add(file);
+    return true;
+  });
 
 /**
  * The `VaultFiles` on Obsidian (ADR 0007, amendment 26.11.2026): adds a file only through
@@ -18,10 +43,13 @@ import { openInTab, vaultTree } from "./vault-tree";
  */
 export const vaultFilesLayer = (app: App): Layer.Layer<VaultFiles> => {
   const { vault } = app;
+  const trashed = new WeakSet<TFile>();
+  // The adapter moves the bytes before the vault watcher retires the old file object.
+  const active = (file: TFile | null) => (file !== null && !trashed.has(file) ? file : null);
   const { siblingsOf, foldersIn } = vaultTree(vault);
   const plan = (folder: string, name: string, planned: readonly string[] = []) =>
     planNewFile(folder, name, normalizePath, siblingsOf, foldersIn, planned);
-  const fileAt = (path: string) => vault.getFileByPath(normalizePath(path));
+  const fileAt = (path: string) => active(vault.getFileByPath(normalizePath(path)));
 
   return Layer.succeed(VaultFiles)({
     exists: (path) => Effect.sync(() => fileAt(path) !== null),
@@ -29,15 +57,14 @@ export const vaultFilesLayer = (app: App): Layer.Layer<VaultFiles> => {
       Effect.suspend(() => {
         const file = fileAt(path);
         if (file === null) return Effect.succeed(undefined);
-        return Effect.tryPromise({
-          try: async () => new Uint8Array(await vault.readBinary(file)),
-          catch: (cause) => new VaultReadError({ cause }),
-        });
+        return readBinary(app, file);
       }),
     resolve: (linkpath, from) =>
       Effect.sync(
-        () => app.metadataCache.getFirstLinkpathDest(linkpath, normalizePath(from))?.path,
+        () => active(app.metadataCache.getFirstLinkpathDest(linkpath, normalizePath(from)))?.path,
       ),
+    originalBacklinks: (path) => originalBacklinks(app, path),
+    trashOriginal: localTrash(app, trashed),
     freePath: (folder, name, planned) =>
       Effect.map(plan(folder, name, planned), ({ path }) => path),
     write: (folder, name, bytes) =>

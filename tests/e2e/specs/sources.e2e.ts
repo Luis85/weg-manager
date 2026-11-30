@@ -17,10 +17,26 @@ const PNG = Buffer.from(
 );
 const OUTSIDE = mkdtempSync(join(tmpdir(), "weg-quellen-"));
 const TARGET = "WEG Manager/Quellen/AW/2026-11-20 Mail Angebot Beleuchtung.png";
+const RENAMED = "WEG Manager/Quellen/AW/Angebot umbenannt.png";
+const SOURCE_NOTE = "WEG Manager/Quellen/Angebot Beleuchtung.md";
+const LOCAL_DRAFT = "WEG Manager/Eigentümerinformationen/Lokale Information.md";
+const EXTERNAL_NOTE = "Belege/Weitere Notiz.md";
 
 /** Whether a file lies at `path` in the vault, note or not. */
 const inVault = (path: string) =>
   browser.executeObsidian(({ app }, file) => app.vault.getFileByPath(file) !== null, path);
+
+const retentionControl = (name: string) => browser.$(ROOT).$(`[data-testid="retention-${name}"]`);
+
+const confirmRemoval = async () => {
+  await retentionControl("decision").selectByAttribute("value", "remove");
+  await retentionControl("reason").selectByAttribute("value", "unnecessary");
+  await retentionControl("confirmation").click();
+  await retentionControl("save").click();
+  await expect(retentionControl("save")).not.toExist();
+};
+
+const sourceByBody = (body: string) => browser.$(ROOT).$(`p=${body}`).parentElement();
 
 /**
  * PBI-11: a mail with its text and an original picked outside the vault is captured for a matter
@@ -105,7 +121,6 @@ describe("sources", function () {
   });
 
   it("keeps the link when the original is renamed in Obsidian (criterion 3)", async function () {
-    const renamed = "WEG Manager/Quellen/AW/Angebot umbenannt.png";
     await browser.executeObsidian(
       async ({ app }, from, to) => {
         // As with "Automatically update internal links" on; off, the link breaks and the
@@ -118,7 +133,7 @@ describe("sources", function () {
         if (file !== null) await app.fileManager.renameFile(file, to);
       },
       TARGET,
-      renamed,
+      RENAMED,
     );
     // Obsidian writes the updated link in its shortest form, `[[Angebot umbenannt.png]]`.
     await browser.waitUntil(async () =>
@@ -128,9 +143,79 @@ describe("sources", function () {
     );
     const root = browser.$(ROOT);
     await expect(root.$("[data-testid=matter-sources]")).toHaveText(
-      expect.stringContaining(renamed),
+      expect.stringContaining(RENAMED),
     );
     await expect(root.$("[data-testid=source-missing]")).not.toExist();
+  });
+
+  it("blocks removal while another Markdown note embeds the original (PBI-27)", async function () {
+    await writeNote(EXTERNAL_NOTE, `![[${RENAMED}]]\n`);
+    await sourceByBody("Anbei das Angebot.")
+      .$("[data-testid=source-original-retention-open]")
+      .click();
+    await expect(retentionControl("references")).toHaveText(expect.stringContaining(EXTERNAL_NOTE));
+    await expect(retentionControl("blocked")).toBeDisplayed();
+    expect(await inVault(RENAMED)).toBe(true);
+    await browser.keys("Escape");
+    await expect(retentionControl("save")).not.toExist();
+    await writeNote(EXTERNAL_NOTE, "Ohne Anlage.\n");
+    await browser.waitUntil(() =>
+      browser.executeObsidian(({ app }, path) => {
+        const file = app.vault.getFileByPath(path);
+        const cached = file === null ? undefined : app.metadataCache.getFileCache(file);
+        return cached !== undefined && cached !== null && (cached.embeds ?? []).length === 0;
+      }, EXTERNAL_NOTE),
+    );
+  });
+
+  it("removes selected text and moves only the confirmed original to local trash (PBI-27)", async function () {
+    const root = browser.$(ROOT);
+    await sourceByBody("Anbei das Angebot.").$("[data-testid=source-text-retention-open]").click();
+    await root.$("[data-testid=private-content-text]").waitForDisplayed();
+    await browser.execute(() => {
+      const area = document.querySelector<HTMLTextAreaElement>(
+        "[data-testid=private-content-text]",
+      );
+      if (area === null) throw new Error("The source text preview is missing.");
+      area.setSelectionRange(6, 10);
+      area.dispatchEvent(new Event("select", { bubbles: true }));
+    });
+    await confirmRemoval();
+    await sourceByBody("Anbei Angebot.").waitForDisplayed();
+    expect(await fileText(SOURCE_NOTE)).toContain("retention_history:");
+
+    await writeNote(
+      LOCAL_DRAFT,
+      lines(
+        "---",
+        "schema: weg-manager.owner-information/v1",
+        "id: owner-information-00000000-0000-4000-8000-000000000001",
+        `community_id: ${AW.id}`,
+        "title: Lokale Information",
+        "text_de: Eigener Entwurf bleibt erhalten.",
+        `attachment_paths: ["${RENAMED}"]`,
+        "---",
+      ),
+    );
+    await sourceByBody("Anbei Angebot.").$("[data-testid=source-original-retention-open]").click();
+    await expect(retentionControl("references")).toHaveText(
+      expect.stringContaining("Lokale Information"),
+    );
+    await confirmRemoval();
+    await browser.waitUntil(() => inVault(RENAMED).then((present) => !present));
+    await browser.waitUntil(() =>
+      browser.executeObsidian(({ app }) =>
+        app.vault.adapter.exists(".trash/Angebot umbenannt.png"),
+      ),
+    );
+    const stored = (await fileText(SOURCE_NOTE)) ?? "";
+    expect(stored).not.toContain("Angebot umbenannt.png");
+    expect(stored).toContain("Anbei Angebot.");
+    const draft = (await fileText(LOCAL_DRAFT)) ?? "";
+    expect(draft).toContain("removed_attachment_count: 1");
+    expect(draft).toContain("Eigener Entwurf bleibt erhalten.");
+    expect(draft).not.toContain(RENAMED);
+    expect(await inVault(TARGET.replace(".png", " (2).png"))).toBe(true);
   });
 
   it("logged no error or warning from the plugin and no uncaught error", async function () {

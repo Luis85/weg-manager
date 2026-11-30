@@ -7,6 +7,7 @@ import {
   type BundleLanguage,
   type OwnerInformationInput,
 } from "../../domain/outbox";
+import { withOriginalRetentionPermit } from "../matters";
 import { NoteStore, sha256, VaultFiles } from "../notes";
 import { Clipboard } from "../shell";
 import {
@@ -168,7 +169,7 @@ export const copyOwnerInformation = (
   withApprovedOwnerInformation(owner, expected, (preview) => {
     const text = preview.content[textKey(language)];
     return Clipboard.use((clipboard) => Effect.as(clipboard.write(text), text));
-  });
+  }).pipe(withOriginalRetentionPermit);
 
 /** Opens the currently selected original from the reviewed scope for visual inspection. */
 export const openOwnerInformationAttachment = (

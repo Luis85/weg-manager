@@ -37,7 +37,9 @@ export {
   appendEntry,
   correctedIds,
   formatEntry,
+  manualHistoryText,
   parseHistory,
+  removeManualHistoryText,
   validateEntry,
   validateStatusChange,
   type EntryIssue,
@@ -47,6 +49,7 @@ export {
   type ManualEntryKind,
   type StatusChangeIssue,
 } from "./history";
+export { removeTextSelection, selectionText, type TextSelection } from "./private-text-removal";
 export { promiseAge, validateDueChange, type DueChangeIssue } from "./rules";
 export {
   mergeConflicts,
@@ -99,6 +102,14 @@ export {
   type SourceClassificationInput,
   type SourceClassificationTarget,
 } from "./source-classification";
+export {
+  RETENTION_REASONS,
+  parseRetentionHistory,
+  validRetentionEntryId,
+  validateRetentionDecision,
+  type RetentionDecision,
+  type RetentionReason,
+} from "./retention";
 export {
   MatterUrgencyIssue,
   canSetMatterUrgency,

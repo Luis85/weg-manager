@@ -1,6 +1,7 @@
 import type { MattersCatalog } from "./catalog";
 import { lineIssues } from "./line-issues";
 import { reactionsDe } from "./reactions";
+import { privateContentDe } from "./private-content";
 import { sourcesDe } from "./sources-de";
 import { todosDe } from "./todos-de";
 
@@ -11,6 +12,7 @@ const oneLine = (label: string, max: number) =>
 export const mattersDe: MattersCatalog = {
   route: "Vorgänge",
   reactions: reactionsDe,
+  privateContent: privateContentDe,
   screen: {
     title: "Vorgänge",
     intro: (folder) => `Jeder Vorgang ist eine Notiz im Ordner „${folder}“.`,

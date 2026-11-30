@@ -8,6 +8,7 @@ import {
   type DispatchInput,
   type DispatchOrigin,
 } from "../../domain/outbox";
+import { withOriginalRetentionPermit } from "../matters";
 import { NoteStore, type Note } from "../notes";
 import { today } from "../shell";
 import { withDispatchSource, type DispatchPreview } from "./dispatch-preview";
@@ -204,4 +205,4 @@ export const recordDispatch = (preview: DispatchPreview, input: DispatchInput) =
         );
       }),
     ),
-  );
+  ).pipe(withOriginalRetentionPermit);

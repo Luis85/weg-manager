@@ -22,8 +22,18 @@ export const outboxDe: OutboxCatalog = {
   attachments: "Anlagenliste",
   originalPaths: "Pfade der ausgewählten Originale",
   noAttachments: "Keine Anlagen ausgewählt.",
+  disclosureTitle: "Dateien für die externe Anlagenliste",
+  disclosureLoading: "Einstufungen der Anlagen werden geprüft …",
+  disclosureUnavailable: "Die Anlagenliste kann derzeit nicht zur Weitergabe geprüft werden.",
+  noEligibleAttachments: "Keine zulässigen Dateinamen zum Kopieren ausgewählt.",
+  disclosureReasons: {
+    unreviewed: "Ungeprüft für die Weitergabe",
+    private: "Private Unterlage · Weitergabe gesperrt",
+    internal: "Interne Bewertung · Weitergabe gesperrt",
+    stale: "Prüfung nicht mehr aktuell oder Original nicht verfügbar",
+  },
   copy: "Nachrichtentext kopieren",
-  copyAttachments: "Anlagenliste kopieren",
+  copyAttachments: "Zulässige Dateinamen kopieren",
   copied: "Nachrichtentext kopiert.",
   attachmentsCopied: "Anlagenliste kopiert.",
   recipient: "Empfänger",
@@ -239,6 +249,10 @@ export const outboxDe: OutboxCatalog = {
     attachment: {
       title: "Anlage nicht verfügbar",
       detail: "Prüfe die Originale der enthaltenen Vorgänge und wähle die Anlagen erneut.",
+    },
+    disclosure: {
+      title: "Anlage zur Weitergabe gesperrt",
+      detail: "Prüfe die Einstufung an der Quelle und wähle die geprüften Sachanlagen erneut.",
     },
     "missing-text": {
       title: "Ein Einzelentwurf enthält keinen Nachrichtentext",

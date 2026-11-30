@@ -22,6 +22,13 @@ export type OutboxCatalog = {
   readonly attachments: string;
   readonly originalPaths: string;
   readonly noAttachments: string;
+  readonly disclosureTitle: string;
+  readonly disclosureLoading: string;
+  readonly disclosureUnavailable: string;
+  readonly noEligibleAttachments: string;
+  readonly disclosureReasons: Readonly<
+    Record<"unreviewed" | "private" | "internal" | "stale", string>
+  >;
   readonly copy: string;
   readonly copyAttachments: string;
   readonly copied: string;
@@ -132,6 +139,9 @@ export type OutboxCatalog = {
     >;
   };
   readonly errors: Readonly<
-    Record<"occasion" | "selection" | "scope" | "stale" | "attachment" | "missing-text", Text>
+    Record<
+      "occasion" | "selection" | "scope" | "stale" | "attachment" | "disclosure" | "missing-text",
+      Text
+    >
   >;
 };

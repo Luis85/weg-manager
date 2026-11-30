@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
+import type { AppError } from "../../../application/errors";
 import {
   copyMessageBundle,
   copyMessageBundleAttachments,
   messageBundleText,
+  readBundleAttachmentDisclosure,
   type Dispatch,
   type MessageBundle,
 } from "../../../application/outbox";
 import { OpenNoteButton } from "../../notes";
 import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
 import type { DispatchIntent } from "../dispatch-intent";
+import BundleAttachmentSelection from "./BundleAttachmentSelection.vue";
 import BundleReview from "./BundleReview.vue";
 import OutboxCopyActions from "./OutboxCopyActions.vue";
 import OutboxDispatchActions from "./OutboxDispatchActions.vue";
@@ -20,6 +23,7 @@ const emit = defineEmits<{ dispatch: [intent: DispatchIntent] }>();
 const t = useMessages().outbox;
 const root = useTemplateRef<HTMLLIElement>("root");
 const read = useQuery(messageBundleText);
+const disclosure = useQuery(readBundleAttachmentDisclosure);
 const messages = {
   text: useCommand(copyMessageBundle),
   attachments: useCommand(copyMessageBundleAttachments),
@@ -33,6 +37,7 @@ type ReviewedBundle = {
   readonly attachmentPaths: readonly string[];
 };
 const shown = shallowRef<ReviewedBundle>();
+const picked = shallowRef<readonly string[]>([]);
 const copied = shallowRef<CopyPart>();
 const last = shallowRef<CopyPart>();
 const busy = computed(
@@ -42,11 +47,28 @@ const error = computed(() =>
   last.value === undefined ? read.message.value : messages[last.value].message.value,
 );
 const title = computed(() => props.bundle.values.title ?? props.bundle.fileName);
+const attachments = computed(() => disclosure.value.value ?? []);
+const selectedPaths = computed(() =>
+  attachments.value
+    .filter((item) => item.disclosure === undefined && picked.value.includes(item.path))
+    .map(({ path }) => path),
+);
+const readAttachments = async (loaded: ReviewedBundle, keep?: readonly string[]) => {
+  if (loaded.attachmentPaths.length === 0) return;
+  const result = await disclosure.run(loaded.bundle, loaded);
+  if (shown.value !== loaded || result._tag !== "success") return;
+  picked.value = result.value
+    .filter(
+      (item) => item.disclosure === undefined && (keep === undefined || keep.includes(item.path)),
+    )
+    .map(({ path }) => path);
+};
 
 const toggle = async () => {
   if (busy.value) return;
   copied.value = undefined;
   last.value = undefined;
+  picked.value = [];
   if (shown.value !== undefined) {
     shown.value = undefined;
     return;
@@ -54,33 +76,48 @@ const toggle = async () => {
   const { bundle, community, recipient } = props;
   const result = await read.run(bundle);
   if (result._tag === "success") {
-    shown.value = {
+    const loaded = {
       text: result.value,
       attachmentPaths: bundle.values.attachment_paths ?? [],
       bundle,
       community,
       recipient,
     };
+    shown.value = loaded;
+    void readAttachments(loaded);
+  }
+};
+const recover = async (
+  part: CopyPart,
+  failed: AppError,
+  loaded: ReviewedBundle,
+  paths: readonly string[],
+) => {
+  if (failed._tag !== "InvalidMessageBundleError") return;
+  if (failed.reason === "stale") {
+    shown.value = undefined;
+    await nextTick();
+    root.value?.querySelector<HTMLElement>("[data-testid=outbox-bundle-open]")?.focus();
+  } else if (
+    part === "attachments" &&
+    (failed.reason === "attachment" || failed.reason === "disclosure")
+  ) {
+    void readAttachments(loaded, paths);
   }
 };
 const copy = async (part: CopyPart) => {
   const loaded = shown.value;
   if (loaded === undefined || busy.value) return;
+  const paths = selectedPaths.value;
+  if (part === "attachments" && paths.length === 0) return;
   copied.value = undefined;
   last.value = part;
-  const result = await messages[part].run(loaded.bundle, loaded);
-  if (result._tag === "success") {
-    copied.value = part;
-  }
-  if (
-    result._tag === "failure" &&
-    result.error._tag === "InvalidMessageBundleError" &&
-    result.error.reason === "stale"
-  ) {
-    shown.value = undefined;
-    await nextTick();
-    root.value?.querySelector<HTMLElement>("[data-testid=outbox-bundle-open]")?.focus();
-  }
+  const result =
+    part === "text"
+      ? await messages.text.run(loaded.bundle, loaded)
+      : await messages.attachments.run(loaded.bundle, loaded, paths);
+  if (result._tag === "success") copied.value = part;
+  if (result._tag === "failure") await recover(part, result.error, loaded, paths);
 };
 const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
   const loaded = shown.value;
@@ -128,12 +165,24 @@ const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
       <BundleReview
         :text="shown.text"
         :attachment-paths="shown.attachmentPaths"
+        :external-paths="selectedPaths"
+        :checking="disclosure.pending.value"
         :community="shown.community"
         :recipient="shown.recipient"
         :language="shown.bundle.values.language ?? 'de'"
       />
+      <BundleAttachmentSelection
+        v-if="shown.attachmentPaths.length > 0"
+        :choices="attachments"
+        :selected="selectedPaths"
+        :loading="disclosure.pending.value"
+        :available="disclosure.value.value !== undefined"
+        :message="disclosure.message.value"
+        :busy="busy"
+        @change="picked = $event"
+      />
       <OutboxCopyActions
-        :has-attachments="shown.attachmentPaths.length > 0"
+        :has-attachments="selectedPaths.length > 0"
         :busy="busy"
         :copied="copied"
         @copy="copy"

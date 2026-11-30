@@ -45,6 +45,7 @@ Kann als Original einer Quelle dienen und bewusst als Anlage einer Nachricht ode
 ## Regeln und Lebenszyklus
 
 - Originale werden nicht still überschrieben ([[DF-13 - Historie und kontrollierte Entfernung]]).
+- Der Beirat stuft jedes Original einzeln an seiner Quellennotiz ein. Eine Weitergabeprüfung gilt für die geprüften Dateibytes am aufgelösten Originalpfad ([[DV-05 - Quelle v1]]). Die Ablage oder Verschiebung beschreibt den Ort des Originals.
 - Umbenennung erhält Beziehungen oder erzeugt sichtbaren Reparaturbedarf.
 - Nicht ausgewählte Anlagen werden nicht über weitere Links automatisch mitgegeben ([[DF-10 - Vertraulichkeitsprüfung]]).
 - Kontrollierte Entfernung unnötiger privater Inhalte erhält einen Vermerk ohne deren Wiederholung.

@@ -3,6 +3,7 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import { openSourceFile } from "../../../application/matters";
 import type { MessageBundlePreview } from "../../../application/outbox";
 import { ErrorNotice, useCommand, useMessages } from "../../shell";
+import AttachmentDisclosure from "./AttachmentDisclosure.vue";
 
 const props = defineProps<{
   choices: MessageBundlePreview["attachments"];
@@ -33,16 +34,19 @@ const openOriginal = (path: string) => {
       :key="item.path"
       class="wm:flex wm:flex-wrap wm:items-center wm:justify-between wm:gap-2"
     >
-      <label class="wm:flex wm:min-w-0 wm:items-center wm:gap-2 wm:text-sm">
-        <input
-          type="checkbox"
-          :checked="selected.includes(item.path)"
-          :value="item.path"
-          :data-testid="testId ?? 'outbox-attachment-choice'"
-          @change="toggle(item.path, $event)"
-        />
-        <span class="wm:wrap-anywhere">{{ item.path }}</span>
-      </label>
+      <div class="wm:flex wm:min-w-0 wm:flex-col wm:gap-1">
+        <label class="wm:flex wm:min-w-0 wm:items-center wm:gap-2 wm:text-sm">
+          <input
+            type="checkbox"
+            :checked="selected.includes(item.path)"
+            :value="item.path"
+            :data-testid="testId ?? 'outbox-attachment-choice'"
+            @change="toggle(item.path, $event)"
+          />
+          <span class="wm:wrap-anywhere">{{ item.path }}</span>
+        </label>
+        <AttachmentDisclosure :reason="item.disclosure" />
+      </div>
       <UButton
         type="button"
         size="xs"

@@ -89,6 +89,17 @@ export {
   type SourceKind,
 } from "./source";
 export {
+  SOURCE_CLASSIFICATIONS,
+  SourceClassificationIssue,
+  eventsForSourceTarget,
+  parseSourceClassificationHistory,
+  validateSourceClassification,
+  type SourceClassification,
+  type SourceClassificationEvent,
+  type SourceClassificationInput,
+  type SourceClassificationTarget,
+} from "./source-classification";
+export {
   MatterUrgencyIssue,
   canSetMatterUrgency,
   effectiveMatterUrgency,

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { de } from "../../../../src/application/messages";
 import { AW, matterId, matterNote } from "../../../support/matters/fixture";
-import { closeAll, openMatters, vault } from "../../../support/matters/screen";
+import { choose, closeAll, openMatters, vault } from "../../../support/matters/screen";
 import type { Memory } from "../../../support/communities/screen";
 
 afterEach(closeAll);
@@ -43,6 +43,42 @@ const pickFiles = async (screen: Awaited<ReturnType<typeof withHistory>>, files:
 };
 
 describe("a matter's sources (PBI-11)", () => {
+  it("records a source classification before separate approval and keeps a reasoned correction (PBI-26)", async () => {
+    const screen = await withHistory((notes) =>
+      notes.seed(`${SOURCES}/Angebot.md`, sourceNote(), "Preisrahmen für die Beleuchtung."),
+    );
+    await screen.until(() => expect(screen.q("source-classification-open")).toBeDefined());
+    await screen.click(screen.q("source-classification-open"));
+    await screen.until(() =>
+      expect(screen.text("source-classification-preview")).toContain(
+        "Preisrahmen für die Beleuchtung.",
+      ),
+    );
+    await choose(screen.q("source-classification-kind"), "information");
+    await screen.click(screen.q("source-classification-save"));
+    await screen.until(() =>
+      expect(screen.text("source-classification-state")).toContain("Sachinformation"),
+    );
+    expect(screen.text("source-sharing-state")).toContain("Ungeprüft");
+    await screen.click(screen.q("source-sharing-review"));
+    await screen.until(() => expect(screen.q("source-sharing-confirm")).toBeDefined());
+    await screen.click(screen.q("source-sharing-confirm"));
+    await screen.until(() => expect(screen.text("source-sharing-state")).toContain("Geprüft"));
+
+    await screen.click(screen.q("source-classification-open"));
+    await choose(screen.q("source-classification-kind"), "private");
+    await screen.type("source-classification-reason", "Enthält einen persönlichen Vermerk");
+    await screen.click(screen.q("source-classification-save"));
+    await screen.until(() =>
+      expect(screen.text("source-classification-state")).toContain("Private Unterlage"),
+    );
+    await screen.click(screen.q("source-classification-history-open"));
+    const history = screen.text("source-classification-history");
+    expect(history).toContain("Sachinformation");
+    expect(history).toContain("Private Unterlage");
+    expect(history).toContain("Enthält einen persönlichen Vermerk");
+  });
+
   it("captures a mail with its text and an image, filed by the rule and shown", async () => {
     const screen = await withHistory();
     expect(screen.text("matter-sources")).toContain(t.none);

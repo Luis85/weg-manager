@@ -13,6 +13,8 @@ requirements:
 
 # DV-09 · Dateivertrag Sammelentwurf (`weg-manager.message-bundle/v1`)
 
+Beim Kopieren der Anlagenliste prüft der Postausgang die ausdrücklich gewählten Originale gegen den aktuellen Stand der Quellen und den geprüften Dateiinhalt nach [[DV-05 - Quelle v1]]. Die Vorschau zeigt gesperrte Anlagen mit Grund. Die Kopieraktion übernimmt die gewählte zulässige Teilmenge. Der verfasste Nachrichtentext hat seine eigene Vorschau und Kopieraktion.
+
 Der Beirat prüft den Sammelentwurf im „Postausgang“. Er wählt dafür aktuelle Einzelentwürfe derselben Gemeinschaft für denselben Empfänger aus und benennt ihren gemeinsamen Anlass. Der gespeicherte Sammelentwurf ist eine eigene Markdown-Notiz unter `<Wurzelordner>/Nachrichtenbündel/`.
 
 ## Beispiel

@@ -4,6 +4,7 @@ export { outboxCandidates, outboxCandidatesChanges } from "./candidates";
 export {
   copyMessageBundle,
   copyMessageBundleAttachments,
+  readBundleAttachmentDisclosure,
   createMessageBundle,
   messageBundleList,
   messageBundleListChanges,

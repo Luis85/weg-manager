@@ -15,6 +15,7 @@ export class InvalidMessageBundleError extends Schema.TaggedError<InvalidMessage
       "scope",
       "stale",
       "attachment",
+      "disclosure",
       "missing-text",
     ]),
   },

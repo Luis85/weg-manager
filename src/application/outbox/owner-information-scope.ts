@@ -3,8 +3,8 @@ import { communityType } from "../../domain/communities";
 import { matterType } from "../../domain/matters";
 import type { NoteFields, NoteType } from "../../domain/notes";
 import type { OwnerInformationInput } from "../../domain/outbox";
-import { noteSnapshot, VaultFiles, type NoteSnapshot } from "../notes";
-import { availableAttachments } from "./attachments";
+import { noteSnapshot, sha256, VaultFiles, type NoteSnapshot } from "../notes";
+import { attachmentDisclosure, availableAttachments } from "./attachments";
 import { requireLive } from "./live-records";
 import { invalidOwnerInformation } from "./owner-information-records";
 
@@ -40,7 +40,7 @@ export const ownerInformationAttachments = (communityId: string, matterIds: read
   Effect.gen(function* () {
     if (communityId === "" || matterIds.length === 0) return [];
     const matters = yield* checkedMatters(communityId, matterIds);
-    return yield* availableAttachments(communityId, matterIds, matters);
+    return yield* attachmentDisclosure(communityId, matterIds, matters);
   });
 
 export const checkOwnerInformationScope = ({
@@ -57,15 +57,6 @@ export const checkOwnerInformationScope = ({
       return yield* Effect.fail(invalidOwnerInformation("attachment"));
     }
   });
-
-const toHex = (hash: ArrayBuffer): string =>
-  Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
-
-export const sha256 = (bytes: Uint8Array) =>
-  Effect.map(
-    Effect.promise(() => crypto.subtle.digest("SHA-256", Uint8Array.from(bytes))),
-    toHex,
-  );
 
 /** Read only explicitly linked, scoped originals. The file digests are not exported or copied. */
 export const ownerAttachmentDigests = (content: OwnerInformationInput) =>

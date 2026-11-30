@@ -14,6 +14,7 @@ import {
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
 const ORIGINAL = "WEG Manager/Quellen/Angebot.png";
 const BUNDLE_FOLDER = "WEG Manager/Nachrichtenbündel";
+const SOURCE_PATH = "WEG Manager/Quellen/Angebot.md";
 const DISPATCH_FOLDER = "WEG Manager/Versandnachweise";
 const CORRECTION_FOLDER = "WEG Manager/Versandkorrekturen";
 const PNG =
@@ -125,6 +126,44 @@ const fixtures = (n: number, title: string, body: string) => {
   ] as const;
 };
 
+const reviewOriginalForHandoff = async () => {
+  await openFrameScreen("Vorgänge", "matters-screen");
+  const roof = browser.$(ROOT).$("h3=Dach").parentElement().parentElement();
+  await roof.$("[data-testid=matter-history-toggle]").click();
+  const original = roof.$(
+    `[data-testid=source-classification-target][data-original-path="${ORIGINAL}"]`,
+  );
+  const control = (name: string) => original.$(`[data-testid="source-${name}"]`);
+  await control("classification-open").waitForDisplayed();
+  await control("classification-open").click();
+  await control("classification-kind").selectByAttribute("value", "information");
+  await control("classification-save").click();
+  await control("sharing-review").waitForDisplayed();
+  await control("sharing-review").click();
+  await control("classification-open-original").click();
+  await openView();
+  const confirm = control("sharing-confirm");
+  await confirm.waitForDisplayed();
+  await expect(confirm).not.toHaveAttribute("aria-disabled", "true");
+  await confirm.click();
+  await expect(confirm).not.toExist();
+  await browser.waitUntil(() =>
+    browser.executeObsidian(({ app }, path) => {
+      const file = app.vault.getFileByPath(path);
+      const history: unknown =
+        file === null
+          ? undefined
+          : app.metadataCache.getFileCache(file)?.frontmatter?.["classification_history"];
+      return (
+        Array.isArray(history) &&
+        history.some(
+          (entry: unknown) => typeof entry === "string" && entry.includes('"reviewed":true'),
+        )
+      );
+    }, SOURCE_PATH),
+  );
+};
+
 describe("outbox", function () {
   it("reviews and copies a bundle with the selected original and a saved board profile", async function () {
     await installConsoleSpy();
@@ -133,7 +172,7 @@ describe("outbox", function () {
       ...fixtures(1, "Dach", "Bitte prüfe das Angebot."),
       ...fixtures(2, "Tür", "Bitte nenne den Termin."),
       [
-        "WEG Manager/Quellen/Angebot.md",
+        SOURCE_PATH,
         note("source", {
           id: id("source", 1),
           subject: "Angebot",
@@ -193,8 +232,14 @@ describe("outbox", function () {
     );
 
     await field("bundle-open").click();
+    await expect(field("attachment-disclosure")).toBeDisplayed();
+    await expect(field("bundle-copy-attachments")).not.toExist();
     await field("bundle-copy").click();
     await browser.waitUntil(async () => (await copied()).length === 1);
+    await reviewOriginalForHandoff();
+    await openFrameScreen("Postausgang", "outbox-screen");
+    await field("bundle-open").click();
+    await field("bundle-copy-attachments").waitForDisplayed();
     await field("bundle-copy-attachments").click();
     await browser.waitUntil(async () => (await copied()).length === 2);
 

@@ -70,3 +70,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-10 - Vertraulichkeitsprüfung]].
+
+## Kommentare
+
+- 30.11.2026 · Für die Fortsetzung zugrunde gelegte Interviewempfehlungen („fahre fort“).
+  - Quelltext und jedes verknüpfte Original werden einzeln eingestuft. Die Einstufung bleibt an der Quellennotiz nachvollziehbar.
+  - Sachinformation, interne Bewertung und private Unterlage sind getrennte Einstufungen. Die Prüfung für die Weitergabe wird ausdrücklich und getrennt bestätigt. Die Eingangsprüfung im Portal bleibt eine eigene Handlung.
+  - Korrekturen werden an der Quelle mit Zeitpunkt, alter und neuer Einstufung sowie Grund protokolliert.
+  - Der bestehende Postausgang sperrt betroffene Bestandteile bei der Übergabe mit Begründung. Der Beirat kann die Auswahl korrigieren und zulässige Bestandteile übernehmen.
+- 30.11.2026 · Umsetzung zu Kriterien 1–4.
+  - In „Vorgänge“ lassen sich Quelltext und Originale getrennt einstufen, prüfen und mit Begründung korrigieren. Die Quelle zeigt die protokollierten Änderungen. Die Prüfung eines Originals verlangt die Einsicht in die aktuelle Datei. Inhalts- oder Zuordnungsänderungen entwerten eine frühere Freigabe.
+  - Beim Kopieren der Anlagenliste prüft der Postausgang die gewählte Teilmenge erneut. Die Oberfläche erklärt Sperren, etwa bei ungeprüften, internen, privaten oder veralteten Freigaben. Für selbst formulierte Entwürfe gelten die bestehenden Sichtprüfungen. Quelltext wird dabei nicht automatisch eingefügt.
+  - Automatische Erkennung, Löschung und Anonymisierung gehören nicht zu diesem Schnitt. Die Ansicht bezeichnet einen Ordnerwechsel weiterhin als Verschieben.
+  - Die Unit-Tests zu `source-classification` und `message-bundles`, die DOM-Tests zu `sources` und `outbox` sowie `outbox.e2e.ts` decken Einstufung, Freigaben und gesperrte Anlagen ab.

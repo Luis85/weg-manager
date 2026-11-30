@@ -63,3 +63,4 @@ export {
   type UnindexedSnapshot,
 } from "./note-index";
 export { readCurrentNote } from "./current-note";
+export { sha256 } from "./sha256";

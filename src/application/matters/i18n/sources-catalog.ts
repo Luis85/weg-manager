@@ -1,5 +1,6 @@
 import type { SourceFieldIssue, SourceKey, SourceKind } from "../../../domain/matters";
 import type { IssueSentences } from "../../notes";
+import type { SourceClassificationCatalog } from "./source-classification";
 
 type Text = { readonly title: string; readonly detail: string };
 
@@ -13,6 +14,7 @@ export const sourceLineIssues = (oneLine: (label: string, max: number) => string
 
 /** The texts of the sources (PBI-11): the capture dialog and a matter's sources. */
 export type SourcesCatalog = {
+  readonly classification: SourceClassificationCatalog;
   readonly kinds: Readonly<Record<SourceKind, string>>;
   readonly fields: Readonly<Record<SourceKey, string>>;
   readonly missing: Partial<Readonly<Record<SourceKey, string>>>;

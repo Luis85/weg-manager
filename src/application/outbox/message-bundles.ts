@@ -7,7 +7,7 @@ import { withDecisionCardPermit } from "../week";
 import { invalidBundle, readLiveRecord } from "./live-records";
 import { bundlePreviewContent } from "./preview";
 import { appendOutboxSnapshot } from "./snapshot-write";
-import type { MessageBundlePreview } from "./types";
+import type { BundleAttachment, MessageBundlePreview } from "./types";
 
 type BundleFields = typeof messageBundleType.fields;
 type BundleValues = RecordValues<BundleFields>;
@@ -167,7 +167,10 @@ export type BundleReview = {
   readonly attachmentPaths: readonly string[];
 };
 
-const verifyHandoff = (values: MessageBundle["values"], paths: readonly string[]) =>
+const verifyHandoff = (
+  values: MessageBundle["values"],
+  originals: Parameters<typeof bundlePreviewContent>[1],
+) =>
   Effect.gen(function* () {
     const { title, community_id, recipient_id, draft_ids, matter_ids, language } = values;
     if (
@@ -178,17 +181,19 @@ const verifyHandoff = (values: MessageBundle["values"], paths: readonly string[]
     ) {
       return yield* Effect.fail(invalidBundle("scope"));
     }
-    const live = yield* bundlePreviewContent({
-      occasion: title,
-      communityId: community_id,
-      recipientId: recipient_id,
-      draftIds: draft_ids,
-      language,
-    });
+    const live = yield* bundlePreviewContent(
+      {
+        occasion: title,
+        communityId: community_id,
+        recipientId: recipient_id,
+        draftIds: draft_ids,
+        language,
+      },
+      originals,
+    );
     const currentMatters = [...new Set(live.items.flatMap((item) => item.matterIds))];
     if (!Equal.equals(matter_ids, currentMatters))
       return yield* Effect.fail(invalidBundle("scope"));
-    if (!canSelect(live, paths)) return yield* Effect.fail(invalidBundle("attachment"));
     return live;
   });
 
@@ -198,7 +203,11 @@ const sameProvenance = (live: MessageBundle["values"], shown: MessageBundle["val
   Equal.equals(live.draft_ids, shown.draft_ids) &&
   Equal.equals(live.matter_ids, shown.matter_ids);
 
-const approvedBundle = (bundle: MessageBundle, review: BundleReview) =>
+const approvedBundle = (
+  bundle: MessageBundle,
+  review: BundleReview,
+  originals: Parameters<typeof bundlePreviewContent>[1],
+) =>
   Effect.gen(function* () {
     const note = yield* savedBundle(bundle);
     if (!sameProvenance(note.values, bundle.values)) {
@@ -209,7 +218,7 @@ const approvedBundle = (bundle: MessageBundle, review: BundleReview) =>
     if (text !== review.text || !Equal.equals(paths, review.attachmentPaths)) {
       return yield* Effect.fail(invalidBundle("stale"));
     }
-    const live = yield* verifyHandoff(note.values, paths);
+    const live = yield* verifyHandoff(note.values, originals);
     return { note, paths, text, live };
   });
 
@@ -220,16 +229,54 @@ export const withApprovedBundle = <A, E, R>(
   bundle: MessageBundle,
   review: BundleReview,
   use: (approved: ApprovedBundle) => Effect.Effect<A, E, R>,
-) => withDecisionCardPermit(Effect.flatMap(approvedBundle(bundle, review), use));
+) =>
+  withDecisionCardPermit(
+    Effect.gen(function* () {
+      const approved = yield* approvedBundle(bundle, review, "scope");
+      if (!canSelect(approved.live, approved.paths)) {
+        return yield* Effect.fail(invalidBundle("attachment"));
+      }
+      return yield* use(approved);
+    }),
+  );
 
-const copyApproved = (bundle: MessageBundle, review: BundleReview, part: "text" | "attachments") =>
-  withApprovedBundle(bundle, review, ({ paths, text }) => {
-    const content = part === "text" ? text : messageBundleAttachmentText(paths);
-    return Clipboard.use((clipboard) => Effect.as(clipboard.write(content), content));
-  });
+const clipboardText = (content: string) =>
+  Clipboard.use((clipboard) => Effect.as(clipboard.write(content), content));
 
 export const copyMessageBundle = (bundle: MessageBundle, review: BundleReview) =>
-  copyApproved(bundle, review, "text");
+  withDecisionCardPermit(
+    Effect.flatMap(approvedBundle(bundle, review, "none"), ({ text }) => clipboardText(text)),
+  );
 
-export const copyMessageBundleAttachments = (bundle: MessageBundle, review: BundleReview) =>
-  copyApproved(bundle, review, "attachments");
+const missingOriginal = (path: string): BundleAttachment => ({
+  path,
+  name: path.slice(path.lastIndexOf("/") + 1),
+  sourceId: "",
+  disclosure: "stale",
+});
+
+export const readBundleAttachmentDisclosure = (bundle: MessageBundle, review: BundleReview) =>
+  Effect.map(approvedBundle(bundle, review, "disclosure"), ({ paths, live }) =>
+    paths.map((path) => live.attachments.find((row) => row.path === path) ?? missingOriginal(path)),
+  );
+
+export const copyMessageBundleAttachments = (
+  bundle: MessageBundle,
+  review: BundleReview,
+  selectedPaths: readonly string[] = review.attachmentPaths,
+) =>
+  withDecisionCardPermit(
+    Effect.gen(function* () {
+      const { paths, live } = yield* approvedBundle(bundle, review, "disclosure");
+      if (!canSelect(live, selectedPaths) || !selectedPaths.every((path) => paths.includes(path))) {
+        return yield* Effect.fail(invalidBundle("attachment"));
+      }
+      const restricted = live.attachments.some(
+        (row) => selectedPaths.includes(row.path) && row.disclosure !== undefined,
+      );
+      if (selectedPaths.length === 0 || restricted) {
+        return yield* Effect.fail(invalidBundle("disclosure"));
+      }
+      return yield* clipboardText(messageBundleAttachmentText(selectedPaths));
+    }),
+  );

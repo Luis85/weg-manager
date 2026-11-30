@@ -1,12 +1,31 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed } from "vue";
+import { computed, watch } from "vue";
+import { ownerInformationAttachments } from "../../../application/outbox";
 import type { OwnerInformationInput } from "../../../domain/outbox";
-import { useMessages } from "../../shell";
+import { useMessages, useQuery } from "../../shell";
+import AttachmentDisclosure from "./AttachmentDisclosure.vue";
 
 const props = defineProps<{ content: OwnerInformationInput; busy: boolean }>();
 const emit = defineEmits<{ open: [path: string] }>();
 const t = useMessages().outbox;
+const originals = useQuery(ownerInformationAttachments);
+watch(
+  () =>
+    [props.content.community_id, props.content.matter_ids, props.content.attachment_paths] as const,
+  ([community, matterIds, paths]) => {
+    if (paths.length > 0) void originals.run(community, matterIds);
+  },
+  { immediate: true },
+);
+const reasons = computed(
+  () =>
+    new Map(
+      originals.value.value?.map(({ path, disclosure }) => [path, disclosure] as const) ?? [],
+    ),
+);
+const disclosure = (path: string) =>
+  originals.pending.value ? undefined : reasons.value.has(path) ? reasons.value.get(path) : "stale";
 const facts = computed(() => [
   { label: t.owner.facts, value: props.content.facts },
   { label: t.owner.deadlines, value: props.content.deadlines },
@@ -29,7 +48,10 @@ const facts = computed(() => [
         :key="path"
         class="wm:flex wm:flex-wrap wm:items-center wm:gap-2"
       >
-        <span class="wm:wrap-anywhere">{{ path }}</span>
+        <div class="wm:flex wm:flex-col wm:gap-1">
+          <span class="wm:wrap-anywhere">{{ path }}</span>
+          <AttachmentDisclosure :reason="disclosure(path)" />
+        </div>
         <UButton
           type="button"
           size="xs"

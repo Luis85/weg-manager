@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NoteStore } from "../../../../src/application/notes";
+import {
+  classifySourceContent,
+  confirmSourceClassification,
+  readSourceClassification,
+  sourceList,
+} from "../../../../src/application/matters";
 import { openRoute } from "../../../support/communities/screen";
 import {
   AW,
@@ -116,7 +122,7 @@ const begin = async (screen: Screen) => {
 const raw = (screen: Screen, id: string) => screen.q(id)?.textContent ?? "";
 
 describe("the outbox bundle preview and clipboard (PBI-18)", () => {
-  it("groups candidates, saves selected drafts with scoped original files, and copies exactly the saved preview", async () => {
+  it("keeps an unreviewed original internal and copies the authored text independently", async () => {
     const screen = await openOutbox();
     await begin(screen);
     expect(screen.all("outbox-draft-choice")).toHaveLength(2);
@@ -138,7 +144,8 @@ describe("the outbox bundle preview and clipboard (PBI-18)", () => {
     await screen.click(screen.q("outbox-original-open"));
     expect(screen.files.opened()).toEqual([ORIGINALS[0]]);
     await screen.click(attachments[0]);
-    expect(raw(screen, "outbox-bundle-preview-attachments")).toBe("Dach.pdf");
+    expect(screen.q("outbox-bundle-preview-attachments")).toBeUndefined();
+    expect(screen.text("outbox-attachment-disclosure")).toContain("Ungeprüft");
     expect(screen.text("outbox-original-paths")).toContain(ORIGINALS[0]);
     await screen.click(screen.q("outbox-bundle-save"));
 
@@ -159,14 +166,17 @@ describe("the outbox bundle preview and clipboard (PBI-18)", () => {
 
     await screen.click(screen.q("outbox-bundle-open"));
     await screen.until(() => expect(screen.q("outbox-bundle-copy")).toBeDefined());
+    await screen.until(() =>
+      expect(screen.text("outbox-attachment-disclosure")).toContain("Ungeprüft"),
+    );
+    expect(screen.q("outbox-bundle-copy-attachments")).toBeUndefined();
     const shown = raw(screen, "outbox-bundle-preview-body");
     await screen.click(screen.q("outbox-bundle-copy"));
-    await screen.click(screen.q("outbox-bundle-copy-attachments"));
-    expect(screen.clipboard.writes()).toEqual([shown, "Dach.pdf"]);
+    expect(screen.clipboard.writes()).toEqual([shown]);
 
     screen.notes.seed(bundle.path, bundle.frontmatter, "Später bearbeiteter Text.");
     await screen.click(screen.q("outbox-bundle-copy"));
-    expect(screen.clipboard.writes()).toHaveLength(2);
+    expect(screen.clipboard.writes()).toHaveLength(1);
     expect(screen.text("outbox-bundle")).toContain("Vorschau ist überholt");
     await screen.click(screen.q("outbox-bundle-open"));
     await screen.until(() =>
@@ -174,6 +184,42 @@ describe("the outbox bundle preview and clipboard (PBI-18)", () => {
     );
     await screen.click(screen.q("outbox-bundle-copy"));
     expect(screen.clipboard.writes().at(-1)).toBe(raw(screen, "outbox-bundle-preview-body"));
+  });
+
+  it("copies only the selected approved names from a bundle with mixed disclosures", async () => {
+    const screen = await openOutbox();
+    const list = await screen.runtime.runPromise(sourceList);
+    const source = list.records.find(({ values }) => values.subject === TASKS[0]);
+    if (source === undefined) throw new Error("Source fixture is missing");
+    const original = async () => {
+      const projection = await screen.runtime.runPromise(readSourceClassification(source));
+      const [item] = projection.originals;
+      if (item === undefined) throw new Error("Original fixture is missing");
+      return item;
+    };
+    await screen.runtime.runPromise(
+      classifySourceContent(source, await original(), {
+        classification: "information",
+        reason: "",
+      }),
+    );
+    await screen.runtime.runPromise(confirmSourceClassification(source, await original()));
+
+    await begin(screen);
+    await screen.type("outbox-occasion", "Beide Rückfragen");
+    await screen.click(screen.q("outbox-bundle-render-preview"));
+    await screen.until(() => expect(screen.all("outbox-attachment-choice")).toHaveLength(2));
+    const [one, two] = screen.all("outbox-attachment-choice");
+    await screen.click(one);
+    await screen.click(two);
+    await screen.click(screen.q("outbox-bundle-save"));
+    await screen.until(() => expect(screen.q("outbox-bundle-open")).toBeDefined());
+    await screen.click(screen.q("outbox-bundle-open"));
+    await screen.until(() => expect(screen.all("outbox-attachment-copy-choice")).toHaveLength(1));
+    expect(screen.input("outbox-attachment-copy-choice").value).toBe(ORIGINALS[0]);
+    expect(screen.text("outbox-attachment-disclosure")).toContain("Ungeprüft");
+    await screen.click(screen.q("outbox-bundle-copy-attachments"));
+    expect(screen.clipboard.writes()).toEqual(["Dach.pdf"]);
   });
 
   it("returns focus to the suggestion and protects a changed preview before closing", async () => {

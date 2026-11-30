@@ -278,6 +278,12 @@ A reason to highlight a matter in Overview, derived from its due date or explici
 **Portal review** (German: Prüfung eines Portaleingangs):
 The board’s explicit confirmation that it has checked one captured portal source.
 
+**Classification** (German: Einstufung):
+The board’s designation of a source text or original as factual information, an internal assessment or private material.
+
+**Disclosure review** (German: Prüfung für die Weitergabe):
+The board’s explicit check of a specific version of a source text or original before it can be included in an external handoff.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

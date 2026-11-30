@@ -7,7 +7,7 @@ import {
   type BundleLanguage,
   type OwnerInformationInput,
 } from "../../domain/outbox";
-import { NoteStore, VaultFiles } from "../notes";
+import { NoteStore, sha256, VaultFiles } from "../notes";
 import { Clipboard } from "../shell";
 import {
   authoredOwnerIssues,
@@ -18,11 +18,7 @@ import {
   type OwnerInformation,
   type SavedOwnerInformation,
 } from "./owner-information-records";
-import {
-  checkOwnerInformationScope,
-  ownerAttachmentDigests,
-  sha256,
-} from "./owner-information-scope";
+import { checkOwnerInformationScope, ownerAttachmentDigests } from "./owner-information-scope";
 
 export type OwnerInformationPreview = {
   readonly content: OwnerInformationInput;

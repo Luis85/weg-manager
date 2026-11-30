@@ -51,6 +51,7 @@ Reihenfolge beim Anlegen wie in der Tabelle.
 | `message_ref` | Text, optional | Kennung der Nachricht in einem beliebigen Postfach, eine Zeile. | `<abc@example.org>` |
 | `link` | Text, optional | Eine Webadresse (`http://`, `https://`, als Link gezeigt) oder ein Pfad im Vault, eine Zeile. | |
 | `files` | Liste, optional | Je Original ein Wikilink auf die Datei im Vault. Obsidian hält ihn beim Umbenennen aktuell, wenn „Interne Links automatisch aktualisieren“ an ist, und schreibt ihn dann in der kürzesten Form (`[[Angebot.pdf]]`). | |
+| `portal_reviewed_on` | Datum, optional | Lokaler Kalendertag der letzten ausdrücklich bestätigten Prüfung dieser erfassten Portalquelle. | `2026-11-30` |
 
 ## Originale
 
@@ -73,6 +74,7 @@ Reihenfolge beim Anlegen wie in der Tabelle.
 ## Was das Plugin schreibt
 
 - Beim Anlegen: `schema`, `id` und die Felder in der Reihenfolge der Tabelle, nur die mit Wert, dann den Text. Einen Mail-Connector braucht es nicht; das Plugin behauptet nie, ein Postfach vollständig zu kennen ([[DF-08 - Quellenabdeckung]]).
+- „Lage“ zeigt den erfassten Portaltext zur Prüfung. Bei ausdrücklicher Bestätigung prüft das Plugin Quelle und Text im selben Schreibvorgang und setzt `portal_reviewed_on` auf den lokalen Kalendertag. Die Prüfung und die Zuordnung zum Vorgang sind getrennte Handlungen. Wer den erfassten Eingang außerhalb des Plugins ersetzt, kann das Prüfdatum für die erneute Prüfung entfernen ([[PBI-24 - Zwischendurch Dringlichkeit prüfen]]).
 - Beim Speichern nur die geänderten Felder wie bei [[DV-01 - Gemeinschaft v1]]. Unbekannte Schlüssel, Kommentare, Zeilenenden und der Text bleiben.
 
 ## Probleme

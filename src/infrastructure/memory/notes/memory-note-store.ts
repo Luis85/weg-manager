@@ -166,7 +166,7 @@ export const memoryNoteStore = () => {
           return Result.fail(new NoteUnreadableError({ cause: madeUp("broken YAML") }));
         }
         const frontmatter = current.frontmatter;
-        const decided = asDefect(() => change(copyFrontmatter(frontmatter)));
+        const decided = asDefect(() => change(copyFrontmatter(frontmatter), current.body));
         if (Result.isFailure(decided)) return Result.fail(decided.failure);
         const next = { ...copyFrontmatter(current.frontmatter) };
         applyPatch(next, decided.success);

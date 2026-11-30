@@ -373,6 +373,7 @@ describe("the app frame", () => {
     closes.push(mountApp(root, runtime));
     await settle();
     expect(navButtons(root).map((button) => button.textContent.trim())).toEqual([
+      "Lage",
       "Woche",
       "Vorgänge",
       "Postausgang",
@@ -380,6 +381,7 @@ describe("the app frame", () => {
       "Einstellungen",
     ]);
     expect(navButtons(root).map((button) => button.getAttribute("aria-current"))).toEqual([
+      null,
       null,
       null,
       null,
@@ -425,6 +427,7 @@ describe("the app frame", () => {
     closes.push(mountApp(root, runtime));
     await settle();
     expect(navButtons(root).map((button) => button.textContent.trim())).toEqual([
+      "Overview",
       "Week",
       "Matters",
       "Outbox",

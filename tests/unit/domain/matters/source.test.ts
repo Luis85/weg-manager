@@ -42,6 +42,7 @@ describe("the source note type (weg-manager.source/v1)", () => {
       "message_ref",
       "link",
       "files",
+      "portal_reviewed_on",
     ]);
     expect(SOURCE_KINDS).toEqual([
       "mail",

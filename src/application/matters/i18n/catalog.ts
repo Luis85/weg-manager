@@ -177,5 +177,7 @@ export type MattersCatalog = {
     readonly invalidDueChange: Text;
     readonly invalidSplit: Text;
     readonly invalidMerge: Text;
+    readonly invalidUrgency: Readonly<Record<"field" | "scope" | "stale", Text>>;
+    readonly invalidPortalReview: Readonly<Record<"scope" | "stale", Text>>;
   };
 };

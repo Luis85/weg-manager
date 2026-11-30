@@ -43,6 +43,7 @@ Kann Schwerpunkte mehrerer Gemeinschaften enthalten, wenn ihre Zugehörigkeit er
 - Die Übergabe ändert weder fachliche Fristen noch Bearbeitungsstände unbemerkt.
 - Neue dringende Verlaufseinträge werden durch alte Schwerpunkte nicht verdrängt ([[DF-09 - Begrenzte Auswahl und Dringlichkeit]]).
 - Die jüngste bestätigte Übergabe ist der Start des nächsten Laufs. Ältere Übergaben bleiben erhalten.
+- Bis zur ersten bestätigten Übergabe zeigt „Lage“ die letzten sieben Kalendertage und den Hinweis „Keine bestätigte Übergabe“ ([[PBI-24 - Zwischendurch Dringlichkeit prüfen]]).
 
 ## Datenschutz
 

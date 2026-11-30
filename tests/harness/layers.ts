@@ -73,8 +73,50 @@ const TIEFGARAGE = community(102, TIEFGARAGE_VALUES);
 
 type Memory = ReturnType<typeof memoryNoteStore>;
 
+const seedOverviewExample = (notes: Memory, day: string) => {
+  const manager = "contact-00000000-0000-4000-8000-0000000000c9";
+  const matter = "matter-00000000-0000-4000-8000-000000000001";
+  notes.seed("WEG Manager/Kontakte/Verwaltung.md", {
+    schema: "weg-manager.contact/v1",
+    id: manager,
+    name: "Verwaltung",
+    kind: "company",
+    roles: [`${AHORNWEG.id}:manager`],
+  });
+  notes.seed(
+    "WEG Manager/Vorgänge/Beleuchtung.md",
+    {
+      schema: "weg-manager.matter/v1",
+      id: matter,
+      number: 1,
+      community_id: AHORNWEG.id,
+      kind: "manager_promise",
+      topic: "Beleuchtung",
+      outcome: "Treppenhausleuchte ersetzen",
+      responsible_id: manager,
+      due_on: day,
+      due_kind: "promise",
+      due_checked: "confirmed",
+      status: "open",
+      source: "Portal",
+      next_step: "Termin prüfen",
+    },
+    `## Verlauf\n\n- ${day} Termin aus dem Portal erfasst. [kind:: note] [actor:: board] [recorded:: ${day}] [id:: 1b2c3d4e]\n`,
+  );
+  notes.seed("WEG Manager/Quellen/Terminnachricht.md", {
+    schema: "weg-manager.source/v1",
+    id: "source-00000000-0000-4000-8000-000000000002",
+    subject: "Terminnachricht im Portal",
+    kind: "portal",
+    community_id: AHORNWEG.id,
+    matter_ids: [matter],
+    received_on: day,
+    origin: "Verwaltung",
+  });
+};
+
 /** The notes each scenario starts with, as Sync or a person put them into the vault. */
-const seedFor = (scenario: Scenario, notes: Memory) => {
+const seedFor = (scenario: Scenario, notes: Memory, day: string) => {
   const seed = (name: string, frontmatter: Parameters<Memory["seed"]>[1]) =>
     notes.seed(`${HARNESS_FOLDER}/${name}.md`, frontmatter);
   switch (scenario) {
@@ -103,6 +145,7 @@ const seedFor = (scenario: Scenario, notes: Memory) => {
     case "loaded":
       seed("Ahornweg 12", AHORNWEG);
       seed("Tiefgarage Ahornweg", TIEFGARAGE);
+      seedOverviewExample(notes, day);
   }
 };
 
@@ -151,7 +194,8 @@ export const harnessLayer = (
   const write =
     options.writeClipboard ?? (() => Promise.reject(new Error("harness: no clipboard")));
   const memory = memoryNoteStore();
-  seedFor(scenario, memory);
+  const day = localDay(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+  seedFor(scenario, memory, day);
   return appServicesLayer(
     {
       settingsStore: settingsStore(),
@@ -172,8 +216,7 @@ export const harnessLayer = (
       incidents: incidentsLayer,
       logSink: consoleSinkLayer,
       // The browser's day when the page loads; the harness has no view open overnight.
-      today: memoryToday(localDay(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone))
-        .layer,
+      today: memoryToday(day).layer,
       noteStore: failingOnce(scenario).pipe(Layer.provideMerge(memory.layer)),
       idGenerator: sequentialIdGenerator().layer,
       noteOpener: memory.opener,

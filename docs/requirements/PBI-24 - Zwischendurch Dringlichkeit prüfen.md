@@ -74,3 +74,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-08 - Quellenabdeckung]], [[DF-09 - Begrenzte Auswahl und Dringlichkeit]].
+
+## Kommentare
+
+- 30.11.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt.
+  - „Lage“ zeigt neue Verlaufseinträge seit der letzten bestätigten Übergabe. Solange es keine bestätigte Übergabe gibt, zeigt die Ansicht die letzten sieben Kalendertage und den Hinweis „Keine bestätigte Übergabe“.
+  - Der eingestellte Wochentag bestimmt den nächsten Wochenzeitpunkt. Die Ansicht zeigt überfällige Fristen und Fristen bis einschließlich dieses Tages.
+  - Der Beirat ergänzt Dringlichkeit am Vorgang mit einem Grund wie nötiger Unterschrift, akutem Gebäudeproblem, drohenden Kosten oder einem sonstigen Grund. Eine begründete Zurückstufung ändert die Hervorhebung. Die erfasste Frist bleibt in der Ansicht sichtbar.
+  - Der Beirat markiert erfasste Portalquellen ausdrücklich als geprüft. Bis dahin zeigt „Lage“ die offene Quellenprüfung auch bei Quellen, die bereits einem Vorgang zugeordnet sind.
+- 30.11.2026 · Umsetzung des ersten Schnitts.
+  - Kriterium 1: „Lage“ zeigt den nächsten eingestellten Wochenarbeitstag und die Verlaufseinträge der letzten sieben Kalendertage nach Erfassungsdatum. Ein bekannter Ereignistag wird separat gezeigt. Der Hinweis „Keine bestätigte Übergabe“ kennzeichnet den Zeitraum, bis PBI-25 bestätigte Übergaben erfasst.
+  - Kriterien 2 und 4: „Lage“ zeigt die Termine bis einschließlich des Wochenarbeitstags. Der Beirat kann einen Vorgang hervorheben, mit Begründung zurückstufen oder die manuelle Einstufung zurücksetzen. Fristen und Wiedervorlagen sind unterscheidbar. Die erfasste Frist bleibt bei der Zurückstufung sichtbar. Die Wochenarbeit richtet sich weiter nach ihren eigenen Auswahlregeln.
+  - Kriterium 3: Eine erfasste Portalnachricht bleibt auch nach Zuordnung offen, bis der Beirat den angezeigten Text geprüft und dies bestätigt hat. Das Plugin prüft den gespeicherten Text bei der Bestätigung erneut. Fehlende und unlesbare Datengrundlagen erscheinen als Prüfbedarf.
+  - Tests: `tests/unit/domain/overview/overview.test.ts`, `tests/unit/application/overview/overview.test.ts`, `tests/dom/presentation/overview/overview.test.ts` und `tests/e2e/specs/overview.e2e.ts`. Geprüft werden unter anderem der Wochenstichtag, das Sieben-Tage-Fenster, die Gemeinschaftstrennung, die Zurückstufung mit sichtbarer Frist und die Portalprüfung.

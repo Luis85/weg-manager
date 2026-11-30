@@ -14,6 +14,7 @@ export { addHistoryEntry, changeDue, changeStatus, matterHistory } from "./histo
 export { describeMatterIssue, describeSourceIssue, describeTodoIssue } from "./i18n/describe";
 export { mergeMatters, splitMatter } from "./lineage";
 export { readReactionSourceProof, recordReaction, type ReactionSourceProof } from "./reactions";
+export { readPortalReview, reviewPortalSource, setMatterUrgency } from "./overview-actions";
 export { shownName, type Matter } from "./list";
 export { mattersModule } from "./module";
 export { MATTERS } from "./routes";

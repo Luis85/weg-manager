@@ -3,6 +3,7 @@ import { contactsModule } from "./contacts";
 import { mattersModule } from "./matters";
 import { notesModule } from "./notes";
 import { outboxModule } from "./outbox";
+import { overviewModule } from "./overview";
 import { shellModule } from "./shell";
 import { weekModule } from "./week";
 
@@ -23,6 +24,7 @@ export const APP_MODULES = [
   mattersModule,
   weekModule,
   outboxModule,
+  overviewModule,
 ] as const;
 
 /** The manifest of any module of the plugin. */

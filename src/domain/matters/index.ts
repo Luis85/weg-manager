@@ -7,6 +7,7 @@ export {
   TEXT_MAX_LENGTH,
   TOPIC_MAX_LENGTH,
   UNKNOWN_SOURCE,
+  URGENCY_REASONS,
   matterType,
   shownNumber,
   type DueCheck,
@@ -87,6 +88,13 @@ export {
   type SourceKey,
   type SourceKind,
 } from "./source";
+export {
+  MatterUrgencyIssue,
+  canSetMatterUrgency,
+  effectiveMatterUrgency,
+  validateMatterUrgency,
+  type MatterUrgencyInput,
+} from "./urgency";
 export {
   REACTION_KINDS,
   ReactionIssue,

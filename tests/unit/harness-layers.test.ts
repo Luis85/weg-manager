@@ -42,6 +42,18 @@ describe("harnessLayer scenarios", () => {
         Stream.filter(communitySelectionChanges, (next) => next.ready),
       );
       assert.isTrue(Option.getOrThrow(selection).choiceNeeded);
+      const notes = yield* NoteStore.use((store) => store.list);
+      assert.isTrue(
+        notes.some(({ frontmatter }) => frontmatter["schema"] === "weg-manager.matter/v1"),
+      );
+      assert.isTrue(
+        notes.some(
+          ({ frontmatter }) =>
+            frontmatter["schema"] === "weg-manager.source/v1" &&
+            frontmatter["kind"] === "portal" &&
+            frontmatter["portal_reviewed_on"] === undefined,
+        ),
+      );
     }).pipe(Effect.provide(harnessLayer("loaded"))),
   );
 

@@ -34,6 +34,9 @@ export type DueKind = (typeof DUE_KINDS)[number];
 export const DUE_CHECKS = ["confirmed", "proposed", "unknown"] as const;
 export type DueCheck = (typeof DUE_CHECKS)[number];
 
+export const URGENCIES = ["urgent", "deferred"] as const;
+export const URGENCY_REASONS = ["signature", "building_issue", "cost", "other"] as const;
+
 /** The source code of a visible source gap (DV-03). */
 export const UNKNOWN_SOURCE = "unknown";
 
@@ -81,6 +84,12 @@ export const matterType = defineNoteType({
     next_step: required(text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "next-step.invalid" })),
     message_ref: text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "message-ref.invalid" }),
     link: text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "link.invalid" }),
+    urgency: text({ schema: Schema.Literals(URGENCIES), issue: "urgency.invalid" }),
+    urgency_reason: text({
+      schema: Schema.Literals(URGENCY_REASONS),
+      issue: "urgency-reason.invalid",
+    }),
+    urgency_note: text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "urgency-note.invalid" }),
     // Lineage (PBI-06, PBI-07): where a part came from, what a split or merged matter became.
     split_from_id: reference("matter"),
     split_into_ids: references("matter"),

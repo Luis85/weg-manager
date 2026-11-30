@@ -100,16 +100,24 @@ describe("updateNoteText", () => {
 
   it("saves a note that starts with a BOM, and keeps the BOM and CRLF", () => {
     const text = `${BOM}---\r\nschema: x\r\nkind: WEG\r\n---\r\nBody\r\n`;
-    expect(textOf(updateNoteText(text, setting({ kind: "Haus" }), parse))).toBe(
+    const change = vi.fn<FrontmatterChange<never>>(setting({ kind: "Haus" }));
+    expect(textOf(updateNoteText(text, change, parse))).toBe(
       `${BOM}---\r\nschema: x\r\nkind: Haus\r\n---\r\nBody\r\n`,
     );
+    expect(change.mock.calls).toEqual([[{ schema: "x", kind: "WEG" }, "Body\r\n"]]);
   });
 
-  it("hands the change {} for a note without frontmatter or with an empty block", () => {
-    for (const text of ["# Plain\n", "", "---\n---\nbody\n", "---\n# only a comment\n---\n"]) {
+  it("hands the change the exact body and {} without frontmatter or with an empty block", () => {
+    const examples = [
+      ["# Plain\n", "# Plain\n"],
+      ["", ""],
+      ["---\n---\nbody\n", "body\n"],
+      ["---\n# only a comment\n---\n", ""],
+    ] as const;
+    for (const [text, body] of examples) {
       const change = vi.fn<FrontmatterChange<never>>(() => Result.succeed({}));
       expect(textOf(updateNoteText(text, change, parse))).toBe(text);
-      expect(change.mock.calls).toEqual([[{}]]);
+      expect(change.mock.calls).toEqual([[{}, body]]);
     }
   });
 

@@ -64,13 +64,14 @@ export const sourceType = defineNoteType({
     message_ref: text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "message-ref.invalid" }),
     link: text({ schema: lineOfText(TEXT_MAX_LENGTH), issue: "link.invalid" }),
     files: list(),
+    portal_reviewed_on: date(),
   },
   migrations: {},
 });
 
 export type SourceFields = typeof sourceType.fields;
 export type SourceKey = (typeof sourceType.keys)[number];
-export type SourceInput = FormInput<SourceFields>;
+export type SourceInput = Omit<FormInput<SourceFields>, "portal_reviewed_on">;
 
 /** One field's issue of a source, language-free (ADR 0005). */
 export const SourceFieldIssue = Schema.Struct({
@@ -92,7 +93,8 @@ export const SourceFieldIssue = Schema.Struct({
 export type SourceFieldIssue = typeof SourceFieldIssue.Type;
 
 /** The values a form saves: every text trimmed, a blank one unset. */
-export const sourceValues = (input: SourceInput) => draftValues(sourceType, input);
+export const sourceValues = (input: SourceInput) =>
+  draftValues(sourceType, { ...input, portal_reviewed_on: "" });
 
 /**
  * The rules a source must meet to be saved (PBI-11): the field rules of the note type, then only

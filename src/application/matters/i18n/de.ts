@@ -55,6 +55,9 @@ export const mattersDe: MattersCatalog = {
     next_step: "Nächster Schritt",
     message_ref: "Nachrichtenreferenz",
     link: "Link",
+    urgency: "Dringlichkeit",
+    urgency_reason: "Dringlichkeitsgrund",
+    urgency_note: "Begründung zur Dringlichkeit",
     split_from_id: "Aufgeteilt aus",
     split_into_ids: "Aufgeteilt in",
     merged_into_id: "Zusammengeführt in",
@@ -253,6 +256,9 @@ export const mattersDe: MattersCatalog = {
     "due-source.invalid": (_, label) => oneLine(label, 100),
     "due-checked.unknown": () =>
       "Diesen Prüfstand kennt das Plugin nicht. Wähle einen aus der Liste.",
+    "urgency.invalid": () => "Diese Dringlichkeit ist unbekannt. Korrigiere sie in der Lage.",
+    "urgency-reason.invalid": () => "Dieser Grund ist unbekannt. Wähle einen Grund in der Lage.",
+    "urgency-note.invalid": (_, label) => oneLine(label, 300),
     "done-on.missing": () => "Ein erledigter Vorgang braucht das Datum, an dem er erledigt wurde.",
     "done-on.not-done": () =>
       "Ein Erledigt-Datum gibt es nur bei „erledigt“. Leere das Datum oder setze den Stand auf erledigt.",
@@ -283,6 +289,33 @@ export const mattersDe: MattersCatalog = {
     invalidStatusChange: {
       title: "Stand nicht geändert",
       detail: "Für diesen Wechsel fehlen Angaben. Ergänze sie und ändere den Stand erneut.",
+    },
+    invalidUrgency: {
+      field: {
+        title: "Dringlichkeit nicht gespeichert",
+        detail: "Einige Angaben fehlen oder passen nicht. Korrigiere die markierten Felder.",
+      },
+      scope: {
+        title: "Dringlichkeit nicht gespeichert",
+        detail:
+          "Der Vorgang ist nicht mehr offen oder kann nicht bearbeitet werden. Öffne den Vorgang und prüfe seinen Stand.",
+      },
+      stale: {
+        title: "Dringlichkeit nicht gespeichert",
+        detail:
+          "Der Vorgang hat sich geändert. Öffne die Lage des Vorgangs erneut und prüfe die Angaben.",
+      },
+    },
+    invalidPortalReview: {
+      scope: {
+        title: "Quellenprüfung nicht gespeichert",
+        detail:
+          "Die Quelle ist keine bearbeitbare Portalquelle. Öffne die Quelle und prüfe ihre Angaben.",
+      },
+      stale: {
+        title: "Quellenprüfung nicht gespeichert",
+        detail: "Die Quelle hat sich geändert. Öffne sie erneut und prüfe sie vor der Bestätigung.",
+      },
     },
   },
 };

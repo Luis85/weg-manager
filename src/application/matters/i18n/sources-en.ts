@@ -24,6 +24,7 @@ export const sourcesEn: SourcesCatalog = {
     message_ref: "Message id",
     link: "Source link",
     files: "Originals",
+    portal_reviewed_on: "Portal source reviewed on",
   },
   missing: {
     subject: "Enter a subject.",

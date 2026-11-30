@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import {
   MatterFieldIssue,
+  MatterUrgencyIssue,
   ReactionIssue,
   SourceFieldIssue,
   TodoFieldIssue,
@@ -49,6 +50,19 @@ export class InvalidReactionError extends Schema.TaggedError<InvalidReactionErro
     reason: Schema.Literals(["field", "scope", "stale"]),
     issues: Schema.Array(ReactionIssue),
   },
+) {}
+
+export class InvalidMatterUrgencyError extends Schema.TaggedError<InvalidMatterUrgencyError>()(
+  "InvalidMatterUrgencyError",
+  {
+    reason: Schema.Literals(["field", "scope", "stale"]),
+    issues: Schema.Array(MatterUrgencyIssue),
+  },
+) {}
+
+export class InvalidPortalReviewError extends Schema.TaggedError<InvalidPortalReviewError>()(
+  "InvalidPortalReviewError",
+  { reason: Schema.Literals(["scope", "stale"]) },
 ) {}
 
 const SplitIssueSchema = Schema.Struct({
@@ -103,6 +117,8 @@ export type MattersError =
   | InvalidStatusChangeError
   | InvalidDueChangeError
   | InvalidReactionError
+  | InvalidMatterUrgencyError
+  | InvalidPortalReviewError
   | InvalidSplitError
   | InvalidMergeError
   | InvalidTodoError
@@ -115,6 +131,8 @@ export const MATTERS_ERROR_TAG_KEYS = {
   InvalidStatusChangeError: true,
   InvalidDueChangeError: true,
   InvalidReactionError: true,
+  InvalidMatterUrgencyError: true,
+  InvalidPortalReviewError: true,
   InvalidSplitError: true,
   InvalidMergeError: true,
   InvalidTodoError: true,

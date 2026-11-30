@@ -54,6 +54,9 @@ export const mattersEn: MattersCatalog = {
     next_step: "Next step",
     message_ref: "Message reference",
     link: "Link",
+    urgency: "Urgency",
+    urgency_reason: "Urgency reason",
+    urgency_note: "Urgency explanation",
     split_from_id: "Split from",
     split_into_ids: "Split into",
     merged_into_id: "Merged into",
@@ -246,6 +249,9 @@ export const mattersEn: MattersCatalog = {
       "The plugin does not know this kind of due date. Choose one from the list.",
     "due-source.invalid": (_, label) => oneLine(label, 100),
     "due-checked.unknown": () => "The plugin does not know this check. Choose one from the list.",
+    "urgency.invalid": () => "This urgency is unknown. Correct it in the overview.",
+    "urgency-reason.invalid": () => "This reason is unknown. Choose a reason in the overview.",
+    "urgency-note.invalid": (_, label) => oneLine(label, 300),
     "done-on.missing": () => "A done matter needs the day it was done.",
     "done-on.not-done": () =>
       'A done day belongs only to a done matter. Clear the day or set the status to "done".',
@@ -274,6 +280,31 @@ export const mattersEn: MattersCatalog = {
     invalidStatusChange: {
       title: "Status not changed",
       detail: "This change lacks details. Add them and change the status again.",
+    },
+    invalidUrgency: {
+      field: {
+        title: "Urgency not saved",
+        detail: "Some details are missing or invalid. Correct the marked fields.",
+      },
+      scope: {
+        title: "Urgency not saved",
+        detail: "The matter is closed or read-only. Open the matter and check its status.",
+      },
+      stale: {
+        title: "Urgency not saved",
+        detail: "The matter has changed. Reopen it from the overview and check the details.",
+      },
+    },
+    invalidPortalReview: {
+      scope: {
+        title: "Source review not saved",
+        detail:
+          "The source is ineligible for portal review. Open the source and check its details.",
+      },
+      stale: {
+        title: "Source review not saved",
+        detail: "The source has changed. Reopen and review it before confirming.",
+      },
     },
   },
 };

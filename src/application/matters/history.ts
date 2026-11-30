@@ -6,11 +6,11 @@ import {
   validateDueChange,
   validateEntry,
   validateStatusChange,
-  type EntryKind,
   type HistoryEntry,
+  type ManualEntryKind,
   type MatterStatus,
 } from "../../domain/matters";
-import { IdGenerator, NoteStore, type FrontmatterPatch } from "../notes";
+import { IdGenerator, NoteStore, type FrontmatterChange, type FrontmatterPatch } from "../notes";
 import { today } from "../shell";
 import {
   InvalidDueChangeError,
@@ -44,18 +44,23 @@ const dayOf = (text: string): string | undefined => (text.trim() === "" ? undefi
 
 /** Writes `entry` into the history section, with `patch` on the frontmatter, in one write. */
 export const write = (matter: Matter, entry: HistoryEntry, patch: FrontmatterPatch) =>
-  Effect.gen(function* () {
-    const path = yield* pathOf(matter);
-    return yield* (yield* NoteStore).update(
-      path,
-      () => Result.succeed(patch),
-      (body, eol) => appendEntry(body, entry, eol),
-    );
-  });
+  Effect.flatMap(pathOf(matter), (path) =>
+    appendHistoryAt(path, entry, () => Result.succeed(patch)),
+  );
+
+/** Adds the entry if the current frontmatter permits it, atomically with any property edit. */
+export const appendHistoryAt = <E>(
+  path: string,
+  entry: HistoryEntry,
+  change: FrontmatterChange<E>,
+) =>
+  NoteStore.use((store) =>
+    store.update(path, change, (body, eol) => appendEntry(body, entry, eol)),
+  );
 
 /** What a person adds to the history by hand. */
 export type EntryInput = {
-  readonly kind: EntryKind;
+  readonly kind: ManualEntryKind;
   readonly text: string;
   readonly occurred_on: string;
   /** `board` or a contact's id. */

@@ -14,7 +14,7 @@ import {
   validateEntry,
   validateStatusChange,
   type EntryIssue,
-  type EntryKind,
+  type ManualEntryKind,
   type MatterStatus,
   type StatusChangeIssue,
 } from "../../domain/matters";
@@ -71,7 +71,7 @@ export const useEntryForm = (matter: () => Matter, done: () => void) => {
   const t = useMessages().matters.history;
   const command = useCommand(addHistoryEntry);
   const defaults: {
-    kind: EntryKind;
+    kind: ManualEntryKind;
     text: string;
     occurred_on: string;
     actor: string;

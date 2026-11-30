@@ -257,6 +257,12 @@ The board’s internal approval of a reviewed escalation step for one matter. A 
 **Escalation pause** (German: Eskalationspause):
 A deliberate deferral of escalation review for one matter, with a reason and a resumption date.
 
+**Reaction** (German: Reaktion):
+An incoming acknowledgement, reply, accepted new date, partial delivery or confirmed fulfilment recorded against one matter.
+
+**Partial delivery** (German: Teillieferung):
+Evidence of the part delivered, with the work that remains open.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

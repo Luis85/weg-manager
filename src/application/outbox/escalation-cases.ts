@@ -170,6 +170,14 @@ const scopedActualReceipts = (
         (frontmatter["owner_information_id"] ?? undefined) === undefined),
   );
 
+const sinceAcceptedDate = (
+  dispatches: readonly Dispatch[],
+  acceptedOn: CalendarDay | undefined,
+): readonly Dispatch[] =>
+  acceptedOn === undefined
+    ? dispatches
+    : dispatches.filter((dispatch) => (dispatch.values.sent_on ?? "") > acceptedOn);
+
 const unconfirmedReceipt = (
   dispatches: readonly Dispatch[],
   usable: readonly Dispatch[],
@@ -266,7 +274,9 @@ const caseFor = (
   const assigned = rowsFor(index.assignments, matterId);
   const actualIds = new Set(dispatches.map((each) => each.id));
   const assignments = assigned.filter((each) => actualIds.has(each.values.dispatch_id));
-  const latest = chooseLatest(dispatches, assignments);
+  const acceptedOn = matter.values.reply_date_accepted_on;
+  const currentDispatches = sinceAcceptedDate(dispatches, acceptedOn);
+  const latest = chooseLatest(currentDispatches, assignments);
   const corrections = dispatches.flatMap((each) =>
     rowsFor(index.corrections, each.id).filter(
       (row) => row.values.community_id === communityId && readableEvidence(row),
@@ -277,8 +287,8 @@ const caseFor = (
   );
   const unassignedSources = rowsFor(index.unassignedSources, communityId);
   const outstanding = unconfirmedReceipt(
-    knownDispatches,
-    dispatches,
+    sinceAcceptedDate(knownDispatches, acceptedOn),
+    currentDispatches,
     latest.dispatch?.values.sent_on,
   );
   const evidence = evidenceFor(matter, index.today, latest, managerKnown, outstanding);

@@ -73,6 +73,7 @@ export const matterType = defineNoteType({
     due_kind: text({ schema: Schema.Literals(DUE_KINDS), issue: "due-kind.unknown" }),
     due_source: text({ schema: lineOfText(SOURCE_MAX_LENGTH), issue: "due-source.invalid" }),
     due_checked: text({ schema: Schema.Literals(DUE_CHECKS), issue: "due-checked.unknown" }),
+    reply_date_accepted_on: date(),
     follow_up_on: date(),
     status: required(text({ schema: Schema.Literals(MATTER_STATUSES), issue: "status.unknown" })),
     done_on: date(),

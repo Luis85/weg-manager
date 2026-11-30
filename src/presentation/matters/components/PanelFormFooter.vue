@@ -12,6 +12,8 @@ defineProps<{
   cancel: string;
   apply: string;
   applyId: string;
+  pending?: boolean;
+  blocked?: boolean;
 }>();
 const emit = defineEmits<{ cancel: [] }>();
 </script>
@@ -24,8 +26,14 @@ const emit = defineEmits<{ cancel: [] }>();
       color="neutral"
       variant="outline"
       :label="cancel"
-      @click="emit('cancel')"
+      :aria-disabled="pending ? 'true' : undefined"
+      @click="!pending && emit('cancel')"
     />
-    <UButton type="submit" :label="apply" :data-testid="applyId" />
+    <UButton
+      type="submit"
+      :label="apply"
+      :aria-disabled="blocked ? 'true' : undefined"
+      :data-testid="applyId"
+    />
   </div>
 </template>

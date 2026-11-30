@@ -10,7 +10,7 @@ import type { CalendarDay } from "../shell";
 import { matterType, type MatterFields, type MatterKey, type MatterStatus } from "./matter-type";
 
 /** What the matter form holds: each field in the form of its kind. */
-export type MatterInput = FormInput<MatterFields>;
+export type MatterInput = Omit<FormInput<MatterFields>, "reply_date_accepted_on">;
 
 /** The values a form saves: trimmed, blank as unset. */
 export type MatterDraft = FormDraft<MatterFields>;
@@ -75,7 +75,8 @@ export const duplicateNumbers = (numbers: readonly number[]): ReadonlySet<number
 };
 
 /** The values a form saves from what it holds: every text trimmed, a blank one unset. */
-export const matterValues = (input: MatterInput): MatterDraft => draftValues(matterType, input);
+export const matterValues = (input: MatterInput): MatterDraft =>
+  draftValues(matterType, { ...input, reply_date_accepted_on: "" });
 
 /** The rule between `status` and `done_on`: a done matter has its day, no other one has. */
 const doneOnIssue = (draft: MatterDraft): MatterFieldIssue | undefined => {

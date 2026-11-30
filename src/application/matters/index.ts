@@ -13,6 +13,7 @@ export {
 export { addHistoryEntry, changeDue, changeStatus, matterHistory } from "./history";
 export { describeMatterIssue, describeSourceIssue, describeTodoIssue } from "./i18n/describe";
 export { mergeMatters, splitMatter } from "./lineage";
+export { readReactionSourceProof, recordReaction, type ReactionSourceProof } from "./reactions";
 export { shownName, type Matter } from "./list";
 export { mattersModule } from "./module";
 export { MATTERS } from "./routes";

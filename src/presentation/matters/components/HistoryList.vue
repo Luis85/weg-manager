@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { BOARD_ACTOR, type HistoryLine } from "../../../domain/matters";
+import type { Matter } from "../../../application/matters";
+import {
+  BOARD_ACTOR,
+  REACTION_KINDS,
+  type EntryKind,
+  type HistoryLine,
+} from "../../../domain/matters";
 import { useMessages } from "../../shell";
+import { useReactionSources } from "../use-source-form";
+import HistoryEntryRow from "./HistoryEntryRow.vue";
 
 /**
  * The entries of a matter's history in file order (PBI-12): the day it happened (or that it is
@@ -10,6 +18,7 @@ import { useMessages } from "../../shell";
  * the plugin cannot read is shown as written.
  */
 const props = defineProps<{
+  matter: Matter;
   lines: readonly HistoryLine[];
   corrected: ReadonlySet<string>;
   contactNames: ReadonlyMap<string, string>;
@@ -19,6 +28,9 @@ const props = defineProps<{
 
 const catalog = useMessages().matters;
 const t = catalog.history;
+const reactionKinds = new Set<EntryKind>(REACTION_KINDS);
+const sources = useReactionSources(() => props.matter);
+const sourceById = computed(() => new Map(sources.value.map((source) => [source.id, source])));
 /** The text of each entry by its id, for a correction's label. */
 const texts = computed(
   () =>
@@ -45,16 +57,28 @@ const shown = computed(() =>
     const { entry } = line;
     const actor =
       entry.actor === BOARD_ACTOR ? t.board : (props.contactNames.get(entry.actor) ?? entry.actor);
+    const reaction = reactionKinds.has(entry.kind);
+    const summary = [
+      entry.status === undefined ? undefined : t.statusTo(catalog.statuses[entry.status]),
+      previousOf(entry.previous),
+      entry.corrects === undefined ? undefined : t.correction(textOf(entry.corrects)),
+      relatedOf(entry.related),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return {
       key: entry.id,
       day: entry.occurred_on ?? t.unknownDay,
       text: entry.text,
-      meta: t.meta(t.kinds[entry.kind], actor, entry.source, entry.recorded_on),
-      status: entry.status === undefined ? undefined : t.statusTo(catalog.statuses[entry.status]),
+      meta: t.meta(
+        t.kinds[entry.kind],
+        actor,
+        reaction ? undefined : entry.source,
+        entry.recorded_on,
+      ),
       corrected: props.corrected.has(entry.id),
-      correction: entry.corrects === undefined ? undefined : t.correction(textOf(entry.corrects)),
-      previous: previousOf(entry.previous),
-      related: relatedOf(entry.related),
+      summary,
+      reaction: reaction ? { entry, source: sourceById.value.get(entry.source_id) } : undefined,
     };
   }),
 );
@@ -71,27 +95,7 @@ const shown = computed(() =>
       <p v-if="'unreadable' in line" class="wm:text-muted">
         <span class="wm:font-mono">{{ line.unreadable }}</span> — {{ t.unreadable }}
       </p>
-      <template v-else>
-        <p :class="line.corrected ? 'wm:line-through' : ''">
-          <span class="wm:font-mono">{{ line.day }}</span> {{ line.text }}
-          <span
-            v-if="line.corrected"
-            class="wm:no-underline wm:text-warning"
-            data-testid="history-corrected"
-          >
-            ({{ t.corrected }})
-          </span>
-        </p>
-        <p class="wm:text-xs wm:text-muted">{{ line.meta }}</p>
-        <p
-          v-if="line.status || line.correction || line.previous || line.related"
-          class="wm:text-xs"
-        >
-          {{
-            [line.status, line.previous, line.correction, line.related].filter(Boolean).join(" · ")
-          }}
-        </p>
-      </template>
+      <HistoryEntryRow v-else v-bind="line" />
     </li>
   </ol>
 </template>

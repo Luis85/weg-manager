@@ -1,5 +1,10 @@
 import { Schema } from "effect";
-import { MatterFieldIssue, SourceFieldIssue, TodoFieldIssue } from "../../domain/matters";
+import {
+  MatterFieldIssue,
+  ReactionIssue,
+  SourceFieldIssue,
+  TodoFieldIssue,
+} from "../../domain/matters";
 
 const EntryIssue = Schema.Literals(["text.missing", "text.invalid", "occurred-on.invalid"]);
 const StatusChangeIssue = Schema.Literals([
@@ -36,6 +41,14 @@ export class InvalidStatusChangeError extends Schema.TaggedError<InvalidStatusCh
 export class InvalidDueChangeError extends Schema.TaggedError<InvalidDueChangeError>()(
   "InvalidDueChangeError",
   { issues: Schema.Array(Schema.Literals(["reason.missing", "due-on.invalid"])) },
+) {}
+
+export class InvalidReactionError extends Schema.TaggedError<InvalidReactionError>()(
+  "InvalidReactionError",
+  {
+    reason: Schema.Literals(["field", "scope", "stale"]),
+    issues: Schema.Array(ReactionIssue),
+  },
 ) {}
 
 const SplitIssueSchema = Schema.Struct({
@@ -89,6 +102,7 @@ export type MattersError =
   | InvalidHistoryEntryError
   | InvalidStatusChangeError
   | InvalidDueChangeError
+  | InvalidReactionError
   | InvalidSplitError
   | InvalidMergeError
   | InvalidTodoError
@@ -100,6 +114,7 @@ export const MATTERS_ERROR_TAG_KEYS = {
   InvalidHistoryEntryError: true,
   InvalidStatusChangeError: true,
   InvalidDueChangeError: true,
+  InvalidReactionError: true,
   InvalidSplitError: true,
   InvalidMergeError: true,
   InvalidTodoError: true,

@@ -1,8 +1,13 @@
 import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
-import { stringify } from "yaml";
 import { community, filesIn, fileText, writeNote, writeNotes } from "../communities";
-import { MANAGER, writeCommunityAndManager } from "../matters";
+import {
+  MANAGER,
+  berlinToday,
+  matterFixtureNote,
+  offsetDay,
+  writeCommunityAndManager,
+} from "../matters";
 import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
 import { de } from "../texts";
 
@@ -28,25 +33,13 @@ const expectReviewOnly = async (matterBefore: string | null, receiptBefore: stri
   expect(await pluginProblems()).toEqual([]);
 };
 
-const berlinToday = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", dateStyle: "short" }).format();
-
-const dayOffset = (day: string, offset: number) => {
-  const date = new Date(`${day}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + offset);
-  return date.toISOString().slice(0, 10);
-};
-
-const note = (type: string, fields: Record<string, string | number | string[]>) =>
-  `---\n${stringify({ schema: `weg-manager.${type}/v1`, ...fields })}---\n`;
-
 const seedReview = async (today: string) => {
   await writeCommunityAndManager(AW);
-  const sentOn = dayOffset(today, -14);
+  const sentOn = offsetDay(today, -14);
   await writeNotes([
     [
       MATTER_PATH,
-      note("matter", {
+      matterFixtureNote("matter", {
         id: MATTER,
         number: 1,
         community_id: AW.id,
@@ -54,8 +47,8 @@ const seedReview = async (today: string) => {
         topic: "Beleuchtung",
         outcome: "Lampe ersetzen",
         responsible_id: MANAGER,
-        promised_on: dayOffset(today, -21),
-        due_on: dayOffset(today, -17),
+        promised_on: offsetDay(today, -21),
+        due_on: offsetDay(today, -17),
         due_kind: "promise",
         due_checked: "confirmed",
         status: "open",
@@ -65,7 +58,7 @@ const seedReview = async (today: string) => {
     ],
     [
       RECEIPT_PATH,
-      note("dispatch", {
+      matterFixtureNote("dispatch", {
         id: RECEIPT,
         title: "Rückfrage zur Beleuchtung",
         community_id: AW.id,
@@ -75,18 +68,18 @@ const seedReview = async (today: string) => {
         channel: "mail",
         recipient_id: MANAGER,
         recipient_label: "Verwaltung",
-        text: `Bitte beantworte die Rückfrage bis ${dayOffset(today, -1)}.`,
+        text: `Bitte beantworte die Rückfrage bis ${offsetDay(today, -1)}.`,
       }),
     ],
     [
       SOURCE_PATH,
-      note("source", {
+      matterFixtureNote("source", {
         id: "source-00000000-0000-4000-8000-000000000001",
         subject: "Mail zur Zusage",
         kind: "mail",
         community_id: AW.id,
         matter_ids: [MATTER],
-        received_on: dayOffset(today, -21),
+        received_on: offsetDay(today, -21),
         origin: "Verwaltung",
       }),
     ],
@@ -116,7 +109,7 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await expect(escalationCard()).toHaveText(expect.stringContaining("Mail zur Zusage"));
     expect(await filesIn(ASSIGNMENTS)).toEqual([]);
 
-    const tomorrow = dayOffset(today, 1);
+    const tomorrow = offsetDay(today, 1);
     await assign(tomorrow);
     const [path] = await filesIn(ASSIGNMENTS);
     if (path === undefined) throw new Error("escalation assignment note is missing");
@@ -125,7 +118,7 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await expect(field("assessment")).toHaveText(expect.stringContaining(tomorrow));
     await expect(field("proposal")).not.toExist();
 
-    const yesterday = dayOffset(today, -1);
+    const yesterday = offsetDay(today, -1);
     await assign(yesterday);
     await expect(field("check-sources")).toBeDisplayed();
     await expect(field("proposal")).not.toExist();
@@ -184,7 +177,7 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await expect(field("select-approval")).not.toExist();
 
     await field("pause").click();
-    const resumeOn = dayOffset(today, 7);
+    const resumeOn = offsetDay(today, 7);
     await expect(field("resume-on")).toHaveValue(resumeOn);
     await field("pause-reason").setValue("Weitere Unterlagen prüfen.");
     await field("pause-save").click();

@@ -7,7 +7,7 @@ import {
   type MatterInput,
   type MatterValues,
 } from "../../domain/matters";
-import { editedValues, type FormDraft } from "../../domain/notes";
+import { editedValues, formInput, type FormDraft } from "../../domain/notes";
 import { InvalidMatterError } from "./errors";
 import { matterRecords, type Matter } from "./list";
 
@@ -64,7 +64,9 @@ export const updateMatter = (matter: Matter, input: MatterInput) =>
   Effect.gen(function* () {
     const others = yield* othersOf(matter);
     const loaded = { number: matter.values.number, outcome: matter.values.outcome };
-    const edited = editedValues(matterType, input, matterValues(input), matter.frontmatter);
+    const reply_date_accepted_on = formInput(matterType, matter.frontmatter).reply_date_accepted_on;
+    const form = { ...input, reply_date_accepted_on };
+    const edited = editedValues(matterType, form, matterValues(input), matter.frontmatter);
     const values = yield* checked(input, { others, loaded }, edited);
     return yield* matterRecords.update(matter, values);
   });

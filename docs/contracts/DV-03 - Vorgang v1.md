@@ -50,10 +50,14 @@ Der Verlauf ([[PBI-12 - Verlauf nachvollziehen]], [[ENT-06 - Verlaufseintrag]]) 
 | --- | --- | --- |
 | `kind` | ja | `request`, `acknowledgement`, `reply`, `new_date`, `partial`, `fulfilment`, `dispatch`, `status_change`, `assessment`, `note`, `split` (Aufteilung) oder `merge` (Zusammenführung). |
 | `actor` | ja | `board` (der Beirat) oder die `id` eines Kontakts. |
-| `status` | bei `status_change` | Der neue Bearbeitungsstand. |
+| `status` | bei `status_change` und bestätigter `fulfilment` | Der neue Bearbeitungsstand. |
 | `previous` | bei `new_date` | Der bisherige Termin, `none` ohne einen. |
 | `related` | bei `split` und `merge` | Die `id`s der betroffenen Vorgänge, durch Leerzeichen getrennt: bei `split` die Teile, bei `merge` im Ziel die Dublette und in der Dublette das Ziel. |
 | `source` | nein | Die Quelle in Kurzform. |
+| `source_id` | bei verknüpfter Quelle | ID der Quelle desselben Vorgangs und derselben Gemeinschaft nach [[DV-05 - Quelle v1]]. |
+| `due_on` | bei bestätigter Terminannahme | Der ausdrücklich akzeptierte neue Termin. |
+| `remaining` | bei erfasster Teillieferung | Der Teil, der noch offen ist. Der Eintragstext beschreibt die belegte Lieferung. |
+| `expected_outcome` | bei bestätigter Erfüllung | Das erwartete Ergebnis, auf das sich die Bestätigung bezog. `&`, `[` und `]` werden als `&amp;`, `&#91;` und `&#93;` gespeichert. |
 | `corrects` | nein | Die `id` des Eintrags, den dieser korrigiert. |
 | `recorded` | ja | Der Tag, an dem der Eintrag erfasst wurde. Er ersetzt nie den Tag des Geschehens. |
 | `id` | ja | Acht Zeichen, eindeutig im Vorgang. |
@@ -61,6 +65,9 @@ Der Verlauf ([[PBI-12 - Verlauf nachvollziehen]], [[ENT-06 - Verlaufseintrag]]) 
 - Das Plugin hängt nur an: Es schreibt einen neuen Eintrag hinter den letzten Eintrag des Abschnitts, legt den Abschnitt am Ende des Textes an, wenn er fehlt, und ändert oder löscht nie einen Eintrag. Eine Korrektur ist ein neuer Eintrag mit `corrects`; der alte erscheint als „korrigiert“.
 - Eine Terminänderung schreibt `due_on`, `due_kind`, `due_source` und `due_checked` (ein leerer Wert wird entfernt) und den Eintrag `new_date` mit dem bisherigen Termin in einem Schritt; sie verlangt einen Anlass. Die Wiedervorlage `follow_up_on` bleibt unberührt ([[PBI-09 - Termin und Wiedervorlage trennen]]).
 - Ein Statuswechsel schreibt `status`, `done_on` (bei `done` gesetzt, sonst entfernt) und den Eintrag `status_change` in einem Schritt. Erledigt und hinfällig verlangen Anlass und Quelle, jeder Wechsel einen Anlass ([[PBI-08 - Bearbeitungsstand bewusst ändern]]).
+- „Reaktion einordnen“ hängt `acknowledgement`, `reply`, `new_date`, `partial` oder `fulfilment` an. Der Beirat gibt die Herkunft an oder verknüpft eine passende Quellennotiz. Die bestätigte Terminannahme schreibt den bestätigten Zusagetermin, seine Herkunft und `reply_date_accepted_on` zusammen mit dem `new_date`-Eintrag. Die bestätigte vollständige Erfüllung schreibt `status: done` und `done_on` zusammen mit dem `fulfilment`-Eintrag. Empfangsbestätigung, Antwort und Teillieferung ergänzen den Verlauf.
+- Vertragliche und formelle Fristen sowie Beirats- und gesetzliche Fristen werden über die Terminpflege erfasst. Empfangsbestätigung, Antwort und Teillieferung dürfen einen unbekannten Ereignistag haben. Bei bestätigter Erfüllung erfasst der Beirat den Tag ausdrücklich.
+- „Eintrag hinzufügen“ erfasst Anfragen und Notizen. Die Korrekturfunktion kann sich auf jeden bestehenden Eintrag beziehen. Die dokumentierten Reaktionsarten sind weiterhin im Verlauf lesbar.
 - Eckige Klammern im Text schreibt das Plugin als runde, damit sie nicht als Feld gelesen werden; der Text ist eine Zeile.
 - Eine Zeile im Abschnitt, die das Plugin nicht lesen kann (etwa von Hand ohne Felder geschrieben), bleibt und erscheint, wie sie ist. Text außerhalb des Abschnitts gehört dem Menschen.
 
@@ -83,6 +90,7 @@ Pflicht sind `schema`, `id`, `number`, `community_id`, `kind`, `topic`, `outcome
 | `due_kind` | Text, optional | Was der Termin ist: `promise` (Zusage), `contractual` (vertraglich), `formal_deadline` (angegebene formelle Frist), `requested_reply` (gewünschte Antwort). | `promise` |
 | `due_source` | Text, optional | Wer den Termin genannt hat und wo, eine Zeile, höchstens 100 Zeichen. | `Mail der Verwaltung` |
 | `due_checked` | Text, optional | `confirmed` (bestätigt), `proposed` (vorgeschlagen) oder `unknown`. | `confirmed` |
+| `reply_date_accepted_on` | Datum, optional | Lokaler Kalendertag der letzten ausdrücklichen Terminannahme. Für die neue Eskalationsprüfung zählen dokumentierte Versandtage nach diesem Tag. | `2026-11-30` |
 | `follow_up_on` | Datum, optional | `JJJJ-MM-TT`: eigene Wiedervorlage. Ändert nie `due_on`. | `2026-11-20` |
 | `status` | Text | `open`, `unclear`, `done` oder `obsolete`. | `open` |
 | `done_on` | Datum, optional | `JJJJ-MM-TT`. Pflicht bei `status: done`, sonst leer. | `2026-12-01` |
@@ -104,6 +112,7 @@ Pflicht sind `schema`, `id`, `number`, `community_id`, `kind`, `topic`, `outcome
 - Die Schlüssel `due_kind`, `due_source`, `due_checked` und das Verlaufsfeld `previous` kamen am 26.11.2026 dazu, vor dem ersten Release mit Vorgängen; sie sind optional und bleiben deshalb in `v1`.
 - „Heute“ und damit „überfällig“ zählt das Plugin in Europe/Berlin: Ein Termin ohne Uhrzeit ist ab dem Folgetag dort überfällig.
 - „Woche“ verwendet `due_on` mit seinem Prüfstand für den geltenden Vorgangstermin. Ein tatsächlich kommunizierter Antworttermin gehört zur [[DV-13 - Eskalationszuordnung v1]]. Die eigene Wiedervorlage in `follow_up_on` startet keine Reaktionsfrist.
+- Bei einer ausdrücklichen Terminannahme beginnt eine neue Eskalationsprüfung. Der lokale Annahmetag ordnet frühere und gleich datierte Versandbelege dem bisherigen Prüfungslauf zu. Bei gewöhnlicher Terminpflege gilt der neu eingetragene Vorgangstermin. Der letzte Annahmetag ordnet die älteren Belege weiterhin ein.
 
 ## Ablage und Dateiname
 

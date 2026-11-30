@@ -29,5 +29,5 @@ export type RouteNameOf<Name extends AppModuleName> =
 /** The ids of the settings sections module `Name` adds. */
 export type SectionIdOf<Name extends AppModuleName> = SectionOf<ModuleNamed<Name>>;
 
-/** How every view decodes its state. The community settings are the start until the overview. */
+/** How every view decodes its state. The community settings are the start for onboarding (PBI-76). */
 export const appRoutes = routesOf(Route, COMMUNITY_SETTINGS);

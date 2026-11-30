@@ -61,6 +61,7 @@ Gehört genau einer Gemeinschaft. Trägt Termine, Verlauf und Quellen. Kann in E
 - **Status:** offen, ungeklärt, erledigt und hinfällig sind Bearbeitungsstände. Jeder Wechsel braucht einen nachvollziehbaren Anlass und erzeugt einen Verlaufseintrag ([[PBI-08 - Bearbeitungsstand bewusst ändern]]).
 - **„nicht eingehalten“** ist kein Vorgangsstatus, sondern eine getrennte Bewertung in der Bewertungsschicht. Nur der Beirat setzt sie, bewusst, mit Begründung und Bezug zur Terminfassung. So bleibt die Vorgangsnote teilbar ([[ENT-16 - Beiratsbewertung]], [[DF-02 - Bearbeitung, Terminprüfung und Bewertung]]; Entscheidung vom 22.11.2026).
 - **Prüfvermerke** „überfällig“ und „Termin erfragen“ berechnet das System. Sie sind Hinweise, keine Bewertung.
+- Für [[PBI-24 - Zwischendurch Dringlichkeit prüfen]] kann der Beirat die Dringlichkeit eines Vorgangs mit Grund ergänzen oder zurückstufen. Die Einstufung steuert die Hervorhebung in „Lage“. Die Ansicht zeigt die erfasste Frist separat.
 - **Aufgeteilt** und **zusammengeführt** kennzeichnen Herkunft, keine erfüllte Leistung. Ein Sammelvorgang wird in Folgevorgänge aufgeteilt; eine Dublette wird mit dem Ziel zusammengeführt.
 - Teilerfüllung und neuer Termin erledigen den Vorgang nicht automatisch ([[DF-04 - Fehlender Termin]], [[DF-06 - Reaktion und Pause]]).
 - PBI-23 hält bei einer Teillieferung den belegten Teil und den offenen Rest fest. Bei vollständiger Erfüllung bestätigt der Beirat das erwartete Ergebnis mit Nachweis. Eintrag und Bearbeitungsstand `done` werden zusammen gespeichert ([[DV-03 - Vorgang v1]]).

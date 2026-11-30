@@ -108,7 +108,8 @@
           "domain/contacts",
           "domain/matters",
           "domain/week",
-          "domain/outbox"
+          "domain/outbox",
+          "domain/overview"
         ]
       },
       {
@@ -122,6 +123,7 @@
           "application/matters",
           "application/week",
           "application/outbox",
+          "application/overview",
           "application-module",
           "application-composition"
         ]
@@ -170,6 +172,7 @@
           "presentation/matters",
           "presentation/week",
           "presentation/outbox",
+          "presentation/overview",
           "application",
           "application-composition",
           "application-describe-error",

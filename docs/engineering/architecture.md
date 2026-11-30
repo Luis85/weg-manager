@@ -554,6 +554,12 @@ A pause records a reason and the first day for a new review. `supersedes_id` lin
 
 PBI-23 checks a newly accepted promise date through its last day. A subsequent assessment uses actual dispatches dated after the acceptance day for its next step. Older receipts remain visible for review. The matter fields and history are part of the evidence read for an internal approval.
 
+## Overview
+
+PBI-24 adds the lazy `overview` route as “Lage” in the frame. The feature reads matters, recorded history and captured sources in the selected community. When the context has no selection, the view shows all communities and labels each result with its community. The current slice shows the last seven local calendar days by recording date. The handover view anchoring is planned in PBI-25. The next working day comes from `weekStart` and includes the configured weekday itself.
+
+Overview shows deadline data independently of the urgency highlight. Manual urgency writes the scoped fields in [DV-03](../contracts/DV-03%20-%20Vorgang%20v1.md). Portal review compares the presented body in the same `NoteStore.update` callback that checks the current source fields before recording the local review date ([DV-05](../contracts/DV-05%20-%20Quelle%20v1.md)). Unreviewed portal sources and incomplete history reads are visible in the source coverage.
+
 ## Repository layout
 
 | Where | What |

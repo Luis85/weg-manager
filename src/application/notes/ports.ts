@@ -41,10 +41,13 @@ export type NewNote = {
 };
 
 /**
- * Decides an update from the note's current frontmatter, inside the atomic write: a patch to write,
- * or a typed failure that aborts the write. Synchronous, because Obsidian's write is.
+ * Decides an update from the current frontmatter and body inside the atomic write. A typed
+ * failure aborts the write. Both NoteStore adapters pass the same body as readBody.
  */
-export type FrontmatterChange<E> = (current: Frontmatter) => Result.Result<FrontmatterPatch, E>;
+export type FrontmatterChange<E> = (
+  current: Frontmatter,
+  currentBody?: string,
+) => Result.Result<FrontmatterPatch, E>;
 
 /**
  * Vault notes as plain data (ADR 0007). Reads come from Obsidian's metadata cache, which catches up

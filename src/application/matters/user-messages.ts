@@ -2,29 +2,28 @@ import type { UserMessage } from "../shell";
 import type { MattersError } from "./errors";
 import type { MattersCatalog } from "./i18n/catalog";
 
+const matterErrorDetails = {
+  InvalidMatterError: "invalid",
+  InvalidHistoryEntryError: "invalidEntry",
+  InvalidStatusChangeError: "invalidStatusChange",
+  InvalidDueChangeError: "invalidDueChange",
+  InvalidSplitError: "invalidSplit",
+  InvalidMergeError: "invalidMerge",
+} as const;
+
 /** The text of a matters error; the form shows each issue at its field, this is the summary. */
 export const describeMattersError = (
   error: MattersError,
   messages: MattersCatalog,
 ): UserMessage => {
-  switch (error._tag) {
-    case "InvalidMatterError":
-      return { severity: "warning", ...messages.errors.invalid };
-    case "InvalidHistoryEntryError":
-      return { severity: "warning", ...messages.errors.invalidEntry };
-    case "InvalidStatusChangeError":
-      return { severity: "warning", ...messages.errors.invalidStatusChange };
-    case "InvalidDueChangeError":
-      return { severity: "warning", ...messages.errors.invalidDueChange };
-    case "InvalidSplitError":
-      return { severity: "warning", ...messages.errors.invalidSplit };
-    case "InvalidMergeError":
-      return { severity: "warning", ...messages.errors.invalidMerge };
-    case "InvalidTodoError":
-      return { severity: "warning", ...messages.todos.error };
-    case "InvalidSourceError":
-      return { severity: "warning", ...messages.sources.error };
-    case "InvalidReactionError":
-      return { severity: "warning", ...messages.reactions.errors[error.reason] };
-  }
+  if (error._tag === "InvalidTodoError") return { severity: "warning", ...messages.todos.error };
+  if (error._tag === "InvalidSourceError")
+    return { severity: "warning", ...messages.sources.error };
+  if (error._tag === "InvalidReactionError")
+    return { severity: "warning", ...messages.reactions.errors[error.reason] };
+  if (error._tag === "InvalidMatterUrgencyError")
+    return { severity: "warning", ...messages.errors.invalidUrgency[error.reason] };
+  if (error._tag === "InvalidPortalReviewError")
+    return { severity: "warning", ...messages.errors.invalidPortalReview[error.reason] };
+  return { severity: "warning", ...messages.errors[matterErrorDetails[error._tag]] };
 };

@@ -168,7 +168,7 @@ _Avoid_: attachment, upload
 The board member's weekly work, from the day the setting "start of the week" names; its view holds the briefing, later the decisions.
 _Avoid_: sprint, period
 
-**Weekly briefing** (German: Wochenlage, Lage):
+**Weekly briefing** (German: Wochenlage):
 At most seven sentences about what is overdue, acute, due soon, without a date, open, unclear or new, each naming its records, computed from the vault when the week view opens, never by a background run.
 _Avoid_: report, digest, summary
 
@@ -262,6 +262,15 @@ An incoming acknowledgement, reply, accepted new date, partial delivery or confi
 
 **Partial delivery** (German: Teillieferung):
 Evidence of the part delivered, with the work that remains open.
+
+**Overview** (German: Lage):
+A short check of recent history, dates through the next planned working day, and open source reviews.
+
+**Urgency** (German: Dringlichkeit):
+A reason to highlight a matter in Overview, derived from its due date or explicitly assessed by the board.
+
+**Portal review** (German: Prüfung eines Portaleingangs):
+The board’s explicit confirmation that it has checked one captured portal source.
 
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.

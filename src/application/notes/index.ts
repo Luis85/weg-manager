@@ -62,3 +62,4 @@ export {
   type NoteTypeRegistry,
   type UnindexedSnapshot,
 } from "./note-index";
+export { readCurrentNote } from "./current-note";

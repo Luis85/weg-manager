@@ -24,6 +24,7 @@ export const sourcesDe: SourcesCatalog = {
     message_ref: "Nachrichtenkennung",
     link: "Quellenlink",
     files: "Originale",
+    portal_reviewed_on: "Portalquelle geprüft am",
   },
   missing: {
     subject: "Gib einen Betreff ein.",

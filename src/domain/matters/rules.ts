@@ -10,7 +10,8 @@ import type { CalendarDay } from "../shell";
 import { matterType, type MatterFields, type MatterKey, type MatterStatus } from "./matter-type";
 
 /** What the matter form holds: each field in the form of its kind. */
-export type MatterInput = Omit<FormInput<MatterFields>, "reply_date_accepted_on">;
+type ManagedField = "reply_date_accepted_on" | "urgency" | "urgency_reason" | "urgency_note";
+export type MatterInput = Omit<FormInput<MatterFields>, ManagedField>;
 
 /** The values a form saves: trimmed, blank as unset. */
 export type MatterDraft = FormDraft<MatterFields>;
@@ -39,6 +40,9 @@ const MatterIssueCode = Schema.Literals([
   "due-kind.unknown",
   "due-source.invalid",
   "due-checked.unknown",
+  "urgency.invalid",
+  "urgency-reason.invalid",
+  "urgency-note.invalid",
 ]);
 
 /** One field's issue, language-free (ADR 0005): the codec's codes and the matter rules (DV-03). */
@@ -76,7 +80,13 @@ export const duplicateNumbers = (numbers: readonly number[]): ReadonlySet<number
 
 /** The values a form saves from what it holds: every text trimmed, a blank one unset. */
 export const matterValues = (input: MatterInput): MatterDraft =>
-  draftValues(matterType, { ...input, reply_date_accepted_on: "" });
+  draftValues(matterType, {
+    ...input,
+    reply_date_accepted_on: "",
+    urgency: "",
+    urgency_reason: "",
+    urgency_note: "",
+  });
 
 /** The rule between `status` and `done_on`: a done matter has its day, no other one has. */
 const doneOnIssue = (draft: MatterDraft): MatterFieldIssue | undefined => {

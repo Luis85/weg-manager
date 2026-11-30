@@ -121,7 +121,7 @@ const editFrontmatter = <E>(
   const read = readNote(text, parse);
   if (Result.isFailure(read)) return Result.fail(read.failure);
   const { note, current } = read.success;
-  const decided = change(copyFrontmatter(current));
+  const decided = change(copyFrontmatter(current), note.rest);
   if (Result.isFailure(decided)) return Result.fail(decided.failure);
   const patch = effectivePatch(current, decided.success);
   const expected: Record<string, unknown> = copyFrontmatter(current);

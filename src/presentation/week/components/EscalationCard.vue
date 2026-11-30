@@ -1,17 +1,49 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import type { EscalationCase } from "../../../application/outbox";
+import { computed, watch } from "vue";
+import type {
+  EscalationCase,
+  EscalationDecision,
+  ReviewedEscalation,
+} from "../../../application/outbox";
 import { assessEscalation } from "../../../domain/outbox";
+import type { CalendarDay } from "../../../domain/shell";
 import { OpenNoteButton } from "../../notes";
-import { useMessages } from "../../shell";
+import { ErrorNotice, useMessages } from "../../shell";
+import { useEscalationBasis } from "../use-escalation-basis";
 import EscalationAssessment from "./EscalationAssessment.vue";
 import EscalationEvidence from "./EscalationEvidence.vue";
 import EscalationReceipts from "./EscalationReceipts.vue";
+import EscalationDecisionControls from "./EscalationDecisionControls.vue";
+import EscalationDecisionStatus from "./EscalationDecisionStatus.vue";
 
-const props = defineProps<{ entry: EscalationCase; title: string; checked: boolean }>();
-const emit = defineEmits<{ checked: [value: boolean] }>();
+const props = defineProps<{
+  entry: EscalationCase;
+  title: string;
+  checked: boolean;
+  decisions: readonly EscalationDecision[];
+  revision: number;
+  weekOf: CalendarDay;
+  acuteDays: number;
+  selected: boolean;
+  busy: boolean;
+}>();
+const emit = defineEmits<{
+  checked: [value: boolean];
+  selection: [value: ReviewedEscalation | undefined];
+}>();
 const t = useMessages().week.escalation;
-const result = computed(() => assessEscalation(props.entry.evidence, props.checked));
+const { state, paused, reviewed, pending, message } = useEscalationBasis(props);
+const today = computed(() => props.entry.evidence.today);
+const result = computed(() =>
+  assessEscalation(props.entry.evidence, props.checked && !paused.value),
+);
+const decided = () => {
+  emit("selection", undefined);
+  emit("checked", false);
+};
+watch(paused, (active) => {
+  if (active) emit("checked", false);
+});
 </script>
 
 <template>
@@ -25,7 +57,7 @@ const result = computed(() => assessEscalation(props.entry.evidence, props.check
     </div>
     <EscalationEvidence :entry="entry" />
     <EscalationReceipts :entry="entry" @assigned="emit('checked', false)" />
-    <label class="wm:flex wm:items-center wm:gap-2 wm:text-sm">
+    <label v-if="!paused" class="wm:flex wm:items-center wm:gap-2 wm:text-sm">
       <input
         type="checkbox"
         :checked="checked"
@@ -35,5 +67,24 @@ const result = computed(() => assessEscalation(props.entry.evidence, props.check
       {{ t.review }}
     </label>
     <EscalationAssessment v-if="result.kind !== 'review'" :result="result" />
+    <EscalationDecisionStatus
+      :state="state"
+      :decisions="decisions"
+      :entry="entry"
+      :today="today"
+      :acute-days="acuteDays"
+      :pending="pending"
+    />
+    <ErrorNotice v-if="message" :message="message" />
+    <EscalationDecisionControls
+      :entry="entry"
+      :reviewed="reviewed"
+      :today="today"
+      :state="state"
+      :selected="selected"
+      :busy="busy"
+      @selection="emit('selection', $event)"
+      @changed="decided"
+    />
   </li>
 </template>

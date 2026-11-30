@@ -36,7 +36,7 @@ Eine datierte Information über eine Handlung, Aussage oder Änderung im fachlic
 
 ## Beziehungen
 
-Gehört zu genau einem Vorgang und erklärt dessen Verlauf. Der Verlauf zeigt zusätzlich die eigenen Versandbelege und ihre verknüpften Korrekturen ([[DV-11 - Versandbeleg v1]], [[DV-12 - Versandkorrektur v1]]). Quellen belegen die Aussage, sind aber nicht dasselbe wie der Eintrag. Ein Eintrag kann von einer Entscheidungskarte, einer Eskalation oder einer vorbereiteten Aktion ausgelöst sein.
+Gehört zu genau einem Vorgang und erklärt dessen Verlauf. Der Verlauf zeigt zusätzlich die eigenen Versandbelege und ihre verknüpften Korrekturen ([[DV-11 - Versandbeleg v1]], [[DV-12 - Versandkorrektur v1]]) sowie die Freigaben und Pausen nach [[DV-14 - Eskalationsentscheidung v1]]. Quellen belegen die Aussage, sind aber nicht dasselbe wie der Eintrag. Ein Eintrag kann von einer Entscheidungskarte, einer Eskalation oder einer vorbereiteten Aktion ausgelöst sein.
 
 [[ENT-02 - Person und Rolle]], [[ENT-04 - Vorgang]], [[ENT-05 - Termin]], [[ENT-07 - Quelle]], [[ENT-09 - Entscheidungskarte]], [[ENT-11 - Versanddokumentation]], [[ENT-13 - Eskalation]], [[ENT-16 - Beiratsbewertung]], [[ENT-33 - Vorbereitete Aktion]].
 

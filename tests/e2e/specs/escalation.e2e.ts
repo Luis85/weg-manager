@@ -14,6 +14,19 @@ const MATTER_PATH = "WEG Manager/Vorgänge/Lampe.md";
 const RECEIPT_PATH = "WEG Manager/Versandnachweise/Rückfrage.md";
 const SOURCE_PATH = "WEG Manager/Quellen/Mail zur Zusage.md";
 const ASSIGNMENTS = "WEG Manager/Eskalationszuordnungen";
+const DECISIONS = "WEG Manager/Eskalationsentscheidungen";
+
+const escalationSection = () => browser.$(ROOT).$("[data-testid=week-escalation]");
+const escalationCard = () => escalationSection().$("[data-testid=escalation-case]");
+const field = (name: string) => escalationCard().$(`[data-testid="escalation-${name}"]`);
+
+const expectReviewOnly = async (matterBefore: string | null, receiptBefore: string | null) => {
+  expect(await fileText(RECEIPT_PATH)).toBe(receiptBefore);
+  expect(await fileText(MATTER_PATH)).toBe(matterBefore);
+  expect(await filesIn("WEG Manager/Nachrichtenentwürfe")).toEqual([]);
+  expect(await filesIn("WEG Manager/To-dos")).toEqual([]);
+  expect(await pluginProblems()).toEqual([]);
+};
 
 const berlinToday = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", dateStyle: "short" }).format();
@@ -90,9 +103,6 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await openView();
     await openFrameScreen(de.week.route, "week-screen");
 
-    const section = browser.$(ROOT).$("[data-testid=week-escalation]");
-    const card = section.$("[data-testid=escalation-case]");
-    const field = (name: string) => card.$(`[data-testid="escalation-${name}"]`);
     const assign = async (until: string) => {
       await field("assign").click();
       await field("stage").selectByAttribute("value", "request_reply");
@@ -101,9 +111,9 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
       await expect(field("assign-save")).not.toExist();
     };
 
-    await expect(section).toBeDisplayed();
-    await expect(card).toHaveText(expect.stringContaining("Rückfrage zur Beleuchtung"));
-    await expect(card).toHaveText(expect.stringContaining("Mail zur Zusage"));
+    await expect(escalationSection()).toBeDisplayed();
+    await expect(escalationCard()).toHaveText(expect.stringContaining("Rückfrage zur Beleuchtung"));
+    await expect(escalationCard()).toHaveText(expect.stringContaining("Mail zur Zusage"));
     expect(await filesIn(ASSIGNMENTS)).toEqual([]);
 
     const tomorrow = dayOffset(today, 1);
@@ -140,10 +150,64 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await expect(field("proposal")).not.toExist();
     expect(await filesIn(ASSIGNMENTS)).toEqual([path]);
     expect(await fileText(path)).toBe(saved);
-    expect(await fileText(RECEIPT_PATH)).toBe(receiptBefore);
-    expect(await fileText(MATTER_PATH)).toBe(matterBefore);
-    expect(await filesIn("WEG Manager/Nachrichtenentwürfe")).toEqual([]);
-    expect(await filesIn("WEG Manager/To-dos")).toEqual([]);
-    expect(await pluginProblems()).toEqual([]);
+    await expectReviewOnly(matterBefore, receiptBefore);
+  });
+
+  it("persists a weekly approval, rechecks changed evidence and pauses without hiding the critical date", async function () {
+    const today = berlinToday();
+    const matterBefore = await fileText(MATTER_PATH);
+    const receiptBefore = await fileText(RECEIPT_PATH);
+    const dueOn = matterBefore?.match(/^due_on: (\d{4}-\d{2}-\d{2})$/m)?.[1];
+    if (dueOn === undefined) throw new Error("matter due date is missing");
+    const originalSource = await fileText(SOURCE_PATH);
+    if (originalSource === null) throw new Error("escalation source note is missing");
+
+    await field("check-sources").click();
+    await field("select-approval").waitForDisplayed();
+    await field("select-approval").click();
+    await escalationSection().$("[data-testid=escalation-approve-group]").click();
+    await field("approval").waitForDisplayed();
+
+    const [approvalPath] = await filesIn(DECISIONS);
+    if (approvalPath === undefined) throw new Error("weekly approval note is missing");
+    const approval = await fileText(approvalPath);
+    expect(approval).toContain("schema: weg-manager.escalation-decision/v1");
+    expect(approval).toContain("action: weekly_approval");
+    expect(approval).toContain(`matter_id: ${MATTER}`);
+    expect(approval).toContain("stage: formal_follow_up");
+
+    await writeNote(SOURCE_PATH, `${originalSource}\nHinweis zum Eingangsstand ergänzt.\n`);
+    await expect(field("approval-stale")).toBeDisplayed();
+    await openFrameScreen(de.matters.route, "matters-screen");
+    await openFrameScreen(de.week.route, "week-screen");
+    await expect(field("approval-stale")).toBeDisplayed();
+    await expect(field("select-approval")).not.toExist();
+
+    await field("pause").click();
+    const resumeOn = dayOffset(today, 7);
+    await expect(field("resume-on")).toHaveValue(resumeOn);
+    await field("pause-reason").setValue("Weitere Unterlagen prüfen.");
+    await field("pause-save").click();
+    await field("paused").waitForDisplayed();
+    await expect(field("paused")).toHaveText(expect.stringContaining(resumeOn));
+    await expect(field("critical")).toHaveText(expect.stringContaining(dueOn));
+    await expect(field("select-approval")).not.toExist();
+
+    const decisions = await filesIn(DECISIONS);
+    expect(decisions).toHaveLength(2);
+    const pausePath = decisions.find((path) => path !== approvalPath);
+    if (pausePath === undefined) throw new Error("escalation pause note is missing");
+    const pause = await fileText(pausePath);
+    expect(pause).toContain("action: pause");
+    expect(pause).toContain(`resume_on: ${resumeOn}`);
+    expect(await fileText(approvalPath)).toBe(approval);
+
+    await openFrameScreen(de.matters.route, "matters-screen");
+    const root = browser.$(ROOT);
+    await root.$("[data-testid=matter-history-toggle]").click();
+    const history = root.$("[data-testid=matter-history]");
+    await expect(history).toHaveText(expect.stringContaining("Wochenfreigabe"));
+    await expect(history).toHaveText(expect.stringContaining("Weitere Unterlagen prüfen."));
+    await expectReviewOnly(matterBefore, receiptBefore);
   });
 });

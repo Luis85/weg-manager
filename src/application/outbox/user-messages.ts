@@ -2,6 +2,7 @@ import type { UserMessage } from "../shell";
 import type {
   InvalidDispatchError,
   InvalidEscalationAssignmentError,
+  InvalidEscalationDecisionError,
   InvalidMessageBundleError,
   InvalidOwnerInformationError,
 } from "./errors";
@@ -12,10 +13,13 @@ export const describeOutboxError = (
     | InvalidMessageBundleError
     | InvalidOwnerInformationError
     | InvalidDispatchError
-    | InvalidEscalationAssignmentError,
+    | InvalidEscalationAssignmentError
+    | InvalidEscalationDecisionError,
   catalog: OutboxCatalog,
 ): UserMessage => {
   switch (error._tag) {
+    case "InvalidEscalationDecisionError":
+      return { severity: "warning", ...catalog.escalationDecision.errors[error.reason] };
     case "InvalidEscalationAssignmentError":
       return { severity: "warning", ...catalog.escalation.errors[error.reason] };
     case "InvalidDispatchError":

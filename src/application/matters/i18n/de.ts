@@ -105,6 +105,15 @@ export const mattersDe: MattersCatalog = {
     title: "Verlauf",
     loading: "Verlauf wird gelesen …",
     empty: "Noch kein Eintrag. Halte Anfragen, Antworten und Zusagen hier fest.",
+    escalation: {
+      heading: "Eskalationsentscheidungen",
+      actions: {
+        weekly_approval: "Wochenfreigabe",
+        acute_approval: "Akute Einzelfreigabe",
+        pause: "Eskalation pausiert",
+      },
+      resumeOn: (day) => `Erneut prüfen ab ${day}`,
+    },
     kinds: {
       request: "Anfrage",
       acknowledgement: "Empfangsbestätigung",

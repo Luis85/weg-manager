@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
+import type { Community } from "../../../application/communities";
 import { contactList, contactListChanges } from "../../../application/contacts";
 import type { Matter, Source } from "../../../application/matters";
 import { rebuildNoteIndex, type RecordList } from "../../../application/notes";
@@ -11,18 +12,23 @@ import {
   escalationAssignmentList,
   escalationAssignmentListChanges,
   escalationCases,
+  escalationDecisionList,
+  escalationDecisionListChanges,
   type EscalationCase,
 } from "../../../application/outbox";
 import { describeError } from "../../../application/user-messages";
 import type { CalendarDay } from "../../../domain/shell";
 import { ErrorNotice, useCommand, useMessages, useStream } from "../../shell";
 import { useEscalationReview } from "../use-escalation-review";
-import EscalationCard from "./EscalationCard.vue";
+import EscalationCommunity from "./EscalationCommunity.vue";
 
 const props = defineProps<{
   matters: RecordList<Matter>;
   sources: RecordList<Source>;
+  communities: RecordList<Community>;
   today: CalendarDay;
+  weekOf: CalendarDay;
+  acuteDays: number;
   labels: ReadonlyMap<string, string>;
 }>();
 const catalog = useMessages();
@@ -31,14 +37,17 @@ const dispatches = useStream(dispatchList, dispatchListChanges);
 const assignments = useStream(escalationAssignmentList, escalationAssignmentListChanges);
 const corrections = useStream(dispatchCorrectionList, dispatchCorrectionListChanges);
 const contacts = useStream(contactList, contactListChanges);
+const decisions = useStream(escalationDecisionList, escalationDecisionListChanges);
 const rebuild = useCommand(() => rebuildNoteIndex);
 const inputs = computed(() => [
   props.matters,
   props.sources,
+  props.communities,
   dispatches.value,
   assignments.value,
   corrections.value,
   contacts.value,
+  decisions.value,
 ]);
 const ready = computed(() =>
   inputs.value.every((list) => list.ready && list.failure === undefined),
@@ -60,11 +69,26 @@ const cases = computed(() => {
   });
 });
 const review = useEscalationReview(() => cases.value);
-const title = (entry: EscalationCase): string => {
-  const number = props.labels.get(entry.matter.id ?? "");
-  const name = entry.matter.values.outcome ?? entry.matter.fileName;
-  return number === undefined ? name : `${number} · ${name}`;
-};
+watch(() => props.weekOf, review.reset, { flush: "sync" });
+const groups = computed(() => {
+  const byCommunity = new Map<string, EscalationCase[]>();
+  for (const entry of cases.value) {
+    const id = entry.matter.values.community_id;
+    if (id === undefined) continue;
+    const entries = byCommunity.get(id) ?? [];
+    entries.push(entry);
+    byCommunity.set(id, entries);
+  }
+  return [...byCommunity].map(([id, entries]) => {
+    const community = props.communities.records.find((each) => each.id === id);
+    return {
+      id,
+      label: community?.values.name ?? community?.fileName ?? t.approvals.unknownCommunity,
+      cases: entries,
+      decisions: decisions.value.records.filter(({ values }) => values.community_id === id),
+    };
+  });
+});
 </script>
 
 <template>
@@ -75,15 +99,21 @@ const title = (entry: EscalationCase): string => {
       {{ catalog.week.screen.loading }}
     </p>
     <p v-else-if="cases.length === 0" class="wm:text-sm wm:text-muted">{{ t.none }}</p>
-    <ul v-else class="wm:flex wm:flex-col wm:gap-3">
-      <EscalationCard
-        v-for="entry in cases"
-        :key="entry.matter.path"
-        :entry="entry"
-        :title="title(entry)"
-        :checked="review.checked(entry)"
-        @checked="review.set(entry, $event)"
+    <div v-else class="wm:flex wm:flex-col wm:gap-4">
+      <EscalationCommunity
+        v-for="group in groups"
+        :key="group.id"
+        :community="group.id"
+        :label="group.label"
+        :cases="group.cases"
+        :decisions="group.decisions"
+        :labels="labels"
+        :week-of="weekOf"
+        :acute-days="acuteDays"
+        :checked="review.checked"
+        :revision="review.revision"
+        @checked="review.set"
       />
-    </ul>
+    </div>
   </section>
 </template>

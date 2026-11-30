@@ -53,7 +53,10 @@ const { sentenceText, computedText, note, savedText, reload } = week;
     <WeekEscalation
       :matters="week.matters.value"
       :sources="week.sources.value"
+      :communities="week.communities.value"
       :today="week.day.value"
+      :week-of="briefing.coverage.weekOf"
+      :acute-days="week.settings.value.acuteDays"
       :labels="labels"
     />
   </div>

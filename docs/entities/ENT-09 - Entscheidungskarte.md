@@ -55,7 +55,7 @@ PBI-17 bereitet Folgearbeit auf ausdrückliche Aktion in „Woche“ vor. Ein Be
 
 ## Beziehungen
 
-Bezieht sich auf Vorgänge derselben Gemeinschaft. Kann mehrere passende Nachrichtenentwürfe und konkrete To-dos begründen (`ToDo.karteId`). Bei Eskalationen der Woche bleibt die Entscheidung je betroffenem Vorgang nachvollziehbar. Eine Karte der Gruppe ETV kann einen Beschluss vorbereiten, ist aber keiner.
+Bezieht sich auf Vorgänge derselben Gemeinschaft. Kann mehrere passende Nachrichtenentwürfe und konkrete To-dos begründen (`ToDo.karteId`). Bei Eskalationen der Woche bleibt die Freigabe je betroffenem Vorgang über [[DV-14 - Eskalationsentscheidung v1]] nachvollziehbar. Eine Karte der Gruppe ETV kann einen Beschluss vorbereiten, ist aber keiner.
 
 [[ENT-01 - Gemeinschaft]], [[ENT-04 - Vorgang]], [[ENT-07 - Quelle]], [[ENT-10 - Nachrichtenentwurf]], [[ENT-12 - To-do]], [[ENT-13 - Eskalation]], [[ENT-25 - Beschluss]], [[ENT-33 - Vorbereitete Aktion]].
 

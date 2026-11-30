@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { de } from "../../../../src/application/messages";
 import { HISTORY_HEADING } from "../../../../src/domain/matters";
-import { FOLDER, MANAGER, matterNote } from "../../../support/matters/fixture";
-import { choose, closeAll, openMatters, vault } from "../../../support/matters/screen";
+import { AW, FOLDER, MANAGER, matterId, matterNote } from "../../../support/matters/fixture";
+import { TG, choose, closeAll, openMatters, vault } from "../../../support/matters/screen";
 
 afterEach(closeAll);
 
@@ -123,6 +123,51 @@ describe("a matter's history", () => {
     await screen.click(screen.q("due-change"));
     await screen.click(screen.q("due-apply"));
     expect(screen.q("due-form")?.textContent).toContain(t.dueIssues["reason.missing"]);
+    expect(screen.notes.body(PATH)).toBe("");
+  });
+
+  it("shows earlier escalation decisions on a closed matter within its community (PBI-22)", async () => {
+    const screen = await openMatters((notes) => {
+      vault([
+        "A.md",
+        matterNote(5, { outcome: "Lampe ersetzt", status: "done", done_on: "2026-11-25" }),
+      ])(notes);
+      const seedDecision = (number: number, fields: Record<string, string>) => {
+        notes.seed(`WEG Manager/Eskalationsentscheidungen/Lampe ${number}.md`, {
+          schema: "weg-manager.escalation-decision/v1",
+          id: `escalation-decision-00000000-0000-4000-8000-00000000000${number}`,
+          title: "Lampe ersetzt",
+          community_id: AW,
+          matter_id: matterId(5),
+          week_of: "2026-11-23",
+          ...fields,
+        });
+      };
+      seedDecision(1, {
+        action: "weekly_approval",
+        stage: "ask_for_date",
+        batch_id: "escalation-batch-00000000-0000-4000-8000-000000000001",
+        evidence_digest: "0".repeat(64),
+        recorded_at: "2026-11-24T10:00:00.000Z",
+      });
+      const pause = {
+        action: "pause",
+        reason: "Unterlagen abwarten.",
+        resume_on: "2026-12-02",
+        recorded_at: "2026-11-25T10:00:00.000Z",
+        supersedes_id: "escalation-decision-00000000-0000-4000-8000-000000000001",
+      };
+      seedDecision(2, pause);
+      seedDecision(3, { ...pause, community_id: TG, reason: "Fremde Begründung." });
+    });
+    await screen.until(() => expect(screen.names()).toEqual(["Lampe ersetzt"]));
+    await screen.click(screen.q("matter-history-toggle"));
+    const decisions = () => screen.all("matter-escalation-decision").map((row) => row.textContent);
+    await screen.until(() => expect(decisions()).toHaveLength(2));
+    expect(decisions()[0]).toContain("Unterlagen abwarten.");
+    expect(decisions()[0]).toContain("2026-12-02");
+    expect(decisions()[1]).toContain("Termin erfragen");
+    expect(screen.q("history-empty")).toBeUndefined();
     expect(screen.notes.body(PATH)).toBe("");
   });
 });

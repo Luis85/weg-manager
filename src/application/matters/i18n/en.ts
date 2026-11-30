@@ -104,6 +104,15 @@ export const mattersEn: MattersCatalog = {
     title: "History",
     loading: "Reading history …",
     empty: "No entry yet. Record requests, replies and promises here.",
+    escalation: {
+      heading: "Escalation decisions",
+      actions: {
+        weekly_approval: "Weekly approval",
+        acute_approval: "Urgent individual approval",
+        pause: "Escalation paused",
+      },
+      resumeOn: (day) => `Review again from ${day}`,
+    },
     kinds: {
       request: "Request",
       acknowledgement: "Acknowledgement",

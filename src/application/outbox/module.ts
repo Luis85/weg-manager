@@ -3,6 +3,7 @@ import {
   dispatchCorrectionType,
   dispatchType,
   escalationAssignmentType,
+  escalationDecisionType,
   messageBundleType,
   ownerInformationType,
 } from "../../domain/outbox";
@@ -10,6 +11,7 @@ import { defineModule } from "../module";
 import { dispatchWritesLayer } from "./dispatch-recording";
 import { OUTBOX_ERROR_TAGS } from "./errors";
 import { escalationWritesLayer } from "./escalation-assignments";
+import { escalationDecisionWritesLayer } from "./escalation-decision-records";
 import { outboxDe } from "./i18n/de";
 import { outboxEn } from "./i18n/en";
 import { bundleWritesLayer } from "./message-bundles";
@@ -27,6 +29,7 @@ export const outboxModule = defineModule({
     dispatchType,
     dispatchCorrectionType,
     escalationAssignmentType,
+    escalationDecisionType,
   ],
   routes: [OutboxRoute],
   services: Layer.mergeAll(
@@ -34,5 +37,6 @@ export const outboxModule = defineModule({
     ownerInformationWritesLayer,
     dispatchWritesLayer,
     escalationWritesLayer,
+    escalationDecisionWritesLayer,
   ),
 });

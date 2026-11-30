@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import {
   DispatchIssue,
   EscalationAssignmentIssue,
+  EscalationDecisionIssue,
   OwnerInformationIssue,
 } from "../../domain/outbox";
 
@@ -43,15 +44,25 @@ export class InvalidEscalationAssignmentError extends Schema.TaggedError<Invalid
   },
 ) {}
 
+export class InvalidEscalationDecisionError extends Schema.TaggedError<InvalidEscalationDecisionError>()(
+  "InvalidEscalationDecisionError",
+  {
+    reason: Schema.Literals(["field", "scope", "stale", "ineligible", "unreviewed", "paused"]),
+    issues: Schema.Array(EscalationDecisionIssue),
+  },
+) {}
+
 type OutboxError =
   | InvalidMessageBundleError
   | InvalidOwnerInformationError
   | InvalidDispatchError
-  | InvalidEscalationAssignmentError;
+  | InvalidEscalationAssignmentError
+  | InvalidEscalationDecisionError;
 
 export const OUTBOX_ERROR_TAGS = {
   InvalidMessageBundleError: true,
   InvalidOwnerInformationError: true,
   InvalidDispatchError: true,
   InvalidEscalationAssignmentError: true,
+  InvalidEscalationDecisionError: true,
 } satisfies Record<OutboxError["_tag"], true>;

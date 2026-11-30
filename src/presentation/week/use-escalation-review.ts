@@ -21,14 +21,7 @@ const changedPaths = (event: AppEvent): readonly string[] => {
   }
 };
 
-const pathsIn = (entry: EscalationCase) => [
-  entry.matter.path,
-  ...entry.assignments.map(({ path }) => path),
-  ...entry.dispatches.map(({ path }) => path),
-  ...entry.sources.map(({ path }) => path),
-  ...entry.corrections.map(({ path }) => path),
-];
-
+const pathsIn = (entry: EscalationCase) => entry.reviewRecords.map(({ path }) => path);
 const originalPaths = (entry: EscalationCase) =>
   entry.sources.flatMap(({ values }) => values.files ?? []).map(linkedPath);
 const changedName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
@@ -36,8 +29,13 @@ const changedName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 /** A check lasts only for this view and this evidence, including body-only edits to its sources. */
 export const useEscalationReview = (cases: () => readonly EscalationCase[]) => {
   const acknowledged = shallowRef<ReadonlyMap<string, string>>(new Map());
+  const revisions = shallowRef<ReadonlyMap<string, number>>(new Map());
   const checked = (entry: EscalationCase) =>
     acknowledged.value.get(key(entry)) === entry.evidenceKey;
+  const revision = (entry: EscalationCase) => revisions.value.get(key(entry)) ?? 0;
+  const reset = () => {
+    acknowledged.value = new Map();
+  };
   const set = (entry: EscalationCase, value: boolean) => {
     const entries = new Map(acknowledged.value);
     if (value) entries.set(key(entry), entry.evidenceKey);
@@ -55,17 +53,23 @@ export const useEscalationReview = (cases: () => readonly EscalationCase[]) => {
     { flush: "sync" },
   );
   useAppEvents((event) => {
-    if (acknowledged.value.size === 0) return;
     const paths = new Set(changedPaths(event));
     if (paths.size === 0) return;
     const names = new Set([...paths].map(changedName));
-    const unaffected = cases().filter(
+    const affected = cases().filter(
       (entry) =>
-        checked(entry) &&
-        !pathsIn(entry).some((path) => paths.has(path)) &&
-        !originalPaths(entry).some((path) => paths.has(path) || names.has(changedName(path))),
+        pathsIn(entry).some((path) => paths.has(path)) ||
+        originalPaths(entry).some((path) => paths.has(path) || names.has(changedName(path))),
     );
-    acknowledged.value = new Map(unaffected.map((entry) => [key(entry), entry.evidenceKey]));
+    if (affected.length === 0) return;
+    const remaining = new Map(acknowledged.value);
+    const updated = new Map(revisions.value);
+    for (const entry of affected) {
+      remaining.delete(key(entry));
+      updated.set(key(entry), revision(entry) + 1);
+    }
+    acknowledged.value = remaining;
+    revisions.value = updated;
   });
-  return { checked, set };
+  return { checked, set, revision, reset };
 };

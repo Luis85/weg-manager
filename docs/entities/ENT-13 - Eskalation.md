@@ -16,6 +16,8 @@ Der nachvollziehbare Stand der Eskalationsleiter für eine Zusage der Verwaltung
 
 In PBI-21 ordnet der Beirat einen vorhandenen Versandbeleg je Vorgang einem tatsächlich versandten Schritt zu. Diese Zuordnung ist eine eigene Notiz nach [[DV-13 - Eskalationszuordnung v1]]. Der Abschnitt „Nachhalten“ in „Woche“ zeigt die Zuordnungen, Termine und Quellen. Der nächste Schritt wird bei der Prüfung berechnet.
 
+PBI-22 erfasst Wochenfreigaben, akute Einzelfreigaben und Pausen je Vorgang nach [[DV-14 - Eskalationsentscheidung v1]]. Die Wochenfreigabe verbindet die ausgewählten Vorgänge einer Gemeinschaft. Freigaben gelten für den geprüften Schritt, seinen Quellenstand und die aktuelle Arbeitswoche. Die spätere Prüfung kann die früheren Entscheidungen nachvollziehen.
+
 ## Felder
 
 Die Tabelle beschreibt den geplanten vollständigen Eskalationsstand. Die Felder der von PBI-21 verwendeten Zuordnungsnotiz stehen im Dateivertrag [[DV-13 - Eskalationszuordnung v1]].
@@ -78,7 +80,7 @@ Die Eskalation gehört zur Bewertungsschicht. Stufe, Seit-Datum und Vormerkungen
 
 - **O-ENT13-1 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: Es gilt [[DF-05 - Eskalationsleiter und Fristen]]. Die nächste Stufe wird erst vorgeschlagen, wenn die Frist des zuletzt tatsächlich gesendeten Schritts abgelaufen ist; der Wochenwechsel allein hebt keine Stufe (AT-B09). Abweichung vom WCS.
 - **O-ENT13-2 (erledigt):** Entschieden am 22.11.2026 vom Produktverantwortlichen: Eine Pause hat einen Grund und ein frei wählbares Ende; vorgeschlagen wird eine Woche ([[DF-06 - Reaktion und Pause]]).
-- **O-ENT13-3 (erster Schnitt, 29.11.2026):** Die Zuordnung von Versandbeleg, Vorgang und tatsächlich versandter Stufe steht in [[DV-13 - Eskalationszuordnung v1]]. Der Vorschlag und sein Prüfzustand ergeben sich in „Woche“ aus dem aktuellen Datenstand. Die Speicherung von Freigaben und Pausen gehört zu [[PBI-22 - Eskalationen begrenzen oder aussetzen]].
+- **O-ENT13-3 (29.11.2026):** Die Zuordnung von Versandbeleg, Vorgang und tatsächlich versandter Stufe steht in [[DV-13 - Eskalationszuordnung v1]]. Der Vorschlag und sein Prüfzustand ergeben sich in „Woche“ aus dem aktuellen Datenstand. Freigaben und Pausen werden je Vorgang nach [[DV-14 - Eskalationsentscheidung v1]] erfasst.
 
 ## Herkunft und Anforderungen
 

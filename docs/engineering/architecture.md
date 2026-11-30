@@ -547,6 +547,10 @@ PBI-21 adds a review section to the Week screen for open management promises. Th
 
 The domain computes the next proposal from the currently applicable confirmed date and the latest eligible actual dispatch. A missing or ambiguous classification is a reason to clarify. A receipt explicitly marked as a regular communication stays visible while the assessment uses the latest remaining receipt. Actual reply dates include their last day, and a date-free stage-one dispatch is eligible for review from its seventh calendar day. For later stages the board supplies the actual reply date. Proposed 14- and 10-day dates apply to future communications. In Week, source confirmation is tied to the evidence shown for that review. Opening or checking the view leaves the notes intact.
 
+PBI-22 records internal approvals and pauses in separate `weg-manager.escalation-decision/v1` notes ([DV-14](../contracts/DV-14%20-%20Eskalationsentscheidung%20v1.md)). Week stages reviewed proposals per community. Confirming a group assigns a shared batch ID and records each selected matter’s result. Acute approval records a reason on its individual decision. Approved steps bind the working week and the evidence digest to the confirmed proposal.
+
+A pause records a reason and the first day for a new review. `supersedes_id` links a new decision to its predecessor. The Week projection applies the latest decision, keeps critical dates visible through a pause and asks for a fresh review at resumption. The matter history reads every scoped decision, including after the matter closes. Approval and pause use only the escalation decision note type for their writes.
+
 ## Repository layout
 
 | Where | What |

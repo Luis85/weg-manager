@@ -28,6 +28,12 @@ const inVault = (path: string) =>
 
 const retentionControl = (name: string) => browser.$(ROOT).$(`[data-testid="retention-${name}"]`);
 
+const expectRetentionReference = async (label: string) => {
+  const references = retentionControl("references");
+  await references.waitForDisplayed();
+  await expect(references).toHaveText(expect.stringContaining(label));
+};
+
 const confirmRemoval = async () => {
   await retentionControl("decision").selectByAttribute("value", "remove");
   await retentionControl("reason").selectByAttribute("value", "unnecessary");
@@ -153,7 +159,7 @@ describe("sources", function () {
     await sourceByBody("Anbei das Angebot.")
       .$("[data-testid=source-original-retention-open]")
       .click();
-    await expect(retentionControl("references")).toHaveText(expect.stringContaining(EXTERNAL_NOTE));
+    await expectRetentionReference(EXTERNAL_NOTE);
     await expect(retentionControl("blocked")).toBeDisplayed();
     expect(await inVault(RENAMED)).toBe(true);
     await browser.keys("Escape");
@@ -197,10 +203,22 @@ describe("sources", function () {
         "---",
       ),
     );
-    await sourceByBody("Anbei Angebot.").$("[data-testid=source-original-retention-open]").click();
-    await expect(retentionControl("references")).toHaveText(
-      expect.stringContaining("Lokale Information"),
+    await browser.waitUntil(() =>
+      browser.executeObsidian(
+        ({ app }, path, original) => {
+          const file = app.vault.getFileByPath(path);
+          const paths: unknown =
+            file === null
+              ? undefined
+              : app.metadataCache.getFileCache(file)?.frontmatter?.["attachment_paths"];
+          return Array.isArray(paths) && paths.includes(original);
+        },
+        LOCAL_DRAFT,
+        RENAMED,
+      ),
     );
+    await sourceByBody("Anbei Angebot.").$("[data-testid=source-original-retention-open]").click();
+    await expectRetentionReference("Lokale Information");
     await confirmRemoval();
     await browser.waitUntil(() => inVault(RENAMED).then((present) => !present));
     await browser.waitUntil(() =>

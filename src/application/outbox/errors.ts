@@ -56,7 +56,7 @@ export class InvalidEscalationDecisionError extends Schema.TaggedError<InvalidEs
 export class InvalidOutputError extends Schema.TaggedError<InvalidOutputError>()(
   "InvalidOutputError",
   {
-    reason: Schema.Literals(["selection", "scope", "stale", "unreviewed"]),
+    reason: Schema.Literals(["selection", "scope", "stale", "unreviewed", "attachment"]),
   },
 ) {}
 

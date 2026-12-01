@@ -40,19 +40,21 @@ const chosen = <A>(
 
 const utf8 = new TextEncoder();
 
-const outputContent = (input: OutputRequest) =>
+export const outputContent = (input: OutputRequest, reviewedDay?: string) =>
   Effect.gen(function* () {
     if (!validOutputRequest(input)) return yield* Effect.fail(invalidOutput("selection"));
     const request = stableRequest(input);
     const options = yield* readOutputOptions(request);
-    const { communityId, communityLabel, recipientLabel, asOf } = options;
+    const { communityId, communityLabel, recipientLabel } = options;
+    const asOf = reviewedDay ?? options.asOf;
     const sections = chosen(options.sections, request.sectionIds, ({ id }) => id);
     const attachments = chosen(options.attachments, request.attachmentPaths, ({ path }) => path);
-    if (
-      sections.length !== request.sectionIds.length ||
-      attachments.length !== request.attachmentPaths.length
-    )
+    if (sections.length !== request.sectionIds.length)
       return yield* Effect.fail(invalidOutput("selection"));
+    if (attachments.length !== request.attachmentPaths.length)
+      return yield* Effect.fail(
+        invalidOutput(reviewedDay === undefined ? "selection" : "attachment"),
+      );
     const { labels } = (yield* Messages).outbox.output;
     const text = formatOutput({ communityLabel, recipientLabel, asOf, sections }, labels);
     const title = `${labels.title} ${asOf}`;

@@ -1,4 +1,5 @@
 import { browser, expect } from "@wdio/globals";
+import { unzipSync } from "fflate";
 import { describe, it } from "mocha";
 import { originalClassificationHistory } from "../../support/matters/classification";
 import { community, filesIn, fileText, writeNote } from "../communities";
@@ -62,6 +63,31 @@ const prepareVault = async () => {
 };
 
 const control = (id: string) => browser.$(ROOT).$(`[data-testid="output-${id}"]`);
+
+const expectHandoffPackage = async (body: string) => {
+  const action = control("package-save");
+  await action.waitForDisplayed();
+  await action.click();
+  const path = control("package-path");
+  await path.waitForDisplayed();
+  const output = await path.getText();
+  expect(output).toMatch(/^WEG Manager\/Ausgabepakete\/.+\.zip$/);
+  const bytes = await browser.executeObsidian(
+    async ({ app }, archive) =>
+      Array.from(new Uint8Array(await app.vault.adapter.readBinary(archive))),
+    output,
+  );
+  const files = unzipSync(Uint8Array.from(bytes));
+  expect(Object.keys(files)).toHaveLength(3);
+  const text = new TextDecoder().decode(files["Sachstand.md"]);
+  const index = new TextDecoder().decode(files["Anlagen.md"]);
+  expect(text).toBe(body);
+  expect(index).toContain("Anlagen/001-Geprufter-Beleg.png");
+  expect(index).not.toContain("Nicht-gewahlt");
+  const original = Object.keys(files).find((file) => file.startsWith("Anlagen/"));
+  if (original === undefined) throw new Error("Missing selected original in the ZIP.");
+  expect(files[original]).toEqual(Uint8Array.from(Buffer.from(PNG, "base64")));
+};
 
 const clipboardProbe = () =>
   browser.executeObsidian(() => {
@@ -127,6 +153,7 @@ describe("checking a recipient-specific output (PBI-28)", function () {
     expect(stored).toContain(FILE);
     expect(stored).not.toContain(OMITTED);
     expect(stored.slice(stored.indexOf("\n---\n") + 5)).toBe(body);
+    await expectHandoffPackage(body);
     expect(await pluginProblems()).toEqual([]);
   });
 });

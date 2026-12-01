@@ -19,6 +19,15 @@ export type OutputCatalog = {
   readonly copy: string;
   readonly copied: string;
   readonly reload: string;
+  readonly handoff: {
+    readonly savedOutputs: string;
+    readonly loading: string;
+    readonly empty: string;
+    readonly save: string;
+    readonly saved: string;
+    readonly download: string;
+    readonly context: Readonly<Record<"manager" | "owners" | "deputy", string>>;
+  };
   readonly labels: {
     readonly title: string;
     readonly community: string;
@@ -33,7 +42,9 @@ export type OutputCatalog = {
     readonly sourceText: string;
     readonly assessment: string;
   };
-  readonly errors: Readonly<Record<"selection" | "scope" | "stale" | "unreviewed", UserMessage>>;
+  readonly errors: Readonly<
+    Record<"selection" | "scope" | "stale" | "unreviewed" | "attachment", UserMessage>
+  >;
 };
 
 export const outputDe: OutputCatalog = {
@@ -55,6 +66,19 @@ export const outputDe: OutputCatalog = {
   copy: "Ausgabetext kopieren",
   copied: "Ausgabetext kopiert.",
   reload: "Auswahl neu laden",
+  handoff: {
+    savedOutputs: "Gespeicherte Ausgabestände",
+    loading: "Gespeicherte Ausgabestände werden geladen …",
+    empty: "Für diesen Vorgang gibt es noch keinen gespeicherten Ausgabestand.",
+    save: "Übergabepaket als ZIP speichern",
+    saved: "Übergabepaket gespeichert.",
+    download: "ZIP-Datei herunterladen",
+    context: {
+      manager: "Externe Ausgabe an die Verwaltung",
+      owners: "Externe Ausgabe an den Eigentümerkreis",
+      deputy: "Interne Vertretung",
+    },
+  },
   labels: {
     title: "Sachstand",
     community: "Gemeinschaft",
@@ -86,6 +110,11 @@ export const outputDe: OutputCatalog = {
       title: "Die Vorschau ist ungeprüft",
       detail: "Bestätige die aktuelle Fassung für den gewählten Empfänger.",
     },
+    attachment: {
+      title: "Eine ausgewählte Anlage fehlt oder hat sich geändert",
+      detail:
+        "Lade die Auswahl neu und bestätige eine aktuelle Vorschau, um das Paket zu speichern.",
+    },
   },
 };
 
@@ -108,6 +137,19 @@ export const outputEn: OutputCatalog = {
   copy: "Copy output text",
   copied: "Output text copied.",
   reload: "Reload options",
+  handoff: {
+    savedOutputs: "Saved outputs",
+    loading: "Loading saved outputs …",
+    empty: "There is no saved output for this case yet.",
+    save: "Save handoff package as ZIP",
+    saved: "Handoff package saved.",
+    download: "Download ZIP file",
+    context: {
+      manager: "External output for management",
+      owners: "External output for owners",
+      deputy: "Internal deputy handoff",
+    },
+  },
   labels: {
     title: "Status report",
     community: "Community",
@@ -138,6 +180,10 @@ export const outputEn: OutputCatalog = {
     unreviewed: {
       title: "The preview needs review",
       detail: "Confirm the current version for the selected recipient.",
+    },
+    attachment: {
+      title: "A selected attachment is missing or has changed",
+      detail: "Reload the options and confirm a current preview to save the package.",
     },
   },
 };

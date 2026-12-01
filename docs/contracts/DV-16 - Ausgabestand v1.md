@@ -40,3 +40,13 @@ Eine bestätigte empfängerbezogene Ausgabe erhält eine Markdown-Notiz unter `<
 - Vor dem Speichern und Kopieren prüft das Plugin die konkrete Fassung, die aktuelle Auswahl und die Zugehörigkeit erneut. Eine Änderung am gespeicherten Stand oder an seiner Prüfgrundlage erfordert eine neue Vorschau. Die Kopieraktion übernimmt genau den Text der gespeicherten und bestätigten Vorschau.
 - Bei der kontrollierten Entfernung prüft das Plugin die strukturierte Anlagenliste als lokalen Verweis. Linksyntax innerhalb des erzeugten Codeblocks bleibt wörtlicher Text.
 - Die lokale Notiz dokumentiert die geprüfte Fassung. Der tatsächliche Versand hat seine eigene Dokumentation. Das Übergabepaket gehört zu [[PBI-29 - Sachstand lesbar übergeben]].
+
+## Lesbares Übergabepaket
+
+Aus einem noch gültigen Ausgabestand lässt sich ausdrücklich ein ZIP im Ordner `<Wurzelordner>/Ausgabepakete/` erzeugen. Ältere Ausgabestände können aus der Vorgangsakte erneut ausgewählt werden. Die erneute Prüfung verwendet ihr ursprüngliches `as_of` und kontrolliert die aktuelle Zuordnung, sämtliche ausgewählten Inhalte und die exakten Bytes der Anlagen.
+
+- `Sachstand.md` enthält den unveränderten geprüften Text. Gewählte nächste Schritte und Quellenabschnitte stehen in diesem Text.
+- `Anlagen.md` nennt den Empfängerkontext und listet die Dateien im Paket als wörtlichen Text.
+- `Anlagen/` enthält je bewusst ausgewähltem Original dieselben Dateibytes unter einem nummerierten, portablen Dateinamen.
+
+Ein fehlendes oder geändertes Original sperrt die Paketaktion und wird als Prüfproblem angezeigt. Für eine geänderte Auswahl braucht es eine neue bestätigte Vorschau. Die erzeugte Kopie wird separat weitergegeben und aufbewahrt. Eine vollständige Sicherung und der tatsächliche Versand sind eigene Abläufe.

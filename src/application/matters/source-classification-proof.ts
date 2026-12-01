@@ -72,25 +72,29 @@ export const classificationOriginals = (source: ProofSource) =>
 const UTF8 = new TextEncoder();
 
 /** Bind exact content to the source, its community and matter association, and the chosen target. */
+export const fingerprintSourceDigest = (
+  source: ProofSource,
+  target: SourceClassificationTarget,
+  digest: string,
+) =>
+  sha256(
+    UTF8.encode(
+      JSON.stringify([
+        source.id,
+        source.values.community_id,
+        (source.values.matter_ids ?? []).toSorted(),
+        target.kind,
+        target.kind === "original" ? target.path : null,
+        digest,
+      ]),
+    ),
+  );
+
 const fingerprintSourceContent = (
   source: ProofSource,
   target: SourceClassificationTarget,
   bytes: Uint8Array,
-) =>
-  Effect.flatMap(sha256(bytes), (digest) =>
-    sha256(
-      UTF8.encode(
-        JSON.stringify([
-          source.id,
-          source.values.community_id,
-          (source.values.matter_ids ?? []).toSorted(),
-          target.kind,
-          target.kind === "original" ? target.path : null,
-          digest,
-        ]),
-      ),
-    ),
-  );
+) => Effect.flatMap(sha256(bytes), (digest) => fingerprintSourceDigest(source, target, digest));
 
 const originalFingerprint = (source: ProofSource, path: string) =>
   Effect.gen(function* () {

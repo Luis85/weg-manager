@@ -1,6 +1,7 @@
 import type { MattersCatalog } from "./catalog";
 import { lineIssues } from "./line-issues";
 import { reactionsEn } from "./reactions";
+import { privateContentEn } from "./private-content";
 import { sourcesEn } from "./sources-en";
 import { todosEn } from "./todos-en";
 
@@ -10,6 +11,7 @@ const oneLine = (label: string, max: number) =>
 /** English, sentence case: first the cause, then the action. */
 export const mattersEn: MattersCatalog = {
   reactions: reactionsEn,
+  privateContent: privateContentEn,
   route: "Matters",
   screen: {
     title: "Matters",

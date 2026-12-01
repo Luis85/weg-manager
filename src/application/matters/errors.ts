@@ -119,6 +119,11 @@ export class InvalidSourceClassificationError extends Schema.TaggedError<Invalid
   },
 ) {}
 
+export class InvalidRetentionDecisionError extends Schema.TaggedError<InvalidRetentionDecisionError>()(
+  "InvalidRetentionDecisionError",
+  { reason: Schema.Literals(["invalid", "stale", "blocked", "history", "recovery"]) },
+) {}
+
 /** Every expected failure of the matters module. Each needs a text in its describer. */
 export type MattersError =
   | InvalidMatterError
@@ -132,7 +137,8 @@ export type MattersError =
   | InvalidMergeError
   | InvalidTodoError
   | InvalidSourceError
-  | InvalidSourceClassificationError;
+  | InvalidSourceClassificationError
+  | InvalidRetentionDecisionError;
 
 /** One key per member of `MattersError`; typecheck fails while one is missing or extra. */
 export const MATTERS_ERROR_TAG_KEYS = {
@@ -148,4 +154,5 @@ export const MATTERS_ERROR_TAG_KEYS = {
   InvalidTodoError: true,
   InvalidSourceError: true,
   InvalidSourceClassificationError: true,
+  InvalidRetentionDecisionError: true,
 } satisfies Record<MattersError["_tag"], true>;

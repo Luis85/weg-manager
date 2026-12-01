@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, type Layer } from "effect";
 import { vi } from "vitest";
-import { NoteNotFoundError, VaultFiles } from "../../../../src/application/notes";
+import { NoteNotFoundError, VaultFiles, sha256 } from "../../../../src/application/notes";
 import { memoryVaultFiles } from "../../../../src/infrastructure/memory/notes";
 import { vaultFilesLayer } from "../../../../src/infrastructure/obsidian/notes/vault-files";
 import { App } from "../../../support/obsidian";
@@ -120,3 +120,82 @@ const vaultFilesContract = (name: string, make: () => Fixture) => {
 
 vaultFilesContract("in memory", inMemory);
 vaultFilesContract("Obsidian (double)", onDouble);
+
+describe("Obsidian original removal", () => {
+  it.effect("detects current property and body links independently of the metadata cache", () => {
+    const app = new App();
+    const path = "Privat Datei.pdf";
+    const notes = [
+      "Eigenschaft.md",
+      "Einbettung.md",
+      "Zeiger.md",
+      "Markierung.md",
+      "Klammern.md",
+      "Kaputt.md",
+    ];
+    notes.forEach((entry) => app.metadataCache.withholdIndex(entry));
+    app.vault.seedFile(path, "x");
+    app.vault.seedFile("Privat(2).pdf", "y");
+    app.vault.seedFile("Eigenschaft.md", '---\nfiles: ["[[Privat Datei.pdf|Anlage]]"]\n---\n');
+    app.vault.seedFile("Einbettung.md", "![[Privat Datei.pdf#page=2]]\n");
+    app.vault.seedFile("Zeiger.md", "[Anlage](Privat%20Datei.pdf)\n");
+    app.vault.seedFile("Markierung.md", "[Anlage][Nachweis]\n\n[Nachweis]: <Privat Datei.pdf>\n");
+    app.vault.seedFile("Klammern.md", "[Anlage](Privat\\(2\\).pdf)\n");
+    app.vault.seedFile("Kaputt.md", `---\nfiles: [${path}\n---\n`);
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      assert.sameDeepMembers(
+        [...(yield* files.originalBacklinks(path))],
+        [
+          { notePath: "Eigenschaft.md", property: "files" },
+          { notePath: "Einbettung.md" },
+          { notePath: "Zeiger.md" },
+          { notePath: "Markierung.md" },
+          { notePath: "Kaputt.md" },
+        ],
+      );
+      assert.deepEqual(yield* files.originalBacklinks("Privat(2).pdf"), [
+        { notePath: "Klammern.md" },
+      ]);
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+
+  it.effect("requests the recoverable local trash with the exact binary proof", () => {
+    const app = new App();
+    const localTrash = vi.fn<(path: string) => Promise<void>>((path) => {
+      app.vault.vanish(path);
+      return Promise.resolve();
+    });
+    Object.assign(app.vault.adapter, { trashLocal: localTrash });
+    app.vault.setConfig("trashOption", "none");
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      const path = yield* files.write("Q", "Anlage.pdf", BYTES);
+      assert.isFalse(yield* files.trashOriginal(path, yield* sha256(Uint8Array.of(1))));
+      assert.isTrue(yield* files.trashOriginal(path, yield* sha256(BYTES)));
+      assert.deepEqual(localTrash.mock.calls, [[path]]);
+      const listedFile = app.vault.getFileByPath(path);
+      if (listedFile === null) throw new Error("Missing stale test item.");
+      assert.isFalse(yield* files.exists(path));
+      assert.isUndefined(yield* files.read(path));
+      assert.isUndefined(yield* files.resourceUrl(path));
+      assert.isUndefined(yield* files.resolve(path, "Notiz.md"));
+      assert.instanceOf(yield* Effect.flip(files.open(path)), NoteNotFoundError);
+      app.vault.remove(listedFile);
+      assert.strictEqual(yield* files.write("Q", "Anlage.pdf", BYTES), path);
+      assert.isTrue(yield* files.exists(path));
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+
+  it.effect("refuses to trash a missing path or a Markdown note as an original", () => {
+    const app = new App();
+    app.vault.seedFile("Notiz.md", "Text");
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      const digest = yield* sha256(new TextEncoder().encode("Text"));
+      assert.isFalse(yield* files.trashOriginal("Fehlt.pdf", digest));
+      assert.isFalse(yield* files.trashOriginal("Notiz.md", digest));
+      assert.isTrue(yield* files.exists("Notiz.md"));
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+});

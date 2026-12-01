@@ -59,6 +59,7 @@ Beirat
 | `language` | Text | `de` oder `en`. Bestimmt die Grußformel. |
 | `board_name`, `board_role`, `closing_de`, `closing_en` | Text, optional | Kopie des Beiratsprofils der Gemeinschaft zum Zeitpunkt der Vorschau. |
 | `attachment_paths` | Liste, optional | Ausdrücklich ausgewählte Originale aus aktuellen Quellen der berücksichtigten Vorgänge. |
+| `removed_attachment_count` | Ganze Zahl, optional | Anzahl der durch kontrollierte Entfernung bereinigten Anlagen. Der Postausgang zeigt einen neutralen Hinweis. |
 
 ## Lese- und Schreibregeln
 

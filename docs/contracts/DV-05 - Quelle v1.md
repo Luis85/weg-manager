@@ -53,6 +53,7 @@ Reihenfolge beim Anlegen wie in der Tabelle.
 | `files` | Liste, optional | Je Original ein Wikilink auf die Datei im Vault. Obsidian hält ihn beim Umbenennen aktuell, wenn „Interne Links automatisch aktualisieren“ an ist, und schreibt ihn dann in der kürzesten Form (`[[Angebot.pdf]]`). | |
 | `portal_reviewed_on` | Datum, optional | Lokaler Kalendertag der letzten ausdrücklich bestätigten Prüfung dieser erfassten Portalquelle. | `2026-11-30` |
 | `classification_history` | Liste, optional | JSON-Einträge als Text. Die Liste enthält Einstufungen und Weitergabeprüfungen in der Reihenfolge ihrer Erfassung. | |
+| `retention_history` | Liste, optional | Vom Plugin geschriebene JSON-Einträge als Text, in Erfassungsreihenfolge. | |
 
 ### Einstufung und Weitergabeprüfung
 
@@ -61,6 +62,14 @@ Ein Eintrag in `classification_history` enthält `target` (`text` oder `original
 Die Einstufung betrifft genau den Quelltext oder das einzelne Original. Die ausdrückliche Prüfung einer Sachinformation für die Weitergabe ist eine eigene Aktion. Sie gilt für die geprüfte Fassung und deren Quellenzuordnung. Der SHA-256-Wert bindet Quellen-ID, Gemeinschaft, Vorgangszuordnungen, Ziel und den tatsächlichen Text oder die Dateibytes zusammen. Nach einer Änderung steht die neue Fassung wieder zur Prüfung. Die Portal-Eingangsprüfung verwendet ihr eigenes Feld `portal_reviewed_on`.
 
 Eine fehlende oder fehlerhafte Historie reicht für eine Weitergabe nicht aus. Ein vorhandenes Original ist auch nach einer Verschiebung die Quelldatei.
+
+### Aufbewahrung und kontrollierte Entfernung
+
+Der Vermerk zur Aufbewahrungsentscheidung besteht aus `target` (`source-text`, `original` oder in der Vorgangsnotiz `history-text`), `decision` (`retain` oder `remove`), `reason` (`unnecessary`, `incorrect`, `required` oder `other`) und dem UTC-Zeitpunkt `at`. Für `history-text` kommt die vorhandene `entry_id` hinzu.
+
+Die kontrollierte Entfernung speichert bei Quelltext die bestätigte Auswahl und den Vermerk in einem Schreibvorgang. Sie entfernt den bisherigen Portalprüfstempel. Eine Weitergabeprüfung für die alte Textfassung gilt wegen ihres Fingerabdrucks nicht für die gekürzte Fassung.
+
+Beim bestätigten Entfernen eines Originals prüft das Plugin erkennbare Markdown-Verweise und die verwalteten Anlagenfelder. Es aktualisiert die unterstützten Verweise und verschiebt die Datei in den lokalen Obsidian-Papierkorb (`.trash`), unabhängig von der allgemeinen Löscheinstellung. Aus `files` und `classification_history` fallen die zuordenbaren Verweise beziehungsweise Einstufungen dieses Originals heraus. Der neutrale Vermerk in `retention_history` bleibt an der Quelle. Erkannte Verweise, die sich nicht sicher aktualisieren lassen, sperren den Vorgang. Der Beirat prüft andere Dateiformate, Ausgaben, den Papierkorb, Sicherungen und externe Kopien gesondert.
 
 ## Originale
 

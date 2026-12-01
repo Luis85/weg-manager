@@ -284,6 +284,12 @@ The board’s designation of a source text or original as factual information, a
 **Disclosure review** (German: Prüfung für die Weitergabe):
 The board’s explicit check of a specific version of a source text or original before it can be included in an external handoff.
 
+**Private content removal** (German: Kontrollierte Entfernung privater Inhalte):
+The board’s explicit removal of selected private text or one linked original, with a preview of affected references and a minimal record of the decision.
+
+**Retention decision** (German: Aufbewahrungsentscheidung):
+The board’s documented choice to keep or remove a selected item for a stated reason category.
+
 **Board profile** (German: Beiratsprofil):
 The board member's name, role and German and English closings for a community. A bundle saves a snapshot of these details.
 

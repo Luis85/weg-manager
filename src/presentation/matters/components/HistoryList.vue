@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Matter } from "../../../application/matters";
+import { RETENTION_HISTORY, type Matter } from "../../../application/matters";
 import {
   BOARD_ACTOR,
+  MANUAL_ENTRY_KINDS,
+  parseRetentionHistory,
   REACTION_KINDS,
+  validRetentionEntryId,
   type EntryKind,
+  type HistoryEntry,
   type HistoryLine,
 } from "../../../domain/matters";
 import { useMessages } from "../../shell";
+import type { RetentionIntent } from "../private-content";
 import { useReactionSources } from "../use-source-form";
 import HistoryEntryRow from "./HistoryEntryRow.vue";
+import PrivateContentAction from "./PrivateContentAction.vue";
+import RetentionHistorySummary from "./RetentionHistorySummary.vue";
 
 /**
  * The entries of a matter's history in file order (PBI-12): the day it happened (or that it is
@@ -25,12 +32,22 @@ const props = defineProps<{
   /** The shown number of each matter by id, for a split's or merge's related matters. */
   numbers: ReadonlyMap<string, string>;
 }>();
+const emit = defineEmits<{ retentionReview: [intent: RetentionIntent] }>();
 
 const catalog = useMessages().matters;
 const t = catalog.history;
 const reactionKinds = new Set<EntryKind>(REACTION_KINDS);
+const manualKinds = new Set<EntryKind>(MANUAL_ENTRY_KINDS);
+const mayRemove = (entry: { text: string; id: string; kind: EntryKind }) =>
+  props.matter.editable &&
+  entry.text.trim() !== "" &&
+  manualKinds.has(entry.kind) &&
+  validRetentionEntryId(entry.id);
 const sources = useReactionSources(() => props.matter);
 const sourceById = computed(() => new Map(sources.value.map((source) => [source.id, source])));
+const retention = computed(
+  () => parseRetentionHistory(props.matter.frontmatter[RETENTION_HISTORY]) ?? [],
+);
 /** The text of each entry by its id, for a correction's label. */
 const texts = computed(
   () =>
@@ -51,6 +68,15 @@ const relatedOf = (related: readonly string[] | undefined) =>
   related === undefined || related.length === 0
     ? undefined
     : t.related(related.map((id) => props.numbers.get(id) ?? id).join(", "));
+const summaryOf = (entry: HistoryEntry) =>
+  [
+    entry.status === undefined ? undefined : t.statusTo(catalog.statuses[entry.status]),
+    previousOf(entry.previous),
+    entry.corrects === undefined ? undefined : t.correction(textOf(entry.corrects)),
+    relatedOf(entry.related),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 const shown = computed(() =>
   props.lines.map((line, at) => {
     if (line.kind === "unreadable") return { key: `u${at}`, unreadable: line.line };
@@ -58,14 +84,6 @@ const shown = computed(() =>
     const actor =
       entry.actor === BOARD_ACTOR ? t.board : (props.contactNames.get(entry.actor) ?? entry.actor);
     const reaction = reactionKinds.has(entry.kind);
-    const summary = [
-      entry.status === undefined ? undefined : t.statusTo(catalog.statuses[entry.status]),
-      previousOf(entry.previous),
-      entry.corrects === undefined ? undefined : t.correction(textOf(entry.corrects)),
-      relatedOf(entry.related),
-    ]
-      .filter(Boolean)
-      .join(" · ");
     return {
       key: entry.id,
       day: entry.occurred_on ?? t.unknownDay,
@@ -77,8 +95,9 @@ const shown = computed(() =>
         entry.recorded_on,
       ),
       corrected: props.corrected.has(entry.id),
-      summary,
+      summary: summaryOf(entry),
       reaction: reaction ? { entry, source: sourceById.value.get(entry.source_id) } : undefined,
+      retention: mayRemove(entry) ? entry.id : undefined,
     };
   }),
 );
@@ -90,12 +109,30 @@ const shown = computed(() =>
       v-for="line in shown"
       :key="line.key"
       class="wm:border-l-2 wm:border-default wm:pl-2 wm:text-sm"
-      data-testid="history-entry"
     >
-      <p v-if="'unreadable' in line" class="wm:text-muted">
-        <span class="wm:font-mono">{{ line.unreadable }}</span> — {{ t.unreadable }}
-      </p>
-      <HistoryEntryRow v-else v-bind="line" />
+      <div data-testid="history-entry">
+        <p v-if="'unreadable' in line" class="wm:text-muted">
+          <span class="wm:font-mono">{{ line.unreadable }}</span> — {{ t.unreadable }}
+        </p>
+        <HistoryEntryRow
+          v-else
+          :day="line.day"
+          :text="line.text"
+          :meta="line.meta"
+          :corrected="line.corrected"
+          :summary="line.summary"
+          :reaction="line.reaction"
+        />
+      </div>
+      <template v-if="!('unreadable' in line)">
+        <RetentionHistorySummary :history="retention" :entry-id="line.key" />
+        <div v-if="line.retention" class="wm:mt-1 wm:flex">
+          <PrivateContentAction
+            :target="{ kind: 'history-text', matter, entryId: line.retention }"
+            @review="emit('retentionReview', $event)"
+          />
+        </div>
+      </template>
     </li>
   </ol>
 </template>

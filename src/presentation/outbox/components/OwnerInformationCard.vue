@@ -17,6 +17,7 @@ import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
 import type { DispatchIntent } from "../dispatch-intent";
 import OutboxDispatchActions from "./OutboxDispatchActions.vue";
 import OwnerInformationReview from "./OwnerInformationReview.vue";
+import RemovedAttachments from "./RemovedAttachments.vue";
 
 type Language = "de" | "en";
 const props = defineProps<{ draft: OwnerInformation; community: string }>();
@@ -162,6 +163,7 @@ const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
       </div>
       <p v-else class="wm:text-sm wm:text-warning">{{ t.readOnly }}</p>
     </div>
+    <RemovedAttachments :count="draft.frontmatter['removed_attachment_count']" />
     <ErrorNotice v-if="message" :message="message" />
     <OwnerInformationReview
       v-if="shown"

@@ -11,6 +11,7 @@ import {
 import { useHistoryList } from "../use-history";
 import { useMessages, useStream } from "../../shell";
 import type { ReactionKind } from "../../../domain/matters";
+import type { RetentionIntent, RetentionTarget } from "../private-content";
 import type { ReactionIntent } from "../reaction-intent";
 import DueChangeForm from "./DueChangeForm.vue";
 import HistoryEntryForm from "./HistoryEntryForm.vue";
@@ -20,6 +21,7 @@ import MatterEscalationDecisions from "./MatterEscalationDecisions.vue";
 import MatterSources from "./MatterSources.vue";
 import MatterTodos from "./MatterTodos.vue";
 import MergeForm from "./MergeForm.vue";
+import PrivateContentDialog from "./PrivateContentDialog.vue";
 import ReactionAction from "./ReactionAction.vue";
 import ReactionDialog from "./ReactionDialog.vue";
 import SourceForm from "./SourceForm.vue";
@@ -81,7 +83,8 @@ const empty = computed(
 );
 const open = shallowRef<Form | undefined>();
 const reaction = shallowRef<ReactionIntent>();
-const reactionNotice = shallowRef("");
+const retention = shallowRef<RetentionIntent>();
+const notice = shallowRef<{ text: string; id?: string }>();
 const heading = useTemplateRef<HTMLElement>("heading");
 onMounted(() => void reload());
 watch(
@@ -125,9 +128,14 @@ const done = () => {
   void reload();
 };
 const recorded = (kind: ReactionKind) => {
-  reactionNotice.value =
-    kind === "fulfilment" ? catalog.reactions.fulfilled : catalog.reactions.saved;
+  notice.value = {
+    text: kind === "fulfilment" ? catalog.reactions.fulfilled : catalog.reactions.saved,
+  };
   done();
+};
+const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") => {
+  notice.value = { text: catalog.privateContent.saved, id: "retention-saved" };
+  if (target.kind === "history-text" && decision === "remove") void reload();
 };
 </script>
 
@@ -155,13 +163,16 @@ const recorded = (kind: ReactionKind) => {
       :corrected="corrected"
       :contact-names="contactNames"
       :numbers="numbers"
+      @retention-review="retention = $event"
     />
     <MatterDispatches :entries="receipts" :matter="matter" />
     <MatterEscalationDecisions :entries="escalationHistory" />
     <MatterTodos :matter="matter" />
-    <MatterSources :matter="matter" />
+    <MatterSources :matter="matter" @retention-review="retention = $event" />
     <div role="status" class="wm:contents">
-      <p v-if="reactionNotice" class="wm:text-sm">{{ reactionNotice }}</p>
+      <p v-if="notice" class="wm:text-sm" :data-testid="notice.id">
+        {{ notice.text }}
+      </p>
     </div>
     <div v-if="open === undefined && matter.editable" class="wm:flex wm:flex-wrap wm:gap-2">
       <ReactionAction :matter="matter" @open="reaction = $event" />
@@ -186,5 +197,11 @@ const recorded = (kind: ReactionKind) => {
       @cancel="open = undefined"
     />
     <ReactionDialog :intent="reaction" :today="today" :fallback="heading" @saved="recorded" />
+    <PrivateContentDialog
+      :intent="retention"
+      :fallback="heading"
+      @saved="savedRetention"
+      @close="retention = undefined"
+    />
   </section>
 </template>

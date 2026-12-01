@@ -48,7 +48,7 @@ Kann als Original einer Quelle dienen und bewusst als Anlage einer Nachricht ode
 - Der Beirat stuft jedes Original einzeln an seiner Quellennotiz ein. Eine Weitergabeprüfung gilt für die geprüften Dateibytes am aufgelösten Originalpfad ([[DV-05 - Quelle v1]]). Die Ablage oder Verschiebung beschreibt den Ort des Originals.
 - Umbenennung erhält Beziehungen oder erzeugt sichtbaren Reparaturbedarf.
 - Nicht ausgewählte Anlagen werden nicht über weitere Links automatisch mitgegeben ([[DF-10 - Vertraulichkeitsprüfung]]).
-- Kontrollierte Entfernung unnötiger privater Inhalte erhält einen Vermerk ohne deren Wiederholung.
+- Kontrollierte Entfernung zeigt die betroffenen Verweise und verschiebt das bestätigte Original in den lokalen Obsidian-Papierkorb. Unterstützte Verweise erhalten einen neutralen Hinweis. Der Beirat prüft weiter vorhandene Kopien gesondert ([[PBI-27 - Unnötige private Inhalte entfernen]]).
 - Überholte Fassungen gehen ins Archiv, nicht in den Papierkorb.
 - Dokumentverwaltung begründet weder ein Rechnungsmodul noch eine vollständige Beschlusssammlung.
 

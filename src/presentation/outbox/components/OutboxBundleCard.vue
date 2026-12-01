@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import type { AppError } from "../../../application/errors";
 import {
   copyMessageBundle,
@@ -17,6 +17,7 @@ import BundleAttachmentSelection from "./BundleAttachmentSelection.vue";
 import BundleReview from "./BundleReview.vue";
 import OutboxCopyActions from "./OutboxCopyActions.vue";
 import OutboxDispatchActions from "./OutboxDispatchActions.vue";
+import RemovedAttachments from "./RemovedAttachments.vue";
 
 const props = defineProps<{ bundle: MessageBundle; community: string; recipient: string }>();
 const emit = defineEmits<{ dispatch: [intent: DispatchIntent] }>();
@@ -53,6 +54,24 @@ const selectedPaths = computed(() =>
     .filter((item) => item.disclosure === undefined && picked.value.includes(item.path))
     .map(({ path }) => path),
 );
+const samePaths = (left: readonly string[], right: readonly string[] | undefined) =>
+  JSON.stringify(left) === JSON.stringify(right ?? []);
+const resetReview = () => {
+  shown.value = undefined;
+  picked.value = [];
+  copied.value = undefined;
+};
+watch(
+  () => props.bundle.values.attachment_paths,
+  (paths) => {
+    if (shown.value === undefined || samePaths(shown.value.attachmentPaths, paths)) return;
+    const focused = root.value?.contains(root.value.ownerDocument.activeElement);
+    resetReview();
+    if (focused === true) void nextTick(() => focusOpen());
+  },
+);
+const focusOpen = () =>
+  root.value?.querySelector<HTMLElement>("[data-testid=outbox-bundle-open]")?.focus();
 const readAttachments = async (loaded: ReviewedBundle, keep?: readonly string[]) => {
   if (loaded.attachmentPaths.length === 0) return;
   const result = await disclosure.run(loaded.bundle, loaded);
@@ -75,7 +94,10 @@ const toggle = async () => {
   }
   const { bundle, community, recipient } = props;
   const result = await read.run(bundle);
-  if (result._tag === "success") {
+  if (
+    result._tag === "success" &&
+    samePaths(bundle.values.attachment_paths ?? [], props.bundle.values.attachment_paths)
+  ) {
     const loaded = {
       text: result.value,
       attachmentPaths: bundle.values.attachment_paths ?? [],
@@ -95,9 +117,9 @@ const recover = async (
 ) => {
   if (failed._tag !== "InvalidMessageBundleError") return;
   if (failed.reason === "stale") {
-    shown.value = undefined;
+    resetReview();
     await nextTick();
-    root.value?.querySelector<HTMLElement>("[data-testid=outbox-bundle-open]")?.focus();
+    focusOpen();
   } else if (
     part === "attachments" &&
     (failed.reason === "attachment" || failed.reason === "disclosure")
@@ -116,7 +138,7 @@ const copy = async (part: CopyPart) => {
     part === "text"
       ? await messages.text.run(loaded.bundle, loaded)
       : await messages.attachments.run(loaded.bundle, loaded, paths);
-  if (result._tag === "success") copied.value = part;
+  if (result._tag === "success" && shown.value === loaded) copied.value = part;
   if (result._tag === "failure") await recover(part, result.error, loaded, paths);
 };
 const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
@@ -160,6 +182,7 @@ const dispatch = (resend: Dispatch | undefined, trigger: HTMLElement) => {
       />
       <p v-else class="wm:text-sm wm:text-warning">{{ t.readOnly }}</p>
     </div>
+    <RemovedAttachments :count="bundle.frontmatter['removed_attachment_count']" />
     <ErrorNotice v-if="error" :message="error" />
     <template v-if="shown">
       <BundleReview

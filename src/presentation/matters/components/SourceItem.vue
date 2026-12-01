@@ -2,12 +2,16 @@
 import { computed, onMounted, shallowRef, watch } from "vue";
 import {
   readSourceClassification,
+  RETENTION_HISTORY,
   sourceFiles,
   sourceText,
   type Source,
 } from "../../../application/matters";
-import { isWebLink } from "../../../domain/matters";
+import { isWebLink, parseRetentionHistory } from "../../../domain/matters";
 import { ErrorNotice, useAppEvents, useMessages, useQuery } from "../../shell";
+import type { RetentionIntent } from "../private-content";
+import PrivateContentAction from "./PrivateContentAction.vue";
+import RetentionHistorySummary from "./RetentionHistorySummary.vue";
 import SourceClassificationItem from "./SourceClassificationItem.vue";
 import SourceOriginalItem from "./SourceOriginalItem.vue";
 
@@ -17,6 +21,7 @@ import SourceOriginalItem from "./SourceOriginalItem.vue";
  * opened in Obsidian, a missing one marked. Read again whenever the note changes.
  */
 const props = defineProps<{ source: Source }>();
+const emit = defineEmits<{ retentionReview: [intent: RetentionIntent] }>();
 const t = useMessages().matters.sources;
 const files = useQuery(sourceFiles);
 const originalFiles = shallowRef<NonNullable<typeof files.value.value>>([]);
@@ -67,6 +72,16 @@ useAppEvents((event) => {
     load();
 });
 const values = computed(() => props.source.values);
+const retention = computed(
+  () => parseRetentionHistory(props.source.frontmatter[RETENTION_HISTORY]) ?? [],
+);
+watch(
+  () => props.source.frontmatter[RETENTION_HISTORY],
+  () => {
+    classified.value = undefined;
+    void refresh();
+  },
+);
 const head = computed(() =>
   [
     values.value.kind === undefined ? undefined : t.kinds[values.value.kind],
@@ -79,6 +94,7 @@ const head = computed(() =>
 const link = computed(() => values.value.link);
 const web = computed(() => link.value !== undefined && isWebLink(link.value));
 const body = computed(() => (text.value.value ?? "").trim());
+const mayReviewText = computed(() => props.source.editable && body.value !== "");
 const originals = computed(
   () =>
     new Map(
@@ -112,6 +128,12 @@ const originals = computed(
     <p class="wm:whitespace-pre-wrap wm:wrap-break-word" data-testid="source-body">
       {{ body === "" ? t.noText : body }}
     </p>
+    <div v-if="mayReviewText" class="wm:flex">
+      <PrivateContentAction
+        :target="{ kind: 'source-text', source }"
+        @review="emit('retentionReview', $event)"
+      />
+    </div>
     <SourceClassificationItem
       v-if="classified"
       :source="source"
@@ -127,8 +149,10 @@ const originals = computed(
         :source="source"
         :classification="originals.get(file.path)"
         :refreshing="review.pending.value"
+        @retention-review="emit('retentionReview', $event)"
       />
     </ul>
+    <RetentionHistorySummary :history="retention" />
     <ErrorNotice v-if="review.message.value" :message="review.message.value" />
   </li>
 </template>

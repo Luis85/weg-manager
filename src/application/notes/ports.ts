@@ -136,11 +136,10 @@ export class IdGenerator extends Context.Service<
   { readonly uuid: Effect.Effect<string> }
 >()("weg-manager/application/IdGenerator") {}
 
-/**
- * The vault's files that are no notes: the originals a source refers to (ADR 0007, amendment
- * 26.11.2026). It only adds files and never changes or overwrites one; every path goes through
- * `normalizePath`. Notes stay with `NoteStore`.
- */
+/** One live reference from a Markdown note, in its body or in a named property. */
+export type OriginalBacklink = { readonly notePath: string; readonly property?: string };
+
+/** The vault's linked originals. Notes and their writes stay with `NoteStore`. */
 export class VaultFiles extends Context.Service<
   VaultFiles,
   {
@@ -154,6 +153,13 @@ export class VaultFiles extends Context.Service<
      * the link on a rename. None when no file matches.
      */
     resolve(linkpath: string, from: string): Effect.Effect<string | undefined>;
+    /** The currently detectable Markdown references to an original. */
+    originalBacklinks(path: string): Effect.Effect<readonly OriginalBacklink[], VaultReadError>;
+    /** Moves exactly the reviewed bytes of a non-Markdown original to the local vault trash. */
+    trashOriginal(
+      path: string,
+      digest: string,
+    ): Effect.Effect<boolean, VaultReadError | NoteTrashError>;
     /**
      * The path a new file `name` (with its extension) would get in `folder`: the folder found as
      * `NoteStore.create` finds it, the name, else ` (2)`, ` (3)`, … before the extension.

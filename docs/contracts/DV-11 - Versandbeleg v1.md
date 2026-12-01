@@ -47,6 +47,7 @@ text_en: Work starts on Monday.
 | `recipient_id` | Text, optional | Kontakt-ID eines bestätigten Sammelentwurfs. Der Eigentümerverteiler steht als Bezeichnung im Beleg. |
 | `text`, `text_de`, `text_en` | Text | Tatsächlich versandter Wortlaut. Für Sammelentwürfe wird `text` verwendet. Für Eigentümerinformationen werden die ausgewählten Sprachfassungen gespeichert. |
 | `attachment_paths` | Liste, optional | Anlagenpfade aus der bestätigten Vorschau. |
+| `removed_attachment_count` | Ganze Zahl, optional | Anzahl der durch kontrollierte Entfernung bereinigten Anlagenpfade, ohne Dateinamen. |
 | `message_ref`, `note` | Text, optional | Freiwillige Nachrichtenreferenz und Bemerkung. |
 | `resend_of_id` | Text, optional | Früherer Beleg derselben Vorlage für einen ausdrücklich neu erfassten tatsächlichen Versand. |
 
@@ -56,4 +57,5 @@ text_en: Work starts on Monday.
 - Der Beleg speichert eine Momentaufnahme. Spätere Änderungen am Entwurf verändern seinen Wortlaut und seine Empfängerbezeichnung nicht. Aus dem Beleg folgen weder Zustellung noch Antwort oder Erfüllung.
 - Wiederholtes Speichern derselben Bestätigung verwendet dieselbe ID. Einen weiteren tatsächlichen Versand erfasst der Beirat mit der aktuellen geprüften Vorschau als neuen Beleg mit einem Verweis auf den früheren Versand.
 - Eine Berichtigung wird als eigener verknüpfter [[DV-12 - Versandkorrektur v1|Korrekturvermerk]] erfasst. Der Originalbeleg bleibt als Historie bestehen.
+- Bei [[PBI-27 - Unnötige private Inhalte entfernen]] ersetzt ein neutraler Hinweis den lokalen Anlagenpfad im Beleg. Versanddatum, Empfänger, Texte und Kennung bleiben erhalten. Bereits versandte Kopien sind gesondert zu prüfen.
 - In „Woche“ kann der Beirat den Beleg je betroffenem Vorgang einem tatsächlich versandten Eskalationsschritt zuordnen. Die Zuordnung steht in [[DV-13 - Eskalationszuordnung v1]].

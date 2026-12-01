@@ -4,6 +4,7 @@ import type { Dispatch, DispatchCorrection } from "../../../application/outbox";
 import { OpenNoteButton } from "../../notes";
 import { useMessages } from "../../shell";
 import DispatchSnapshot from "./DispatchSnapshot.vue";
+import RemovedAttachments from "./RemovedAttachments.vue";
 
 const props = defineProps<{
   receipt: Dispatch;
@@ -47,6 +48,7 @@ const versions = computed(() => {
         :versions="versions"
         :attachments="receipt.values.attachment_paths ?? []"
       />
+      <RemovedAttachments :count="receipt.frontmatter['removed_attachment_count']" />
     </section>
     <section
       v-if="corrections.length > 0"

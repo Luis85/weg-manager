@@ -21,6 +21,8 @@ export const describeMattersError = (
     return { severity: "warning", ...messages.sources.error };
   if (error._tag === "InvalidSourceClassificationError")
     return { severity: "warning", ...messages.sources.classification.errors[error.reason] };
+  if (error._tag === "InvalidRetentionDecisionError")
+    return { severity: "warning", ...messages.privateContent.errors[error.reason] };
   if (error._tag === "InvalidReactionError")
     return { severity: "warning", ...messages.reactions.errors[error.reason] };
   if (error._tag === "InvalidMatterUrgencyError")

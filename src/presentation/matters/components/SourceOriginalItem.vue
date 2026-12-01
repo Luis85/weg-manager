@@ -6,6 +6,8 @@ import {
   type Source,
 } from "../../../application/matters";
 import { ErrorNotice, useCommand, useMessages } from "../../shell";
+import type { RetentionIntent } from "../private-content";
+import PrivateContentAction from "./PrivateContentAction.vue";
 import SourceClassificationItem from "./SourceClassificationItem.vue";
 
 const props = defineProps<{
@@ -19,6 +21,7 @@ const props = defineProps<{
   source: Source;
   refreshing: boolean;
 }>();
+const emit = defineEmits<{ retentionReview: [intent: RetentionIntent] }>();
 const t = useMessages().matters.sources;
 const open = useCommand(openSourceFile);
 const openOriginal = () => {
@@ -65,6 +68,12 @@ const openOriginal = () => {
       :refreshing="refreshing"
       body=""
     />
+    <div v-if="source.editable && !file.missing" class="wm:flex">
+      <PrivateContentAction
+        :target="{ kind: 'original', source, path: file.path }"
+        @review="emit('retentionReview', $event)"
+      />
+    </div>
     <ErrorNotice v-if="open.message.value" :message="open.message.value" />
   </li>
 </template>

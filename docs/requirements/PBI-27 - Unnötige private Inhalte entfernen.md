@@ -67,3 +67,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-13 - Historie und kontrollierte Entfernung]].
+
+## Kommentare
+
+- 30.11.2026 · Für die Fortsetzung zugrunde gelegte Interviewempfehlungen („fahre fort“).
+  - Der erste Schnitt umfasst ausgewählte Stellen im Quelltext und in manuellen Verlaufseinträgen sowie einzeln ausgewählte Originale. Die Identitäten der Quellennotiz und des Verlaufseintrags bleiben erhalten.
+  - Die Vorschau zeigt betroffene Verweise. Bestätigte Plugin-Verweise werden durch einen neutralen Hinweis ersetzt. Ein erkannter Verweis, den das Plugin nicht sicher bereinigen kann, sperrt die Dateientfernung.
+  - Ein gewähltes Original wird in den Papierkorb verschoben. Der Dialog weist darauf hin, dass dort eine wiederherstellbare Kopie verbleibt.
+  - Die Aufbewahrungsentscheidung hält Datum, Art des Eingriffs und eine Grundkategorie für Behalten oder Entfernen fest. Bekannte lokale Ausgaben werden angezeigt. Papierkorb, Exporte und Sicherungen sind gesondert zu prüfende Kopien.
+- 30.11.2026 · Umsetzung zu Kriterien 1–4.
+  - Der Vorgangsverlauf bietet eine bestätigte Auswahl im Quelltext und im Freitext manueller Anfragen oder Notizen. Der Dialog ermöglicht auch eine dokumentierte Entscheidung zum Behalten. Die Kennungen und der übrige Text bleiben erhalten.
+  - Für ein ausgewähltes Original zeigt die Vorschau erkennbare Markdown-Verweise und zugehörige Plugin-Notizen. Unterstützte Anlagenverweise werden neutral gekennzeichnet. Ein erkannter unsicherer Verweis sperrt die Entfernung. Das Original wechselt in den lokalen Papierkorb.
+  - Die Vorschau benennt bekannte lokale Ausgaben und weist auf weitere Kopien wie Papierkorb, Exporte und Sicherungen hin. Eine automatische Prüfung oder Bereinigung externer Kopien und anderer Dateiformate liegt außerhalb des Schnitts.
+  - Unit-Tests zu Textauswahl, Aufbewahrungsvermerk, Originalen, Vault-Adapter und parallelem Sammelentwurf prüfen die Grenzen. DOM-Tests prüfen Dialoge und den neutralen Hinweis im Postausgang. `sources.e2e.ts` prüft den Vorgang im echten Obsidian bis zum Papierkorb.

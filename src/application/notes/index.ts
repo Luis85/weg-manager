@@ -43,6 +43,7 @@ export {
   type FrontmatterPatch,
   type NewNote,
   type Note,
+  type OriginalBacklink,
 } from "./ports";
 export type { NotesServices } from "./services";
 export { noteIndexLayer } from "./index-live";

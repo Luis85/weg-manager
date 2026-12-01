@@ -19,21 +19,20 @@ Die geprüfte Zusammenstellung der für einen bestimmten Empfängerkontext ausge
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
 | Technische Identität | `id` | Text | P | `output-<uuid>` nach [[docs/adr/0007-vault-data-access.md\|ADR 0007]]. |
-| Schema | `schema` | Text | P | `weg-manager.output/v1` (vorgeschlagen). |
-| Empfängerkontext | `recipient_ids` | Liste | P | Für wen die Ausgabe ist, etwa Vertretung oder Verwaltung ([[ENT-02 - Person und Rolle]]). |
+| Schema | `schema` | Text | P | `weg-manager.output/v1` nach [[DV-16 - Ausgabestand v1]]. |
+| Empfängerkontext | `audience`, `recipient_id`, `recipient_label` | Text | P | Verwaltung oder Vertretung mit konkretem Kontakt oder Eigentümerkreis der Gemeinschaft ([[ENT-02 - Person und Rolle]]). |
 | Gemeinschaft | `community_id` | Text | P | Genau eine Gemeinschaft. |
 | Standdatum | `as_of` | Datum | P | Stand der Inhalte. |
-| Zweck | `purpose` | Text | P | Externe Sachstandsausgabe oder interne Vertretungsübergabe. |
-| Ausgewählte Inhalte | `matter_ids` | Liste | P | Bewusst ausgewählte Vorgänge und Abschnitte. |
-| Anlagen | `attachments` | Liste | O | Bewusst ausgewählte Dokumente und Quellen. |
+| Ausgewählte Inhalte | `anchor_matter_id`, `matter_ids`, `section_ids` | Text und Listen | P | Ausgangsvorgang, sichtbare Vorgangsauswahl und einzeln bestätigte Abschnitte. |
+| Anlagen | `attachment_paths` | Liste | O | Bewusst ausgewählte, aktuell weitergabegeprüfte Originale. |
 | Fehlende Bestandteile | – | Liste | A | Verlinkte, aber nicht ausgewählte oder nicht geprüfte Teile. Berechnet. |
-| Geprüfte Fassung | `reviewed` | Checkbox | P | Vorschau und Ausgabe beziehen sich auf denselben geprüften Stand. |
+| Geprüfte Fassung | `reviewed_at`, `basis_hash` | Text | P | Zeitpunkt und Nachweis der ausdrücklichen Prüfung des Empfängers und der konkreten Fassung. |
 
 **Abbildung auf das WCS:** Kein eigenes Feld. Inhalte stammen aus Vorgang (`zusage`, `status`, `naechsterSchritt`), Verlauf und Ablage. Die Vormerkungen der Eskalationsstufe 4 und spätere Stellungnahmen ([[ENT-34 - Prüfvorgang]]) sind mögliche Inhalte.
 
 ## Wertelisten
 
-**Zweck (geschlossen, Vorschlag):** Sachstandsausgabe (`status_report`), Vertretungsübergabe (`deputy_handover`).
+**Empfängerkontext:** Verwaltung (`manager`), Eigentümerkreis (`owners`), Vertretung (`deputy`).
 
 ## Beziehungen
 
@@ -55,7 +54,7 @@ Die Ausgabe enthält nie Daten anderer Eigentümer und nie Inhalte der Bewertung
 
 ## Eigentümerinformation
 
-PBI-19 bindet beide menschlichen Sprachprüfungen an denselben geprüften Stand aus Texten, Prüfgrundlage und Anlagen. Die zugehörige Eigentümerinformation ist ein Entwurf im „Postausgang“ nach [[DV-10 - Eigentümerinformation v1]]. Der allgemeine Ausgabestand bleibt Gegenstand von PBI-28.
+PBI-19 bindet beide menschlichen Sprachprüfungen an denselben geprüften Stand aus Texten, Prüfgrundlage und Anlagen. Die zugehörige Eigentümerinformation ist ein Entwurf im „Postausgang“ nach [[DV-10 - Eigentümerinformation v1]]. Die empfängerbezogene Ausgabe aus der Vorgangsakte hat den eigenen Vertrag [[DV-16 - Ausgabestand v1]].
 
 Bei der kontrollierten Entfernung nach [[PBI-27 - Unnötige private Inhalte entfernen]] zeigt das Plugin erkannte lokale Entwürfe und Belege mit Anlagenbezug. Bereinigte Anlagen erhalten dort einen neutralen Hinweis. Frühere Exporte, versandte Fassungen und Sicherungen brauchen eine eigene Prüfung.
 
@@ -65,8 +64,8 @@ Das WCS kennt keinen Ausgabestand. Die Note bleibt als unsere Ergänzung eigenst
 
 ## Offene Punkte
 
-- **O-ENT15-1:** Genaues Dateiformat und Speicherung der Auswahl sind offen.
-- **O-ENT15-2:** Darf eine Vertretungsübergabe Inhalte der Bewertungsschicht enthalten, weil die Vertretung sie sehen darf? Vorschlag: ja, nach bewusster Auswahl.
+- **O-ENT15-1:** PBI-28 verwendet eine lesbare lokale Markdown-Notiz mit geordneter Auswahl und exaktem Vorschautext ([[DV-16 - Ausgabestand v1]]).
+- **O-ENT15-2:** Eine ausdrücklich gewählte Vertretung kann aktuell eingestufte interne Bewertungsabschnitte nach Einzelauswahl und Bestätigung in der Vorschau erhalten.
 - **O-ENT15-3:** Nutzen spätere Berichte (Quartal, ETV, Stellungnahme) dieses Objekt oder ein eigenes?
 
 ## Herkunft und Anforderungen

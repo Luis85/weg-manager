@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { linkedPath, matterType, sourceType } from "../../domain/matters";
 import type { EditableRecord, Frontmatter } from "../../domain/notes";
-import { originalClaimUnchanged, originalDisclosure } from "../matters";
+import { originalClaimUnchanged, originalDisclosureProof } from "../matters";
 import type { NoteSnapshot } from "../notes";
 import { noteSnapshot, readCurrentNote, VaultFiles } from "../notes";
 import { indexed, readLiveRecord, requireLive } from "./live-records";
@@ -172,11 +172,18 @@ const disclosureOf = (file: BundleAttachment, claims: readonly OriginalClaim[]) 
   Effect.gen(function* () {
     const states = yield* Effect.forEach(claims, (claim) =>
       claim.editable && claim.source !== undefined
-        ? originalDisclosure(claim.source, file.path)
+        ? originalDisclosureProof(claim.source, file.path)
         : Effect.succeed("unreviewed" as const),
     );
     const disclosure = restrictions.find((reason) => states.includes(reason));
-    return disclosure === undefined ? file : { ...file, disclosure };
+    if (disclosure !== undefined) return { ...file, disclosure };
+    const digests = new Set(
+      states.flatMap((state) => (typeof state === "string" ? [] : [state.digest])),
+    );
+    const [proof] = digests;
+    return digests.size === 1 && proof !== undefined
+      ? { ...file, proof }
+      : { ...file, disclosure: "stale" as const };
   });
 
 const currentMatterIds = (

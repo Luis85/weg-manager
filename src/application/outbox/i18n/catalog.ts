@@ -1,6 +1,9 @@
+import type { OutputCatalog } from "./output";
+
 type Text = { readonly title: string; readonly detail: string };
 
 export type OutboxCatalog = {
+  readonly output: OutputCatalog;
   readonly route: string;
   readonly suggestions: string;
   readonly noSuggestions: string;

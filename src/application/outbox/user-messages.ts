@@ -4,6 +4,7 @@ import type {
   InvalidEscalationAssignmentError,
   InvalidEscalationDecisionError,
   InvalidMessageBundleError,
+  InvalidOutputError,
   InvalidOwnerInformationError,
 } from "./errors";
 import type { OutboxCatalog } from "./i18n/catalog";
@@ -14,7 +15,8 @@ export const describeOutboxError = (
     | InvalidOwnerInformationError
     | InvalidDispatchError
     | InvalidEscalationAssignmentError
-    | InvalidEscalationDecisionError,
+    | InvalidEscalationDecisionError
+    | InvalidOutputError,
   catalog: OutboxCatalog,
 ): UserMessage => {
   switch (error._tag) {
@@ -28,5 +30,7 @@ export const describeOutboxError = (
       return { severity: "warning", ...catalog.owner.errors[error.reason] };
     case "InvalidMessageBundleError":
       return { severity: "warning", ...catalog.errors[error.reason] };
+    case "InvalidOutputError":
+      return { severity: "warning", ...catalog.output.errors[error.reason] };
   }
 };

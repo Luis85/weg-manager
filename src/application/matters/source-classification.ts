@@ -11,6 +11,7 @@ import {
 } from "../../domain/matters";
 import type { Frontmatter } from "../../domain/notes";
 import { NoteStore, VaultFiles, type Note } from "../notes";
+import { withOriginalRetentionPermit } from "./private-content-decision";
 import {
   CLASSIFICATION_HISTORY,
   classificationOriginals,
@@ -172,7 +173,7 @@ export const classifySourceContent = (
       return note;
     }
     return yield* appendEvent(proof, choice, false, input.reason.trim());
-  });
+  }).pipe(withOriginalRetentionPermit);
 
 export const confirmSourceClassification = (source: Source, shown: ClassifiedSourceItem) =>
   Effect.gen(function* () {
@@ -181,7 +182,7 @@ export const confirmSourceClassification = (source: Source, shown: ClassifiedSou
     if (classification !== "information")
       return yield* Effect.fail(invalidClassification("review"));
     return yield* appendEvent(proof, classification, true);
-  });
+  }).pipe(withOriginalRetentionPermit);
 
 /** Open only the still-linked original the user actually selected for inspection. */
 export const openClassifiedOriginal = (source: Source, shown: ClassifiedSourceItem) =>

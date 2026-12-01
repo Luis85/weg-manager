@@ -12,7 +12,13 @@ export type TextReferenceScope = {
   | { readonly kind: "history-text"; readonly entryId: string }
 );
 
-const copyTypes = new Set(["message-draft", "message-bundle", "owner-information", "dispatch"]);
+const copyTypes = new Set([
+  "message-draft",
+  "message-bundle",
+  "owner-information",
+  "dispatch",
+  "output",
+]);
 const handoverFocusKeys = ["focus_1_matter_id", "focus_2_matter_id", "focus_3_matter_id"] as const;
 
 const listsId = (list: unknown, id: string): boolean => Array.isArray(list) && list.includes(id);

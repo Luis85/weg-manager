@@ -4,6 +4,7 @@ import type { ModuleScreens } from "../shell";
 export const outboxScreens = {
   screens: {
     outbox: () => import("./index").then(({ outboxScreen }) => outboxScreen),
+    output: () => import("./index").then(({ outputScreen }) => outputScreen),
   },
   sections: {},
   menu: [

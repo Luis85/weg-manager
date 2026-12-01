@@ -53,12 +53,20 @@ export class InvalidEscalationDecisionError extends Schema.TaggedError<InvalidEs
   },
 ) {}
 
+export class InvalidOutputError extends Schema.TaggedError<InvalidOutputError>()(
+  "InvalidOutputError",
+  {
+    reason: Schema.Literals(["selection", "scope", "stale", "unreviewed"]),
+  },
+) {}
+
 type OutboxError =
   | InvalidMessageBundleError
   | InvalidOwnerInformationError
   | InvalidDispatchError
   | InvalidEscalationAssignmentError
-  | InvalidEscalationDecisionError;
+  | InvalidEscalationDecisionError
+  | InvalidOutputError;
 
 export const OUTBOX_ERROR_TAGS = {
   InvalidMessageBundleError: true,
@@ -66,4 +74,5 @@ export const OUTBOX_ERROR_TAGS = {
   InvalidDispatchError: true,
   InvalidEscalationAssignmentError: true,
   InvalidEscalationDecisionError: true,
+  InvalidOutputError: true,
 } satisfies Record<OutboxError["_tag"], true>;

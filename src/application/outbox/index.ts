@@ -12,6 +12,9 @@ export {
   type MessageBundle,
 } from "./message-bundles";
 export { previewMessageBundle } from "./preview";
+export { previewOutput, type OutputPreview } from "./output-preview";
+export { copyReviewedOutput, saveReviewedOutput } from "./output-snapshots";
+export { readOutputChoices, readOutputOptions } from "./output-scope";
 export type { MessageBundlePreview, OutboxCandidate } from "./types";
 export {
   ownerInformationList,

@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Effect, type Layer } from "effect";
 import { vi } from "vitest";
 import { NoteNotFoundError, VaultFiles, sha256 } from "../../../../src/application/notes";
+import { formatOutput } from "../../../../src/domain/outbox";
 import { memoryVaultFiles } from "../../../../src/infrastructure/memory/notes";
 import { vaultFilesLayer } from "../../../../src/infrastructure/obsidian/notes/vault-files";
 import { App } from "../../../support/obsidian";
@@ -122,6 +123,42 @@ vaultFilesContract("in memory", inMemory);
 vaultFilesContract("Obsidian (double)", onDouble);
 
 describe("Obsidian original removal", () => {
+  it.effect("keeps output literals separate from managed attachments and real body links", () => {
+    const app = new App();
+    const path = "Beleg.pdf";
+    const frontmatter = `---\nschema: weg-manager.output/v1\nattachment_paths: [${path}]\n---\n`;
+    const link = `![[${path}]]\n`;
+    const body = formatOutput(
+      {
+        communityLabel: "Hof",
+        recipientLabel: "Verwaltung",
+        asOf: "2026-12-01",
+        sections: [{ id: "text", label: "Abschnitt", text: `\`\`\`\n${link}[Datei](${path})` }],
+      },
+      { title: "Ausgabe", community: "Gemeinschaft", recipient: "Empfänger", asOf: "Stand" },
+    );
+    app.vault.seedFile(path, "x");
+    app.vault.seedFile("Literal.md", frontmatter + body);
+    app.vault.seedFile("Davor.md", frontmatter + link + body);
+    app.vault.seedFile("Danach.md", frontmatter + body + link);
+    app.vault.seedFile("Dazwischen.md", frontmatter + body + link + body);
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      assert.sameDeepMembers(
+        [...(yield* files.originalBacklinks(path))],
+        [
+          { notePath: "Literal.md", property: "attachment_paths" },
+          { notePath: "Davor.md", property: "attachment_paths" },
+          { notePath: "Davor.md" },
+          { notePath: "Danach.md", property: "attachment_paths" },
+          { notePath: "Danach.md" },
+          { notePath: "Dazwischen.md", property: "attachment_paths" },
+          { notePath: "Dazwischen.md" },
+        ],
+      );
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+
   it.effect("detects current property and body links independently of the metadata cache", () => {
     const app = new App();
     const path = "Privat Datei.pdf";

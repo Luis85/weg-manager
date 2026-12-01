@@ -18,6 +18,7 @@ import HistoryEntryForm from "./HistoryEntryForm.vue";
 import HistoryList from "./HistoryList.vue";
 import MatterDispatches from "./MatterDispatches.vue";
 import MatterEscalationDecisions from "./MatterEscalationDecisions.vue";
+import MatterOutputAction from "./MatterOutputAction.vue";
 import MatterSources from "./MatterSources.vue";
 import MatterTodos from "./MatterTodos.vue";
 import MergeForm from "./MergeForm.vue";
@@ -176,6 +177,7 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
     </div>
     <div v-if="open === undefined && matter.editable" class="wm:flex wm:flex-wrap wm:gap-2">
       <ReactionAction :matter="matter" @open="reaction = $event" />
+      <MatterOutputAction :matter-id="matter.id" />
       <UButton
         v-for="action in actions"
         :key="action.form"

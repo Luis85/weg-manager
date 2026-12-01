@@ -284,6 +284,12 @@ The board’s designation of a source text or original as factual information, a
 **Disclosure review** (German: Prüfung für die Weitergabe):
 The board’s explicit check of a specific version of a source text or original before it can be included in an external handoff.
 
+**Reviewed output** (German: Geprüfter Ausgabestand):
+The saved text and selected attachments reviewed for one recipient context, one community and one date.
+
+**Output section** (German: Ausgabeabschnitt):
+A factual field or source-text paragraph explicitly selected for a reviewed output.
+
 **Private content removal** (German: Kontrollierte Entfernung privater Inhalte):
 The board’s explicit removal of selected private text or one linked original, with a preview of affected references and a minimal record of the decision.
 

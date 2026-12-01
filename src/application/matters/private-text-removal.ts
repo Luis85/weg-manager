@@ -15,6 +15,7 @@ import type { Matter } from "./list";
 import {
   appendRetentionDecision,
   checkRetentionDecision,
+  withOriginalRetentionPermit,
   RETENTION_HISTORY,
   type RemovalReference,
   type RetentionDecision,
@@ -158,4 +159,4 @@ export const applyTextRemoval = (preview: TextRemovalPreview, input: TextRemoval
           : Result.fail(stale()),
       input.decision === "remove" ? () => edit : undefined,
     );
-  });
+  }).pipe(withOriginalRetentionPermit);

@@ -58,3 +58,13 @@ export {
   type EscalationPauseInput,
   type EscalationProposalStage,
 } from "./escalation-decision";
+export {
+  formatOutput,
+  outputType,
+  validOutputRequest,
+  type OutputAttachment,
+  type OutputAudience,
+  type OutputRequest,
+  type OutputScope,
+  type OutputSection,
+} from "./output";

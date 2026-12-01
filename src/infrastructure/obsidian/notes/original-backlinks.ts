@@ -69,6 +69,14 @@ const noteContents = (text: string) => {
   return { frontmatter: parsed.success.frontmatter, body: bodyOfText(text), unreadable: false };
 };
 
+/** A canonical saved output is one language-free fence, with all selected text inside it. */
+const searchableBody = (body: string, schema: unknown): string => {
+  if (schema !== "weg-manager.output/v1") return body;
+  const [fence, ...lines] = body.trimEnd().split(/\r\n?|\n/);
+  if (fence === undefined || !/^`{3,}$/.test(fence) || lines.pop() !== fence) return body;
+  return lines.some((line) => line.includes(fence)) ? body : "";
+};
+
 const backlinksIn = (app: App, file: TFile, target: string, text: string): OriginalBacklink[] => {
   const { frontmatter, body, unreadable } = noteContents(text);
   const notePath = file.path;
@@ -76,8 +84,14 @@ const backlinksIn = (app: App, file: TFile, target: string, text: string): Origi
   const backlinks: OriginalBacklink[] = Object.entries(frontmatter).flatMap(([property, value]) =>
     propertyReferences(value, matches) ? [{ notePath, property }] : [],
   );
-  const cached = parsedPaths(body, app.metadataCache.getFileCache(file));
-  const links = [...cached, ...wikiPaths(body), ...markdownPaths(body), ...referencePaths(body)];
+  const searchable = searchableBody(body, frontmatter["schema"]);
+  const cached = parsedPaths(searchable, app.metadataCache.getFileCache(file));
+  const links = [
+    ...cached,
+    ...wikiPaths(searchable),
+    ...markdownPaths(searchable),
+    ...referencePaths(searchable),
+  ];
   if ((unreadable && text.includes(target)) || links.some(matches)) backlinks.push({ notePath });
   return backlinks;
 };

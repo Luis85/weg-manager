@@ -30,7 +30,12 @@ export {
   readSourceClassification,
   type ClassifiedSourceItem,
 } from "./source-classification";
-export { originalClaimUnchanged, originalDisclosure } from "./source-classification-proof";
+export {
+  originalClaimUnchanged,
+  originalDisclosure,
+  originalDisclosureProof,
+  reviewedSourceText,
+} from "./source-classification-proof";
 export { shownName, type Matter } from "./list";
 export { mattersModule } from "./module";
 export { MATTERS } from "./routes";

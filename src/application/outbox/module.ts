@@ -1,10 +1,11 @@
-import { Layer } from "effect";
+import { Layer, Schema } from "effect";
 import {
   dispatchCorrectionType,
   dispatchType,
   escalationAssignmentType,
   escalationDecisionType,
   messageBundleType,
+  outputType,
   ownerInformationType,
 } from "../../domain/outbox";
 import { defineModule } from "../module";
@@ -15,8 +16,9 @@ import { escalationDecisionWritesLayer } from "./escalation-decision-records";
 import { outboxDe } from "./i18n/de";
 import { outboxEn } from "./i18n/en";
 import { bundleWritesLayer } from "./message-bundles";
+import { outputWritesLayer } from "./output-snapshots";
 import { ownerInformationWritesLayer } from "./owner-information-records";
-import { OutboxRoute } from "./routes";
+import { OutboxRoute, OutputRoute } from "./routes";
 import { describeOutboxError } from "./user-messages";
 
 export const outboxModule = defineModule({
@@ -30,13 +32,15 @@ export const outboxModule = defineModule({
     dispatchCorrectionType,
     escalationAssignmentType,
     escalationDecisionType,
+    outputType,
   ],
-  routes: [OutboxRoute],
+  routes: [Schema.Union([OutboxRoute, OutputRoute])],
   services: Layer.mergeAll(
     bundleWritesLayer,
     ownerInformationWritesLayer,
     dispatchWritesLayer,
     escalationWritesLayer,
     escalationDecisionWritesLayer,
+    outputWritesLayer,
   ),
 });

@@ -2,11 +2,12 @@
 import { useId } from "vue";
 
 const props = defineProps<{
-  items: readonly { readonly id: string; readonly title: string }[];
+  items: readonly { readonly id: string; readonly title: string; readonly detail?: string }[];
   selected: readonly string[];
   label: string;
   testId: string;
   error: string | false;
+  locked?: string;
 }>();
 const emit = defineEmits<{ change: [ids: string[]] }>();
 const errorId = useId();
@@ -31,10 +32,16 @@ const toggle = (id: string, event: Event) => {
         type="checkbox"
         :value="item.id"
         :checked="selected.includes(item.id)"
+        :disabled="item.id === locked"
         :data-testid="testId"
         @change="toggle(item.id, $event)"
       />
-      {{ item.title }}
+      <span class="wm:min-w-0 wm:wrap-anywhere">
+        {{ item.title }}
+        <span v-if="item.detail" class="wm:block wm:whitespace-pre-wrap wm:text-xs wm:text-muted">
+          {{ item.detail }}
+        </span>
+      </span>
     </label>
     <p v-if="error" :id="errorId" class="wm:text-sm wm:text-error" role="alert">{{ error }}</p>
   </fieldset>

@@ -6,7 +6,8 @@ import { RETENTION_HISTORY, type RemovalReference } from "./private-content-deci
 import { originalClassificationReferences, type OriginalScope } from "./private-original-history";
 import { CLASSIFICATION_HISTORY } from "./source-classification-proof";
 
-const ATTACHMENT_TYPES = new Set(["message-bundle", "owner-information", "dispatch"]);
+const ATTACHMENT_TYPES = new Set(["message-bundle", "owner-information", "dispatch", "output"]);
+const COPY_SCHEMAS = new Set(["weg-manager.dispatch/v1", "weg-manager.output/v1"]);
 const FILES = "files";
 const ATTACHMENTS = "attachment_paths";
 const REMOVED_COUNT = "removed_attachment_count";
@@ -127,7 +128,7 @@ const attachmentClaim = (note: Note, previous: number, remaining: readonly strin
   return {
     reference: {
       path: note.path,
-      kind: String(note.frontmatter["schema"]) === "weg-manager.dispatch/v1" ? "copy" : "reference",
+      kind: COPY_SCHEMAS.has(String(note.frontmatter["schema"])) ? "copy" : "reference",
     },
     edit: {
       path: note.path,

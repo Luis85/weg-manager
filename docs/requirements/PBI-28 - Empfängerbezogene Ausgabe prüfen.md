@@ -75,3 +75,16 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-10 - Vertraulichkeitsprüfung]], [[DF-11 - Sachstand und Bewertung]], [[DF-12 - Gemeinschaftstrennung]].
+
+## Kommentare
+
+- 01.12.2026 · Für die Fortsetzung zugrunde gelegte Interviewempfehlungen („fahre fort“).
+  - Die Ausgabe startet in der Vorgangsakte. Der Beirat wählt ausdrücklich einen Verwaltungskontakt, den Eigentümerkreis oder einen Vertretungskontakt und kann weitere Vorgänge derselben Gemeinschaft hinzufügen.
+  - Sachstand, belegte Frist, nächster Schritt, geeignete Quelltextabschnitte und jede zulässige Anlage werden einzeln gewählt.
+  - Verwaltung und Eigentümerkreis erhalten geprüfte Sachinformationen. Eine ausdrücklich gewählte Vertretung kann einzeln ausgewählte interne Bewertungen erhalten. Private Inhalte und ungeprüfte Sachinformationen oder Originale sind gesperrt.
+  - Die bestätigte Fassung wird als lokale Markdown-Notiz mit Empfänger, Standdatum und Anlagenwahl gespeichert. Der Vorschautext ist exakt kopierbar. Die Übergabe als Dateipaket folgt in [[PBI-29 - Sachstand lesbar übergeben]].
+- 01.12.2026 · Umsetzung zu Kriterien 1–4.
+  - Aus der Vorgangsakte öffnet sich die Vorschau für die Gemeinschaft des Ausgangsvorgangs. Die Auswahl von Empfänger, weiteren Vorgängen, Textabschnitten und einzelnen Anlagen ist sichtbar und ausdrücklich.
+  - Aktuell geprüfte Fakten und Originale sind für den passenden Empfängerkontext auswählbar. Aktuell eingestufte Bewertungsabschnitte aus Quellen sind ausschließlich für eine ausgewählte Vertretung zugänglich. Die Vorschau kennzeichnet die jeweilige Rolle.
+  - Die bestätigte Fassung wird nach [[DV-16 - Ausgabestand v1]] gespeichert. Speichern und Kopieren prüfen die Fassung erneut. Ein Markdown-Codeblock hält die bestätigten Abschnitte als wörtlichen Text fest. Die Anlagenliste enthält ausschließlich die ausgewählten Pfade.
+  - Unit-Tests zu Rolle, Gemeinschaft, Auswahl, Änderungsschutz, Markdown und kontrollierter Entfernung, DOM-Tests zum Dialog und `output.e2e.ts` in Obsidian prüfen den Ablauf. Die Bereitstellung eines Dateipakets gehört zu PBI-29.

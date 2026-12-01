@@ -32,4 +32,12 @@ describe("appRoutes", () => {
     expect(appRoutes.decode({ name: "settings", section: "contacts" })).toBe(appRoutes.start);
     expect(appRoutes.decode("settings")).toBe(appRoutes.start);
   });
+
+  it("restores the output preview with a valid matter anchor (PBI-28)", () => {
+    const route = { name: "output", matterId: "matter-00000000-0000-4000-8000-000000000001" };
+    expect(appRoutes.decode(route)).toEqual(route);
+    expect(
+      appRoutes.decode({ ...route, matterId: "contact-00000000-0000-4000-8000-000000000001" }),
+    ).toBe(appRoutes.start);
+  });
 });

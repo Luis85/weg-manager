@@ -1,6 +1,8 @@
 import type { OutboxCatalog } from "./catalog";
+import { outputEn } from "./output";
 
 export const outboxEn: OutboxCatalog = {
+  output: outputEn,
   route: "Outbox",
   suggestions: "Suggestions",
   noSuggestions: "There are no suggestions from current individual drafts.",

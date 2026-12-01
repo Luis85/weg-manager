@@ -15,6 +15,7 @@ const SOURCE = "WEG Manager/Quellen/Eingang.md";
 const ALIAS = "WEG Manager/Quellen/Weitere Quelle.md";
 const BUNDLE = "WEG Manager/Nachrichtenbündel/Entwurf.md";
 const RECEIPT = "WEG Manager/Versandnachweise/Beleg.md";
+const OUTPUT = "WEG Manager/Ausgabestände/Sachstand.md";
 const ORIGINAL = "WEG Manager/Quellen/AW/Privat.pdf";
 const REMAINING = "WEG Manager/Quellen/AW/Dach.pdf";
 const BODY = "Eigenständiger Sachstand";
@@ -110,6 +111,23 @@ const sourceRow = Effect.map(sourceList, ({ records }) => {
 });
 
 describe("controlled removal of a linked original (PBI-27)", () => {
+  it.effect("detaches the original from a reviewed output as a known local copy (PBI-28)", () => {
+    const fixtures = fixture();
+    fixtures.notes.seed(OUTPUT, outboxValues("output", [ORIGINAL, REMAINING]), BODY);
+    return Effect.gen(function* () {
+      yield* ready;
+      const shown = yield* previewOriginalRemoval(yield* sourceRow, ORIGINAL);
+      assert.isFalse(shown.blocked);
+      assert.deepInclude(shown.references, { kind: "copy", path: OUTPUT });
+      yield* decideOriginalRemoval(shown, REMOVE);
+      assert.deepInclude((yield* stored(OUTPUT)).frontmatter, {
+        attachment_paths: [REMAINING],
+        removed_attachment_count: 1,
+      });
+      assert.strictEqual(fixtures.notes.body(OUTPUT), BODY);
+    }).pipe(Effect.provide(fixtures.layer));
+  });
+
   it.effect(
     "previews every known reference and copies, then trashes just the selected file",
     () => {

@@ -1,6 +1,6 @@
 {
   "name": "weg-manager",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Keep the communities of a German condominium (WEG) advisory board as notes in your vault.",

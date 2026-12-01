@@ -134,14 +134,37 @@ const reviewOriginalForHandoff = async () => {
     `[data-testid=source-classification-target][data-original-path="${ORIGINAL}"]`,
   );
   const control = (name: string) => original.$(`[data-testid="source-${name}"]`);
-  await control("classification-open").waitForDisplayed();
-  await control("classification-open").click();
+  const classify = control("classification-open");
+  await classify.waitForClickable();
+  await expect(classify).not.toHaveAttribute("aria-disabled", "true");
+  await classify.click();
   await control("classification-kind").selectByAttribute("value", "information");
   await control("classification-save").click();
-  await control("sharing-review").waitForDisplayed();
-  await control("sharing-review").click();
-  await control("classification-open-original").click();
+  const review = control("sharing-review");
+  await review.waitForClickable();
+  await expect(review).not.toHaveAttribute("aria-disabled", "true");
+  await review.click();
+  const openOriginal = control("classification-open-original");
+  await openOriginal.waitForClickable();
+  await expect(openOriginal).not.toHaveAttribute("aria-disabled", "true");
+  const windowHandle = await browser.getWindowHandle();
+  await openOriginal.click();
+  await browser.waitUntil(() =>
+    browser.executeObsidian(
+      ({ app }, path) => app.workspace.getActiveFile()?.path === path,
+      ORIGINAL,
+    ),
+  );
   await openView();
+  await browser.switchToWindow(windowHandle);
+  await browser.waitUntil(() =>
+    browser.executeObsidian(({ app }, type) => {
+      const view = app.workspace.getMostRecentLeaf()?.view;
+      return (
+        view?.getViewType() === type && view.containerEl.ownerDocument.visibilityState === "visible"
+      );
+    }, VIEW_TYPE),
+  );
   const confirm = control("sharing-confirm");
   await confirm.waitForDisplayed();
   await expect(confirm).not.toHaveAttribute("aria-disabled", "true");

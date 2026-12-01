@@ -81,3 +81,8 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Konkretisierung für direkten Agentenzugriff
 
 Externe Änderungen schließen ausdrücklich das Schreiben eines freigegebenen AI-Agents bei laufendem Plugin ein. Die Bearbeitung verwendet denselben Notizbestand ohne Export/Import-Rundreise oder MCP. Gültige Änderungen werden berücksichtigt; unvollständiges Frontmatter, erneute externe Änderung und eigener ungespeicherter Entwurf dürfen nicht durch stilles Überschreiben verloren gehen. Grundlage: [[DF-23 - Externe Bearbeitung ohne stilles Überschreiben]] und [[PBI-42 - AI-Agent direkt mit den Notizen arbeiten lassen]].
+
+## Verifizierter Teilstand
+
+- Ein Obsidian-E2E prüft den Vorgangsformular-Konflikt bei zwei aufeinanderfolgenden externen Änderungen. Die zweite Änderung löst erneut eine bewusste Auswahl aus. Die danach gespeicherte Notiz bewahrt den zuletzt extern geschriebenen Body und die unbekannten Eigenschaften bytegenau. Das belegt Kriterien 1 und 4 für diesen Schreibpfad.
+- Der Postausgang-E2E wartet auf bedienbare Freigabesteuerungen und auf die Aktivierung der Original- und Plugin-Tabs. Die Wiederholung einer unterbrochenen Quellenerfassung bleibt ein eigenes Inkrement.

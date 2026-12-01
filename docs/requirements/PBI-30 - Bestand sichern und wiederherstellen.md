@@ -74,3 +74,10 @@ Alt FR-18; P G5; P NFR-3/4. Quellkürzel: 01-Quellabdeckung (historische Quelle:
 ## Refinementgrenze
 
 Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe sind offen. Anwendbare Qualitätsanforderungen und offene Entscheidungen im [[02-MVP-PRD]] gehören zur Abnahme.
+
+## Kommentare
+
+- 01.12.2026 · Für die gebündelte Fortsetzung zugrunde gelegte Annahmen.
+  - Im ersten Inkrement erstellt der Beirat unter Einstellungen › Sicherung nach Vorschau eine lokale Arbeitsbereichssicherung. Enthalten sind die sichtbaren Dateien des Arbeitsordners, ausgelagerte WEG-Manager-Notizen und ihre auflösbaren Originale.
+  - Dateien und Pfade bleiben im ZIP erhalten. Ein Manifest hält Pfade, Prüfsummen und fehlende Originalverweise fest. Eine unvollständige Sicherung kann ausdrücklich gespeichert werden.
+  - Die Sicherung ist von Empfängerpaketen getrennt und enthält weder den Obsidian-Konfigurationsordner noch den Papierkorb oder bereits erzeugte Pakete. Die Wiederherstellung in einen leeren Arbeitsbereich folgt als zweites Inkrement.

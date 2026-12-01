@@ -66,3 +66,5 @@ export {
 } from "./note-index";
 export { readCurrentNote } from "./current-note";
 export { sha256 } from "./sha256";
+export { readWorkspaceBackup, type WorkspaceBackupPreview } from "./workspace-backup-scope";
+export { saveWorkspaceBackup } from "./workspace-backup";

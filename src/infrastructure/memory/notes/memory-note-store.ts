@@ -16,6 +16,7 @@ import {
   asDefect,
   copyFrontmatter,
   createNote,
+  frontmatterOfBytes,
   pathsInFolder,
   recordNotes,
   planRename,
@@ -80,7 +81,7 @@ const differs = (before: Frontmatter | undefined, after: Frontmatter): boolean =
  * the host event adapter publishes for the Obsidian adapter (`tests/support/notes/store-events.ts`),
  * so the note index follows it as it follows Obsidian. Folders are not published.
  */
-export const memoryNoteStore = () => {
+export const memoryNoteStore = (parseYaml?: (text: string) => unknown) => {
   const notes = new Map<string, Stored>();
   const folders = new Set<string>();
   let failReads = false;
@@ -202,6 +203,7 @@ export const memoryNoteStore = () => {
     });
 
   const service = NoteStore.of({
+    backupFrontmatter: parseYaml === undefined ? () => ({}) : frontmatterOfBytes(parseYaml),
     list: read(() =>
       recordNotes([...notes].map(([path, { frontmatter }]) => ({ path, frontmatter }))),
     ),

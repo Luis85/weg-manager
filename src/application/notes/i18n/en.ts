@@ -3,6 +3,14 @@ import type { NotesCatalog } from "./catalog";
 /** English, sentence case as in Obsidian: first the cause, then the action. */
 export const notesEn: NotesCatalog = {
   errors: {
+    emptyBackup: {
+      title: "No files to back up",
+      detail: "The workspace is empty. Add a record or check the workspace folder.",
+    },
+    changedBackup: {
+      title: "Backup selection changed",
+      detail: "The files or an original reference changed. Check a fresh preview.",
+    },
     invalidArchive: {
       title: "ZIP could not be created",
       detail:
@@ -101,6 +109,23 @@ export const notesEn: NotesCatalog = {
     detail: "Your input in this form isn't saved yet. If you discard it, it's lost.",
     confirm: "Discard",
     keep: "Keep editing",
+  },
+  backup: {
+    title: "Backup",
+    intro:
+      "Back up your workspace as a local ZIP. Check the files and any missing originals first.",
+    scope:
+      "Keep this archive for your own records. Create recipient packages from a reviewed output.",
+    preview: "Preview backup selection",
+    loading: "Checking the workspace …",
+    selection: (root, count) =>
+      `Workspace folder ${root} · ${count} ${count === 1 ? "file" : "files"}`,
+    files: "Included files",
+    missing: "Missing originals",
+    empty: "There are no files to back up in this workspace.",
+    save: "Save backup",
+    saveIncomplete: "Save backup without missing originals",
+    saved: "Backup saved",
   },
   dataIssues: {
     title: "Data issues",

@@ -3,6 +3,6 @@
 // features reach the vault through `NoteStore` alone. ESLint and fallow enforce both.
 export { asDefect, createNote, isFileGone, trashCommand, writeCommand } from "./command";
 export { copyFrontmatter, recordNotes } from "./frontmatter";
-export { bodyOfText, newNoteText, updateNoteText } from "./note-text";
+export { bodyOfText, frontmatterOfBytes, newNoteText, updateNoteText } from "./note-text";
 export { planNewFile } from "./files";
-export { pathsInFolder, planRename } from "./paths";
+export { pathsInFolder, planRename, vaultFolder } from "./paths";

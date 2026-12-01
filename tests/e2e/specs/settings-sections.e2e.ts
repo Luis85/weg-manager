@@ -66,7 +66,11 @@ describe("the settings screen's sections in Obsidian", function () {
     // a moment after the communities are listed: the number once as a figure, once in words.
     await eventually(
       entries,
-      [COMMUNITIES_TITLE, `${DATA_ISSUES_TITLE} 1 ${de.notes.dataIssues.count(1)}`],
+      [
+        COMMUNITIES_TITLE,
+        `${DATA_ISSUES_TITLE} 1 ${de.notes.dataIssues.count(1)}`,
+        de.notes.backup.title,
+      ],
       "the navigation's entries",
     );
     await expect(navigation.$(`button*=${COMMUNITIES_TITLE}`)).toHaveAttribute(

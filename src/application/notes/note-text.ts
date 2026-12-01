@@ -162,3 +162,13 @@ export const bodyOfText = (text: string): string => {
   const note = splitNoteText(text);
   return Result.isSuccess(note) ? note.success.rest : text;
 };
+
+const decoder = new TextDecoder();
+
+/** Frontmatter from exact file bytes for a read-only backup discovery. Invalid YAML has no properties. */
+export const frontmatterOfBytes =
+  (parse: ParseYaml) =>
+  (bytes: Uint8Array): Frontmatter => {
+    const inspected = readNote(decoder.decode(bytes), parse);
+    return Result.isSuccess(inspected) ? inspected.success.current : {};
+  };

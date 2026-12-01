@@ -3,6 +3,16 @@ import type { NotesCatalog } from "./catalog";
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const notesDe: NotesCatalog = {
   errors: {
+    emptyBackup: {
+      title: "Keine Dateien zur Sicherung",
+      detail:
+        "Der Arbeitsbereich ist leer. Lege zuerst einen Datensatz an oder prüfe den Arbeitsordner.",
+    },
+    changedBackup: {
+      title: "Sicherungsumfang geändert",
+      detail:
+        "Die Dateiauswahl oder ein Originalverweis hat sich geändert. Prüfe eine neue Vorschau.",
+    },
     invalidArchive: {
       title: "ZIP konnte nicht erstellt werden",
       detail:
@@ -104,6 +114,23 @@ export const notesDe: NotesCatalog = {
       "Deine Eingaben in diesem Formular sind noch nicht gespeichert. Wenn du sie verwirfst, sind sie verloren.",
     confirm: "Verwerfen",
     keep: "Weiter bearbeiten",
+  },
+  backup: {
+    title: "Sicherung",
+    intro:
+      "Sichere deinen Arbeitsbereich lokal als ZIP. Prüfe vorher die Dateien und fehlenden Originale.",
+    scope:
+      "Dieses Archiv ist für deinen eigenen Bestand. Empfängerpakete erstellst du beim geprüften Ausgabestand.",
+    preview: "Sicherungsumfang prüfen",
+    loading: "Arbeitsbereich wird geprüft …",
+    selection: (root, count) =>
+      `Arbeitsordner ${root} · ${count} ${count === 1 ? "Datei" : "Dateien"}`,
+    files: "Enthaltene Dateien",
+    missing: "Fehlende Originale",
+    empty: "Der Arbeitsbereich enthält keine Dateien zur Sicherung.",
+    save: "Sicherung speichern",
+    saveIncomplete: "Sicherung ohne fehlende Originale speichern",
+    saved: "Sicherung gespeichert",
   },
   dataIssues: {
     title: "Datenprobleme",

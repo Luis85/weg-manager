@@ -1,4 +1,5 @@
 import { Layer } from "effect";
+import { parse as parseYaml } from "yaml";
 import type { AppAdapters } from "../../src/application/app-services-layer";
 import type { DeviceValue } from "../../src/application/shell";
 import type { CalendarDay } from "../../src/domain/shell";
@@ -43,7 +44,7 @@ export const testAdapters = (options: TestAdaptersOptions = {}) => {
   const notifier = recordingNotifier();
   const clipboard = recordingClipboard();
   const logger = recordingSink();
-  const notes = memoryNoteStore();
+  const notes = memoryNoteStore(parseYaml);
   const files = memoryVaultFiles();
   const localFiles = memoryLocalFiles();
   const today = memoryToday(options.today ?? TEST_TODAY);

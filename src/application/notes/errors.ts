@@ -81,6 +81,15 @@ export class InvalidArchiveError extends Schema.TaggedError<InvalidArchiveError>
   {},
 ) {}
 
+export class WorkspaceBackupEmptyError extends Schema.TaggedError<WorkspaceBackupEmptyError>()(
+  "WorkspaceBackupEmptyError",
+  {},
+) {}
+
+export class WorkspaceBackupChangedError extends Schema.TaggedError<WorkspaceBackupChangedError>()(
+  "WorkspaceBackupChangedError",
+  {},
+) {}
 /** Every expected failure of the notes module. Each member needs a text in `describeNotesError`. */
 export type NotesError =
   | NoteNotFoundError
@@ -94,7 +103,9 @@ export type NotesError =
   | NoteWriteRefusedError
   | NoteIndexReadError
   | LocalFileRemoveError
-  | InvalidArchiveError;
+  | InvalidArchiveError
+  | WorkspaceBackupEmptyError
+  | WorkspaceBackupChangedError;
 
 /** One key per member of `NotesError`; typecheck fails while one is missing or extra. */
 export const NOTES_ERROR_TAG_KEYS = {
@@ -110,4 +121,6 @@ export const NOTES_ERROR_TAG_KEYS = {
   NoteIndexReadError: true,
   LocalFileRemoveError: true,
   InvalidArchiveError: true,
+  WorkspaceBackupEmptyError: true,
+  WorkspaceBackupChangedError: true,
 } satisfies Record<NotesError["_tag"], true>;

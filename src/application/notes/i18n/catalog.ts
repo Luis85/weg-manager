@@ -88,6 +88,8 @@ export type NotesCatalog = {
     };
     readonly indexRead: Text;
     readonly invalidArchive: Text;
+    readonly emptyBackup: Text;
+    readonly changedBackup: Text;
   };
   /** The action that opens a note in another Obsidian tab, and its accessible name. */
   readonly openNote: { readonly label: string; labelFor(name: string): string };
@@ -125,6 +127,20 @@ export type NotesCatalog = {
    * The settings section of the notes the plugin cannot read or assign to a record type
    * (glossary: data issues): its name in the navigation and as its heading.
    */
+  readonly backup: {
+    readonly title: string;
+    readonly intro: string;
+    readonly scope: string;
+    readonly preview: string;
+    readonly loading: string;
+    selection(root: string, count: number): string;
+    readonly files: string;
+    readonly missing: string;
+    readonly empty: string;
+    readonly save: string;
+    readonly saveIncomplete: string;
+    readonly saved: string;
+  };
   readonly dataIssues: {
     readonly title: string;
     readonly intro: string;

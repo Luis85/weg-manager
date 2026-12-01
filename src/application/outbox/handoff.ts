@@ -94,7 +94,7 @@ export const exportHandoff = (outputId: string) =>
     const verified = yield* readOutputForHandoff(outputId);
     if (verified.basisHash !== reviewed.basisHash)
       return yield* Effect.fail(invalidOutput("stale"));
-    const folder = rootFolder === "/" ? "Ausgabepakete" : `${rootFolder}/Ausgabepakete`;
+    const folder = `${rootFolder}/Ausgabepakete`;
     const path = yield* vault.write(folder, `Sachstand ${reviewed.asOf}.zip`, archive);
     const url = yield* vault.resourceUrl(path);
     return { path, ...(url === undefined ? {} : { url }) };

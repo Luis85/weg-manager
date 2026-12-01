@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { vi } from "vitest";
 import { appServicesLayer } from "../../../../src/application/app-services-layer";
 import { NoteStore, rebuildNoteIndex } from "../../../../src/application/notes";
+import { InvalidOutputError } from "../../../../src/application/outbox/errors";
 import { exportHandoff, readHandoffChoices } from "../../../../src/application/outbox/handoff";
 import { previewOutput } from "../../../../src/application/outbox/output-preview";
 import { saveReviewedOutput } from "../../../../src/application/outbox/output-snapshots";
@@ -40,8 +41,8 @@ const request = {
   attachmentPaths: [ORIGINAL],
 } as const;
 
-const fixture = () => {
-  const { adapters, notes, files } = testAdapters();
+const fixture = (rootFolder = "WEG Manager") => {
+  const { adapters, notes, files } = testAdapters({ store: { initial: { rootFolder } } });
   notes.seed("WEG Manager/Gemeinschaften/Haus.md", communityNote(101));
   notes.seed(
     "WEG Manager/Kontakte/Verwaltung.md",
@@ -82,6 +83,57 @@ const confirmOutput = Effect.gen(function* () {
 });
 
 describe("the reviewed handoff package (PBI-29)", () => {
+  it.effect("lists the empty attachment selection under the configured workspace", () => {
+    const f = fixture("Beirat/Arbeit");
+    return Effect.gen(function* () {
+      yield* ready;
+      const preview = yield* previewOutput({ ...request, attachmentPaths: [] });
+      yield* saveReviewedOutput(preview, true);
+      const handoff = yield* exportHandoff(preview.id);
+      assert.strictEqual(handoff.path, "Beirat/Arbeit/Ausgabepakete/Sachstand 2026-12-01.zip");
+      const bytes = f.files.bytes(handoff.path);
+      assert.isDefined(bytes);
+      const archive = unzipSync(bytes);
+      assert.sameMembers(Object.keys(archive), ["Sachstand.md", "Anlagen.md"]);
+      assert.include(new TextDecoder().decode(archive["Anlagen.md"]), "Keine Anlagen ausgewählt.");
+    }).pipe(Effect.provide(f.layer));
+  });
+
+  it.effect("blocks the retained output after private original removal", () => {
+    const f = fixture();
+    return Effect.gen(function* () {
+      const { preview, saved } = yield* confirmOutput;
+      yield* NoteStore.use((store) =>
+        store.update(saved.path, () =>
+          Result.succeed({
+            set: { removed_attachment_count: 1 },
+            remove: ["attachment_paths"],
+          }),
+        ),
+      );
+      assert.deepInclude(yield* Effect.flip(exportHandoff(preview.id)), {
+        _tag: "InvalidOutputError",
+        reason: "attachment",
+      });
+      assert.sameMembers(f.files.paths(), [ORIGINAL, OTHER]);
+    }).pipe(Effect.provide(f.layer));
+  });
+
+  it.effect("requires a fresh review when the former recipient is out of scope", () => {
+    const f = fixture();
+    return Effect.gen(function* () {
+      const { preview } = yield* confirmOutput;
+      options.read.mockImplementationOnce(() =>
+        Effect.fail(new InvalidOutputError({ reason: "scope" })),
+      );
+      assert.deepInclude(yield* Effect.flip(exportHandoff(preview.id)), {
+        _tag: "InvalidOutputError",
+        reason: "stale",
+      });
+      assert.sameMembers(f.files.paths(), [ORIGINAL, OTHER]);
+    }).pipe(Effect.provide(f.layer));
+  });
+
   it.effect("exports the original reviewed day, exact text and only selected bytes", () => {
     const f = fixture();
     return Effect.gen(function* () {

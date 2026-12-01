@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { clashKey } from "../../domain/notes";
+import { clashKey, isRecordFrontmatter } from "../../domain/notes";
 import { SettingsService } from "../shell";
 import { WorkspaceBackupChangedError } from "./errors";
 import { isInFolder } from "./folders";
@@ -57,8 +57,7 @@ const readManagedNote = (path: string) =>
     if (bytes === undefined) return yield* Effect.fail(new WorkspaceBackupChangedError());
     const store = yield* NoteStore;
     const frontmatter = store.backupFrontmatter(bytes);
-    const schema = frontmatter["schema"];
-    if (typeof schema !== "string" || !schema.startsWith("weg-manager.")) return [];
+    if (!isRecordFrontmatter(frontmatter)) return [];
     return [{ path, frontmatter, digest: yield* sha256(bytes) }];
   });
 

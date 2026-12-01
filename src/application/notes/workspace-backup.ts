@@ -1,7 +1,8 @@
 import { Effect, Equal } from "effect";
+import { isRecordFrontmatter } from "../../domain/notes";
 import { today } from "../shell";
 import { WorkspaceBackupChangedError, WorkspaceBackupEmptyError } from "./errors";
-import { VaultFiles } from "./ports";
+import { NoteStore, VaultFiles } from "./ports";
 import { sha256 } from "./sha256";
 import {
   readWorkspaceBackupScope,
@@ -22,7 +23,10 @@ const captureFile = (file: string, index: number) =>
     const bytes = yield* VaultFiles.use((vault) => vault.read(file));
     if (bytes === undefined) return yield* Effect.fail(new WorkspaceBackupChangedError());
     const entry = payloadPath(file, index);
+    const managed =
+      /\.md$/i.test(file) && isRecordFrontmatter((yield* NoteStore).backupFrontmatter(bytes));
     return {
+      managed,
       payload: { path: entry, bytes },
       metadata: { path: file, entry, size: bytes.length, sha256: yield* sha256(bytes) },
     };
@@ -45,9 +49,14 @@ export const saveWorkspaceBackup = (preview: WorkspaceBackupPreview) =>
     const day = yield* today;
     const captures = yield* Effect.forEach(files, captureFile, { concurrency: 4 });
     const after = yield* assertScope(preview);
-    const captured = new Map(captures.map(({ metadata }) => [metadata.path, metadata.sha256]));
+    const captured = new Map(
+      captures
+        .filter(({ managed }) => managed)
+        .map(({ metadata }) => [metadata.path, metadata.sha256]),
+    );
     if (
       !Equal.equals(before.managed, after.managed) ||
+      captured.size !== before.managed.length ||
       !before.managed.every(({ path, digest }) => captured.get(path) === digest)
     ) {
       return yield* Effect.fail(new WorkspaceBackupChangedError());

@@ -101,15 +101,17 @@ describe("workspace backup", () => {
         { from: OUTPUT, target: "Andere/Fehlt.txt" },
         { from: SOURCE, target: "Fehlt.pdf" },
       ],
-      files: expect.arrayContaining([
-        {
-          path: NOTE,
-          entry: "files/00000006.md",
-          size: BROKEN.length,
-          sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
-        },
-      ]),
     });
+    const data = decoded as {
+      files: { path: string; entry: string; size: number; sha256: string }[];
+    };
+    const exactNote = data.files.find(({ path }) => path === NOTE);
+    expect(exactNote).toMatchObject({
+      path: NOTE,
+      entry: "files/00000006.md",
+      size: BROKEN.length,
+    });
+    expect(exactNote?.sha256).toMatch(/^[a-f0-9]{64}$/);
     expect(files.bytes(NOTE)).toEqual(BROKEN);
   });
 
@@ -175,40 +177,45 @@ describe("workspace backup", () => {
     expect(preview.files).not.toContain("weg manager/Unbeteiligte Notiz.md");
   });
 
-  it("rejects briefly changed managed bytes even if the scope returns to its former state", async () => {
-    const host = fixture();
-    const temporary = strToU8(
-      '---\nschema: weg-manager.source/v1\nfiles: ["[[Zwischenstand.pdf]]"]\n---\n',
-    );
-    let reads = 0;
-    const racingFiles = Layer.effect(
-      VaultFiles,
-      Effect.map(VaultFiles, (vault) =>
-        VaultFiles.of({
-          ...vault,
-          read: (path) =>
-            path === SOURCE && ++reads === 3 ? Effect.succeed(temporary) : vault.read(path),
-        }),
-      ),
-    ).pipe(Layer.provide(host.adapters.vaultFiles));
-    const layer = appServicesLayer(
-      { ...host.adapters, vaultFiles: racingFiles },
-      {
-        language: "de",
-        developmentMode: false,
-      },
-    );
-    const preview = await Effect.runPromise(readWorkspaceBackup.pipe(Effect.provide(layer)));
+  it.each([SOURCE, NOTE])(
+    "rejects briefly changed managed bytes in %s even if the scope returns",
+    async (transientPath) => {
+      const host = fixture();
+      const temporary = strToU8(
+        '---\nschema: weg-manager.source/v1\nfiles: ["[[Zwischenstand.pdf]]"]\n---\n',
+      );
+      let reads = 0;
+      const racingFiles = Layer.effect(
+        VaultFiles,
+        Effect.map(VaultFiles, (vault) =>
+          VaultFiles.of({
+            ...vault,
+            read: (path) =>
+              path === transientPath && ++reads === 3
+                ? Effect.succeed(temporary)
+                : vault.read(path),
+          }),
+        ),
+      ).pipe(Layer.provide(host.adapters.vaultFiles));
+      const layer = appServicesLayer(
+        { ...host.adapters, vaultFiles: racingFiles },
+        {
+          language: "de",
+          developmentMode: false,
+        },
+      );
+      const preview = await Effect.runPromise(readWorkspaceBackup.pipe(Effect.provide(layer)));
 
-    await expect(
-      Effect.runPromise(saveWorkspaceBackup(preview).pipe(Effect.provide(layer))),
-    ).rejects.toMatchObject({
-      _tag: "WorkspaceBackupChangedError",
-    });
-    expect(host.files.paths().filter((path) => path.startsWith(BACKUPS))).toEqual([
-      `${BACKUPS}altes.zip`,
-    ]);
-  });
+      await expect(
+        Effect.runPromise(saveWorkspaceBackup(preview).pipe(Effect.provide(layer))),
+      ).rejects.toMatchObject({
+        _tag: "WorkspaceBackupChangedError",
+      });
+      expect(host.files.paths().filter((path) => path.startsWith(BACKUPS))).toEqual([
+        `${BACKUPS}altes.zip`,
+      ]);
+    },
+  );
 
   it("rejects a changed preview and an empty workspace without creating an archive", async () => {
     const { layer, files } = fixture();

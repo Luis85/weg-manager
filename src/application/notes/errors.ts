@@ -76,6 +76,11 @@ export class NoteIndexReadError extends Schema.TaggedError<NoteIndexReadError>()
   {},
 ) {}
 
+export class InvalidArchiveError extends Schema.TaggedError<InvalidArchiveError>()(
+  "InvalidArchiveError",
+  {},
+) {}
+
 /** Every expected failure of the notes module. Each member needs a text in `describeNotesError`. */
 export type NotesError =
   | NoteNotFoundError
@@ -88,7 +93,8 @@ export type NotesError =
   | NoteEditConflictError
   | NoteWriteRefusedError
   | NoteIndexReadError
-  | LocalFileRemoveError;
+  | LocalFileRemoveError
+  | InvalidArchiveError;
 
 /** One key per member of `NotesError`; typecheck fails while one is missing or extra. */
 export const NOTES_ERROR_TAG_KEYS = {
@@ -103,4 +109,5 @@ export const NOTES_ERROR_TAG_KEYS = {
   NoteWriteRefusedError: true,
   NoteIndexReadError: true,
   LocalFileRemoveError: true,
+  InvalidArchiveError: true,
 } satisfies Record<NotesError["_tag"], true>;

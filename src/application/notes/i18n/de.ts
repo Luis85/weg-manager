@@ -3,6 +3,11 @@ import type { NotesCatalog } from "./catalog";
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const notesDe: NotesCatalog = {
   errors: {
+    invalidArchive: {
+      title: "ZIP konnte nicht erstellt werden",
+      detail:
+        "Die Auswahl enthält unzulässige Pfade oder überschreitet die ZIP-Grenzen. Prüfe die ausgewählten Dateien.",
+    },
     notFound: {
       title: "Notiz nicht gefunden",
       detail: "Die Notiz wurde verschoben oder gelöscht. Prüfe, ob sie noch im Vault liegt.",

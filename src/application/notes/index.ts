@@ -14,6 +14,7 @@ export {
   NoteWriteError,
   NoteWriteRefusedError,
 } from "./errors";
+export { zipArchive } from "./zip-archive";
 export { isInFolder, recordFolder } from "./folders";
 export type { IssueSentences, NotesCatalog, RecordTexts } from "./i18n/catalog";
 export { describeNoteIssue, describeRecordIssue, describeUnindexedIssue } from "./i18n/describe";

@@ -144,6 +144,7 @@ describe("week", function () {
     ].join("-");
 
     await openReview();
+    await control("choice").waitForDisplayed();
     await expect(control("choice")).toHaveValue("");
     await control("choice").selectByAttribute("value", "option_1");
     await control("context-note").setValue("Zuerst den Termin klären.");
@@ -159,11 +160,13 @@ describe("week", function () {
     expect(confirmed).toMatch(/decided_at: ["']?\d{4}-\d{2}-\d{2}T/);
 
     await openReview();
+    await control("reopen").waitForDisplayed();
     await control("reopen").click();
     await expect(control("reopen")).not.toExist();
     expect(await fileText(card)).toContain("status: open");
     expect(await fileText(card)).toContain("choice: option_1");
     await openReview();
+    await control("choice").waitForDisplayed();
     await expect(control("choice")).toHaveValue("");
     await expect(control("review-date")).toHaveValue(reviewOn);
     await control("defer").click();

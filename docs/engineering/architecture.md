@@ -534,6 +534,12 @@ PBI-31 retains a submitted source capture per matter in the plugin runtime. The 
 
 After the source is written, only outstanding external removals are retried. The command checks the source from live Markdown bytes, its current matter association and link, and both files. The desktop adapter confines its removals to external regular files with the reviewed bytes. An explicit end leaves all current files in place and releases the session state. The file contract is [DV-05](../contracts/DV-05%20-%20Quelle%20v1.md).
 
+### Offer comparison
+
+PBI-38 opens the lazy `offer-comparison` route from a matter. The matters module owns `weg-manager.offer/v1` under `<rootFolder>/Angebote/`. Each revision refers to its matter, a current third-party contact in the same community and a source assigned to the matter. The comparison keeps work scope and offer revisions distinct and exposes unavailable data. A new revision creates a note with a predecessor reference. See [DV-20](../contracts/DV-20%20-%20Angebot%20v1.md).
+
+Offer writes are serialized locally, including revisions still awaiting publication in the note index. Creating an offer rechecks the selected source against the editor's basis. The explicit preference is an atomic patch on the matter note. It binds the chosen revision, the reason and the reviewed source and offer basis. The command checks those against the live records and compares the stored preference in the matter write. Replacing the preference takes a separate reviewed action; creating a revision preserves the earlier preference.
+
 ### Decision cards
 
 PBI-15 adds the `decision-card` note type to the week module's application manifest. `weg-manager.decision-card/v1` lives under `<rootFolder>/Entscheidungskarten/`. The file contract is [DV-07](../contracts/DV-07%20-%20Entscheidungskarte%20v1.md). Up to four option slots use flat fields with a label, optional detail and consequences. A recommendation can name a populated slot. Context evidence, recommendation evidence and the source of an existing resolution are separate typed references. The resolution draft is editable text.

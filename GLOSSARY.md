@@ -395,6 +395,18 @@ A locally recorded product observation, its expectation, impact and later reasse
 **Reassessment** (German: Erneute Beurteilung):
 A review of the same observation in a later product version.
 
+**Offer** (German: Angebot):
+A documented proposal from a third-party contact for the work in one matter.
+
+**Offer revision** (German: Angebotsfassung):
+A separately recorded version of an offer with its own source and a reference to its predecessor when revised.
+
+**Scope version** (German: Leistungsstand):
+The identified version of the requested work that an offer covers.
+
+**Offer preference** (German: Angebotspräferenz):
+The board's reasoned internal preference for a specific offer revision in one matter.
+
 ## Not yet named
 
 The domain model follows the WCS data dictionary (K-20); its German terms and fields are in `docs/entities/00 - Fachliches Domänenmodell.md`. Verlaufseintrag, Eskalation, Entscheidungskarte, Übergabe, Prüfvermerk, Person und Rolle, Thema, Termin and the other entities in `docs/entities/` get their English term here when their slice is planned. The keys in the entity notes are proposals until then. Host and vault events keep the name event; they are not the domain's Verlaufseintrag.

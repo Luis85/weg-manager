@@ -18,6 +18,7 @@ import type { ReactionsCatalog } from "./reactions";
 import type { PrivateContentCatalog } from "./private-content";
 import type { SourcesCatalog } from "./sources-catalog";
 import type { TodosCatalog } from "./todos-catalog";
+import type { OffersCatalog } from "./offers";
 
 type Text = { readonly title: string; readonly detail: string };
 
@@ -26,6 +27,7 @@ type Text = { readonly title: string; readonly detail: string };
  * app's `Catalog` (`src/application/messages.ts`). Both languages are typed against it.
  */
 export type MattersCatalog = {
+  readonly offers: OffersCatalog;
   /** The frame's navigation entry of the matters screen. */
   readonly route: string;
   readonly screen: {

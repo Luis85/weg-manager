@@ -1,5 +1,6 @@
 import type { MattersCatalog } from "./catalog";
 import { lineIssues } from "./line-issues";
+import { offersDe } from "./offers";
 import { reactionsDe } from "./reactions";
 import { privateContentDe } from "./private-content";
 import { sourcesDe } from "./sources-de";
@@ -11,6 +12,7 @@ const oneLine = (label: string, max: number) =>
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const mattersDe: MattersCatalog = {
   route: "Vorgänge",
+  offers: offersDe,
   reactions: reactionsDe,
   privateContent: privateContentDe,
   screen: {
@@ -64,6 +66,9 @@ export const mattersDe: MattersCatalog = {
     split_into_ids: "Aufgeteilt in",
     merged_into_id: "Zusammengeführt in",
     merged_from_ids: "Zusammengeführt aus",
+    preferred_offer_id: "Bevorzugte Angebotsfassung",
+    preferred_offer_reason: "Begründung zur Angebotspräferenz",
+    preferred_offer_basis: "Prüfstand der Angebotspräferenz",
   },
   kinds: {
     manager_promise: "Zusage Verwaltung",

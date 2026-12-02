@@ -128,6 +128,42 @@ describe("matterList", () => {
 });
 
 describe("updateMatter", () => {
+  it.effect("keeps an offer preference when the matter form edits unrelated fields", () => {
+    const fixture = mattersFixture();
+    const path = `${FOLDER}/Vergleich.md`;
+    const preference = {
+      preferred_offer_id: "offer-00000000-0000-4000-8000-000000000001",
+      preferred_offer_reason: "Entspricht dem besprochenen Umfang.",
+      preferred_offer_basis: "a1".repeat(32),
+    };
+    const base = matterNote(1, { outcome: "Vergleich", ...preference });
+    fixture.memory.seed(path, base);
+    return Effect.gen(function* () {
+      yield* ready;
+      const { records } = yield* matterList;
+      const matter = records[0];
+      if (matter === undefined) throw new Error("Missing matter");
+      const input = { ...INPUT, number: 1, outcome: "Vergleich" };
+
+      yield* updateMatter(matter, { ...input, topic: "Treppenhaus" });
+      assert.include((yield* stored(path)).frontmatter, { ...preference, topic: "Treppenhaus" });
+
+      const selectedLater = {
+        ...preference,
+        preferred_offer_id: "offer-00000000-0000-4000-8000-000000000002",
+        preferred_offer_reason: "Die Überarbeitung deckt den Umfang ab.",
+        preferred_offer_basis: "b2".repeat(32),
+      };
+      fixture.memory.seed(path, { ...base, ...selectedLater, topic: "Treppenhaus" });
+      yield* updateMatter(matter, { ...input, next_step: "Angebote prüfen." });
+      assert.include((yield* stored(path)).frontmatter, {
+        ...selectedLater,
+        topic: "Treppenhaus",
+        next_step: "Angebote prüfen.",
+      });
+    }).pipe(Effect.provide(fixture.layer));
+  });
+
   it.effect("refuses a number another matter has, and saves a new one with a status change", () => {
     const fixture = mattersFixture();
     fixture.memory.seed(`${FOLDER}/A.md`, matterNote(5, { id: matterId(1), outcome: "A" }));

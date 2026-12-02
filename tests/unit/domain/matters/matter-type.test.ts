@@ -61,7 +61,25 @@ describe("the matter note type (weg-manager.matter/v1)", () => {
       "split_into_ids",
       "merged_into_id",
       "merged_from_ids",
+      "preferred_offer_id",
+      "preferred_offer_reason",
+      "preferred_offer_basis",
     ]);
+  });
+
+  it("keeps an optional offer preference bound to its offer revision and basis", () => {
+    const preference = {
+      preferred_offer_id: "offer-00000000-0000-4000-8000-000000000001",
+      preferred_offer_reason: "Der Leistungsumfang passt.",
+      preferred_offer_basis: "a1".repeat(32),
+    };
+    expect(decode({ ...NOTE, ...preference })).toMatchObject({ issues: [], values: preference });
+    expect(decode({ ...NOTE, preferred_offer_id: FIRM })).toMatchObject({
+      issues: [{ key: "preferred_offer_id", code: "field.reference" }],
+    });
+    expect(decode({ ...NOTE, preferred_offer_basis: "unbekannt" })).toMatchObject({
+      issues: [{ key: "preferred_offer_basis", code: "field.text" }],
+    });
   });
 
   it("has the closed lists of kinds and statuses", () => {

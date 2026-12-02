@@ -9,7 +9,7 @@ import {
   escalationDecisionListChanges,
 } from "../../../application/outbox";
 import { useHistoryList } from "../use-history";
-import { useMessages, useStream } from "../../shell";
+import { useMessages, useNavigate, useStream } from "../../shell";
 import type { ReactionKind } from "../../../domain/matters";
 import type { RetentionIntent, RetentionTarget } from "../private-content";
 import type { ReactionIntent } from "../reaction-intent";
@@ -44,6 +44,7 @@ const props = defineProps<{
 }>();
 
 const catalog = useMessages().matters;
+const navigate = useNavigate();
 const t = catalog.history;
 const sources = catalog.sources;
 const { history, reload, lines, corrected } = useHistoryList(() => props.matter);
@@ -148,6 +149,10 @@ const done = () => {
 const sourceDone = () => {
   if (open.value === "source") done();
 };
+const openOffers = () => {
+  const { id } = props.matter;
+  if (id !== undefined) navigate({ name: "offer-comparison", matterId: id });
+};
 const recorded = (kind: ReactionKind) => {
   notice.value = {
     text: kind === "fulfilment" ? catalog.reactions.fulfilled : catalog.reactions.saved,
@@ -194,6 +199,15 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
     <div v-if="actionsVisible" class="wm:flex wm:flex-wrap wm:gap-2">
       <ReactionAction :matter="matter" @open="reaction = $event" />
       <MatterOutputAction :matter-id="matter.id" />
+      <UButton
+        type="button"
+        size="sm"
+        color="neutral"
+        variant="outline"
+        :label="catalog.offers.open"
+        data-testid="matter-offers-open"
+        @click="openOffers"
+      />
       <UButton
         v-for="action in actions"
         :key="action.form"

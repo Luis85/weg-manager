@@ -64,11 +64,17 @@ export const updateMatter = (matter: Matter, input: MatterInput) =>
   Effect.gen(function* () {
     const others = yield* othersOf(matter);
     const loaded = { number: matter.values.number, outcome: matter.values.outcome };
-    const { reply_date_accepted_on, urgency, urgency_reason, urgency_note } = formInput(
-      matterType,
-      matter.frontmatter,
-    );
-    const form = { ...input, reply_date_accepted_on, urgency, urgency_reason, urgency_note };
+    const previous = formInput(matterType, matter.frontmatter);
+    const form = {
+      ...input,
+      reply_date_accepted_on: previous.reply_date_accepted_on,
+      urgency: previous.urgency,
+      urgency_reason: previous.urgency_reason,
+      urgency_note: previous.urgency_note,
+      preferred_offer_id: previous.preferred_offer_id,
+      preferred_offer_reason: previous.preferred_offer_reason,
+      preferred_offer_basis: previous.preferred_offer_basis,
+    };
     const edited = editedValues(matterType, form, matterValues(input), matter.frontmatter);
     const values = yield* checked(input, { others, loaded }, edited);
     return yield* matterRecords.update(matter, values);

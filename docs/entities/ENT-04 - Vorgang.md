@@ -54,6 +54,8 @@ Ein einzeln nachverfolgbares und erledigbares Anliegen mit genau einem überprü
 
 Gehört genau einer Gemeinschaft. Trägt Termine, Verlauf und Quellen. Kann in Entscheidungskarten, To-dos und Eskalationen über die Vorgangsnummer beziehungsweise `matter_id` referenziert werden. Herkunfts- und Zielverweise verbinden aufgeteilte oder zusammengeführte Vorgänge. Später entsteht ein Vorgang auch aus einer Lücke im Unterlagen-Inventar, aus einer Feststellung der Jahresprüfung oder zur Umsetzung eines Beschlusses.
 
+Der Vorgang ist der Bezug für den Angebotsvergleich. Eine begründete interne Präferenz referenziert eine konkrete Angebotsfassung desselben Vorgangs. Siehe [[ENT-18 - Angebot]] und [[DV-03 - Vorgang v1]].
+
 [[ENT-01 - Gemeinschaft]], [[ENT-02 - Person und Rolle]], [[ENT-03 - Thema]], [[ENT-05 - Termin]], [[ENT-06 - Verlaufseintrag]], [[ENT-07 - Quelle]], [[ENT-09 - Entscheidungskarte]], [[ENT-12 - To-do]], [[ENT-13 - Eskalation]], [[ENT-16 - Beiratsbewertung]], [[ENT-25 - Beschluss]], [[ENT-32 - Unterlage]], [[ENT-33 - Vorbereitete Aktion]], [[ENT-35 - Feststellung]].
 
 ## Regeln und Lebenszyklus

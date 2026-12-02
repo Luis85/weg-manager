@@ -1,11 +1,12 @@
-import { Layer } from "effect";
-import { matterType, sourceType, todoType } from "../../domain/matters";
+import { Layer, Schema } from "effect";
+import { matterType, offerType, sourceType, todoType } from "../../domain/matters";
 import { defineModule } from "../module";
 import { MATTERS_ERROR_TAG_KEYS } from "./errors";
 import { mattersDe } from "./i18n/de";
 import { mattersEn } from "./i18n/en";
+import { offerWritesLayer } from "./offer-writes";
 import { originalRetentionWritesLayer } from "./private-content-decision";
-import { MattersRoute } from "./routes";
+import { MattersRoute, OfferComparisonRoute } from "./routes";
 import { sourceCaptureSessionLayer } from "./source-capture";
 import { describeMattersError } from "./user-messages";
 
@@ -18,7 +19,11 @@ export const mattersModule = defineModule({
   name: "matters",
   catalog: { de: mattersDe, en: mattersEn },
   errors: { tags: MATTERS_ERROR_TAG_KEYS, describe: describeMattersError },
-  noteTypes: [matterType, todoType, sourceType],
-  services: Layer.merge(originalRetentionWritesLayer, sourceCaptureSessionLayer),
-  routes: [MattersRoute],
+  noteTypes: [matterType, todoType, sourceType, offerType],
+  services: Layer.mergeAll(
+    originalRetentionWritesLayer,
+    sourceCaptureSessionLayer,
+    offerWritesLayer,
+  ),
+  routes: [Schema.Union([MattersRoute, OfferComparisonRoute])],
 });

@@ -48,8 +48,8 @@ Als Beirat möchte ich einen gemeinschaftsbezogenen Quartalsüberblick vorbereit
 ## Akzeptanzkriterien
 
 1. Zeitraum, Gemeinschaft und bewusst gewählte Sachinformationen sind erkennbar; DE/EN geben denselben Stand wieder.
-2. Interne Antwortzeitbewertungen, Eskalationsstufen und Notizen werden erst nach gesondert definierter Empfängerfreigabe aufgenommen.
-3. Vor Refinement muss O-07 entschieden werden; keine vollständige Berichtsfunktion im ersten MVP.
+2. Der Quartalsüberblick verwendet einzeln geprüfte Sachinformationen der gewählten Gemeinschaft. Interne Antwortzeitbewertungen, Eskalationsstufen und Notizen bleiben nach O-07 beim Beirat.
+3. Beide Sprachfassungen werden einzeln geprüft und gemeinsam als lokale Markdown-Datei gespeichert.
 
 ## Herkunft und Regeln
 
@@ -61,8 +61,16 @@ P FR-B1; US-17; DF-11/14. Quellkürzel: 01-Quellabdeckung (historische Quelle: G
 
 ## Refinementgrenze
 
-Noch grob; vor Aufnahme in ein Release fachliche Detailfälle und offene Scopefragen klären. Keine Entwicklungsfreigabe.
+Die erste Fassung deckt die manuelle Zusammenstellung und Prüfung des Quartalsüberblicks ab. Kennzahlen und Versand gehören zum weiteren Berichtsausbau.
 
 ## Business Rules
 
 [[DF-11 - Sachstand und Bewertung]].
+
+## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Nach O-07 enthält der Quartalsüberblick für Eigentümer einzeln geprüfte Sachinformationen aus einer Gemeinschaft. Bewertungen, Eskalationsstufen und interne Notizen bleiben beim Beirat.
+  - Das Kalenderquartal gilt nach Geschehensdatum. Ältere Sachstände werden einzeln gewählt und als Übertrag gekennzeichnet.
+  - Beide Sprachfassungen verwenden dieselbe Faktenauswahl. Beide Fassungen werden ausdrücklich geprüft und gemeinsam als lokale Markdown-Datei gespeichert.
+- 02.12.2026 · Umsetzung. Der Postausgang bietet einen Quartalsüberblick aus freigegebenen Sachinformationen zu datierten Verlaufsereignissen. Die Vorschau bindet Auswahl und beide Texte. Vor dem Speichern wird die Prüfung der Quellen erneut abgeglichen. Unit- und DOM-Tests decken Zeitgrenzen, Gemeinschaftstrennung und die erneute Prüfung ab. Der Obsidian-E2E prüft die Freigabe am Vorgang und beide Sprachfassungen in derselben Datei.

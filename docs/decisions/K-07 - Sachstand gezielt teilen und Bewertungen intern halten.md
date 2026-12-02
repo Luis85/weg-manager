@@ -32,7 +32,7 @@ Interne Bewertungen und ungeprüfte Unterlagen werden nicht automatisch weiterge
 
 ## Offene Punkte und Überprüfung
 
-O-07: Freigaberegeln für spätere Quartals- und ETV-Berichte vor deren Refinement festlegen.
+**O-07 · Entscheidung des Produktverantwortlichen vom 02.12.2026.** Eigentümer erhalten einzeln geprüfte Sachinformationen ihrer Gemeinschaft. Interne Bewertungen, Eskalationsstufen und interne Notizen bleiben beim Beirat. Der Quartalsüberblick verwendet eine gemeinsame Auswahl geprüfter Fakten und verlangt eine ausdrückliche Prüfung beider Sprachfassungen vor dem lokalen Speichern. Die Versammlungsvorlage ist ein interner Arbeitsentwurf für den Beirat. Änderungen an den ausgewählten Grundlagen oder geprüften Texten machen eine erneute Prüfung erforderlich.
 
 ## Verknüpfungen
 

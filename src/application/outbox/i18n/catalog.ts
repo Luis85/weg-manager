@@ -1,9 +1,13 @@
+import type { AgendaCatalog } from "./agenda";
 import type { OutputCatalog } from "./output";
+import type { QuarterlyCatalog } from "./quarterly";
 
 type Text = { readonly title: string; readonly detail: string };
 
 export type OutboxCatalog = {
+  readonly agenda: AgendaCatalog;
   readonly output: OutputCatalog;
+  readonly quarterly: QuarterlyCatalog;
   readonly route: string;
   readonly suggestions: string;
   readonly noSuggestions: string;

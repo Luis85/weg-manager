@@ -47,7 +47,7 @@ Als Beirat möchte ich Tagesordnungspunkte mit Optionen und Empfehlung vorbereit
 ## Akzeptanzkriterien
 
 1. Vorlage unterscheidet Anlass, Optionen, Empfehlung und Quellen von einem gefassten Beschluss.
-2. Der gewünschte höchstens zweiseitige Einstieg wird gegen den konkreten Berichtsbedarf geprüft.
+2. Der kurze Einstieg nennt die ausgewählten Tagesordnungspunkte. Die lokale Arbeitsvorlage wird als Markdown gespeichert.
 3. Einladung, Rechtswirksamkeit und vollständige Beschluss-Sammlung sind nicht durch diese Story zugesichert.
 
 ## Herkunft und Regeln
@@ -60,8 +60,15 @@ P FR-B2; US-17; DF-15. Quellkürzel: 01-Quellabdeckung (historische Quelle: Git-
 
 ## Refinementgrenze
 
-Noch grob; vor Aufnahme in ein Release fachliche Detailfälle und offene Scopefragen klären. Keine Entwicklungsfreigabe.
+Die erste Fassung deckt die interne Vorbereitung aus Entscheidungskarten ab. Eine formatierte Druckvorlage liegt außerhalb dieses Schnitts.
 
 ## Business Rules
 
 [[DF-15 - Entscheidungskarte und Beschluss]].
+
+## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Nach O-07 entsteht eine lokale Markdown-Arbeitsvorlage für den internen Gebrauch im Beirat.
+  - Ein kurzer Einstieg führt zu den gewählten Tagesordnungspunkten. Anlass, Optionen, Empfehlung und Quellen bleiben erkennbar. Ein möglicher Beschlusswortlaut ist eigenständig als Entwurf gekennzeichnet.
+- 02.12.2026 · Umsetzung. Der Postausgang stellt offene oder vertagte Entscheidungskarten einer Gemeinschaft für die interne Vorlage zusammen. Vorschau und Datei trennen Beschlussentwürfe von vorhandenen Beschlussnachweisen. Unit- und DOM-Tests decken Kartenauswahl, aktuelle Quellen und geänderte Grundlagen ab. Der Obsidian-E2E prüft die gespeicherte Vorlage mit Anlass, Option, Quelle und Beschlussentwurf.

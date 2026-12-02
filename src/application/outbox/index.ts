@@ -1,5 +1,19 @@
 export { outboxModule } from "./module";
-export { OUTBOX } from "./routes";
+export { AGENDA, OUTBOX, QUARTERLY } from "./routes";
+export {
+  previewQuarterlyReport,
+  readQuarterlyFacts,
+  saveQuarterlyReport,
+  type QuarterlyFact,
+  type QuarterlyReportPreview,
+} from "./quarterly-report";
+export {
+  previewAgenda,
+  readAgendaChoices,
+  saveAgenda,
+  type AgendaPreview,
+  type AgendaRequest,
+} from "./agenda";
 export { outboxCandidates, outboxCandidatesChanges } from "./candidates";
 export {
   copyMessageBundle,

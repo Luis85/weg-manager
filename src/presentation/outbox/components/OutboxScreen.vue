@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, shallowRef, useTemplateRef } from "vue";
 import { communityList, communityListChanges } from "../../../application/communities";
 import { contactList, contactListChanges, shownName } from "../../../application/contacts";
 import {
+  AGENDA,
+  QUARTERLY,
   messageBundleList,
   messageBundleListChanges,
   outboxCandidates,
@@ -12,7 +15,7 @@ import {
 import { messageBundleType } from "../../../domain/outbox";
 import { canReceiveDecisionDraft } from "../../../domain/week";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
-import { ErrorNotice, useMessages, useStream } from "../../shell";
+import { ErrorNotice, useMessages, useNavigate, useStream } from "../../shell";
 import type { DispatchIntent } from "../dispatch-intent";
 import { groupDrafts, type DraftGroup } from "../group";
 import OutboxBundleCard from "./OutboxBundleCard.vue";
@@ -22,6 +25,7 @@ import OutboxOwnerInformation from "./OutboxOwnerInformation.vue";
 import OutboxSuggestions from "./OutboxSuggestions.vue";
 
 const t = useMessages().outbox;
+const navigate = useNavigate();
 const root = useTemplateRef<HTMLElement>("root");
 const candidates = useStream(outboxCandidates, outboxCandidatesChanges);
 const bundles = useStream(messageBundleList, messageBundleListChanges);
@@ -57,6 +61,14 @@ const recipient = (bundle: MessageBundle) => {
 <template>
   <div ref="root" class="wm:flex wm:flex-col wm:gap-4" data-testid="outbox-screen">
     <h2 class="wm:text-lg wm:font-semibold">{{ t.route }}</h2>
+    <div class="wm:flex wm:flex-wrap wm:gap-2">
+      <UButton variant="outline" data-testid="quarterly-open" @click="navigate(QUARTERLY)">
+        {{ t.quarterly.title }}
+      </UButton>
+      <UButton variant="outline" data-testid="agenda-open" @click="navigate(AGENDA)">
+        {{ t.agenda.title }}
+      </UButton>
+    </div>
     <ErrorNotice v-if="failure" :message="failure" :handlers="{ retry }" />
     <p v-if="loadingShown" role="status" class="wm:text-sm wm:text-muted">{{ t.loading }}</p>
     <OutboxSuggestions

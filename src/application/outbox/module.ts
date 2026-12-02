@@ -18,7 +18,7 @@ import { outboxEn } from "./i18n/en";
 import { bundleWritesLayer } from "./message-bundles";
 import { outputWritesLayer } from "./output-snapshots";
 import { ownerInformationWritesLayer } from "./owner-information-records";
-import { OutboxRoute, OutputRoute } from "./routes";
+import { AgendaRoute, OutboxRoute, OutputRoute, QuarterlyRoute } from "./routes";
 import { describeOutboxError } from "./user-messages";
 
 export const outboxModule = defineModule({
@@ -34,7 +34,7 @@ export const outboxModule = defineModule({
     escalationDecisionType,
     outputType,
   ],
-  routes: [Schema.Union([OutboxRoute, OutputRoute])],
+  routes: [Schema.Union([OutboxRoute, OutputRoute, QuarterlyRoute, AgendaRoute])],
   services: Layer.mergeAll(
     bundleWritesLayer,
     ownerInformationWritesLayer,

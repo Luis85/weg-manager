@@ -15,6 +15,8 @@ requirements:
 
 Eine bestätigte empfängerbezogene Ausgabe erhält eine Markdown-Notiz unter `<Wurzelordner>/Ausgabestände/`. Der Text entspricht bytegenau dem geprüften Vorschautext. Die einzeln ausgewählten Anlagen stehen als Pfade in den Eigenschaften der Notiz und sind in der Vorschau separat sichtbar.
 
+Quartalsüberblicke und interne Versammlungsvorlagen folgen dem Ausgabevertrag [[DV-18 - Berichte und Versammlungsvorlagen v1]].
+
 | Schlüssel | Typ | Regel |
 | --- | --- | --- |
 | `schema`, `id` | Text | Schema wie oben, stabile ID `output-<uuid>`. |

@@ -54,6 +54,7 @@ export const item = (n: number, extra: Record<string, unknown> = {}) => ({
 
 export type IndexFixtureOptions = {
   readonly types?: NoteTypeRegistry;
+  readonly parseYaml?: (text: string) => unknown;
   /** The settings file as `data.json` holds it, e.g. `{ rootFolder: "Beirat" }`. */
   readonly settings?: unknown;
 };
@@ -64,7 +65,7 @@ export type IndexFixtureOptions = {
  * whether the index read anything at all.
  */
 export const indexFixture = (options: IndexFixtureOptions = {}) => {
-  const memory = memoryNoteStore();
+  const memory = memoryNoteStore(options.parseYaml);
   const bus = recordingEventBus();
   const logger = recordingLogger();
   const notifier = recordingNotifier();

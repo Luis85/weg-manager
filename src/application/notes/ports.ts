@@ -211,8 +211,8 @@ export type PickedFile = {
 
 /**
  * The user's files outside the vault, as far as a move needs them (PBI-11): whether the original
- * of a picked file can be removed (the desktop app, a file with a path), and removing it once its
- * copy is in the vault. Nothing else outside the vault is touched.
+ * of a picked file can be removed (the desktop app, with a path outside the vault). An absent
+ * original is already moved. Changed bytes or a file replaced during verification remain outside.
  */
 export class LocalFiles extends Context.Service<
   LocalFiles,

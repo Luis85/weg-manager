@@ -1,5 +1,8 @@
+import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
+import { startSourceCapture } from "../../../../src/application/matters";
 import { de } from "../../../../src/application/messages";
+import { LocalFileRemoveError, LocalFiles } from "../../../../src/application/notes";
 import { AW, matterId, matterNote } from "../../../support/matters/fixture";
 import { choose, closeAll, openMatters, vault } from "../../../support/matters/screen";
 import type { Memory } from "../../../support/communities/screen";
@@ -35,11 +38,70 @@ const withHistory = async (seed: (notes: Memory) => void = () => undefined) => {
 };
 
 /** Picks `files` in the file input, as the system dialog would. */
-const pickFiles = async (screen: Awaited<ReturnType<typeof withHistory>>, files: File[]) => {
+const selectFiles = (screen: Awaited<ReturnType<typeof withHistory>>, files: File[]) => {
   const input = screen.q("source-files") as HTMLInputElement;
   Object.defineProperty(input, "files", { value: files, configurable: true });
   input.dispatchEvent(new Event("change"));
+};
+const pickFiles = async (screen: Awaited<ReturnType<typeof withHistory>>, files: File[]) => {
+  selectFiles(screen, files);
   await screen.until(() => expect(screen.q("source-mode")).toBeDefined());
+};
+
+const typeSourceText = (screen: Awaited<ReturnType<typeof withHistory>>, value: string) => {
+  const field = screen.q("source-text")?.querySelector("textarea") ?? screen.q("source-text");
+  if (!(field instanceof HTMLTextAreaElement)) throw new Error("Missing source text field.");
+  field.value = value;
+  field.dispatchEvent(new Event("input"));
+};
+
+const startForm = async (subject: string) => {
+  const screen = await withHistory();
+  await screen.click(screen.q("source-add"));
+  await screen.type("source-subject", subject);
+  await screen.type("source-origin", "Mail der Verwaltung");
+  return screen;
+};
+
+const withPartialMove = async () => {
+  const screen = await withHistory();
+  const subject = "Originale der Mail";
+  const first = { name: "beleg.pdf", bytes: new Uint8Array([1]), handle: "first" };
+  const second = { name: "anlage.txt", bytes: new Uint8Array([2]), handle: "second" };
+  const start = startSourceCapture(matterId(5), {
+    input: {
+      subject,
+      kind: "mail",
+      community_id: AW,
+      matter_ids: [matterId(5)],
+      received_on: "2026-11-26",
+      origin: "Mail der Verwaltung",
+      message_ref: "",
+      link: "",
+      files: [],
+    },
+    text: "Zwei Originale",
+    files: [first, second],
+    move: true,
+  });
+  const failure = await screen.runtime.runPromise(
+    LocalFiles.use((local) =>
+      Effect.flip(
+        Effect.provideService(start, LocalFiles, {
+          ...local,
+          remove: (file) =>
+            file.handle === second.handle
+              ? Effect.fail(new LocalFileRemoveError({ cause: new Error("locked") }))
+              : local.remove(file),
+        }),
+      ),
+    ),
+  );
+  expect(failure._tag).toBe("LocalFileRemoveError");
+  const copies = screen.files.paths();
+  expect(copies).toHaveLength(2);
+  await screen.until(() => expect(screen.text("source-title")).toBe(subject));
+  return { screen, first, second, copies };
 };
 
 describe("a matter's sources (PBI-11)", () => {
@@ -86,9 +148,7 @@ describe("a matter's sources (PBI-11)", () => {
     await screen.type("source-subject", "Angebot Beleuchtung");
     await screen.type("source-received_on", "2026-11-20");
     await screen.type("source-origin", "Mail der Verwaltung");
-    const text = screen.q("source-text")?.querySelector("textarea") ?? screen.q("source-text");
-    (text as HTMLTextAreaElement).value = "Anbei das Angebot.";
-    text?.dispatchEvent(new Event("input"));
+    typeSourceText(screen, "Anbei das Angebot.");
     await pickFiles(screen, [
       new File([new Uint8Array([1, 2])], "foto.JPG", { type: "image/jpeg" }),
     ]);
@@ -103,6 +163,153 @@ describe("a matter's sources (PBI-11)", () => {
     await screen.until(() => expect(screen.q("source-image")).toBeDefined());
     expect(screen.text("source-file")).toContain(target);
     expect(screen.files.paths()).toEqual([target]);
+  });
+
+  it("resumes a failed capture after reopening the matter without copying the original twice", async () => {
+    const subject = "Unterbrochene Erfassung";
+    const screen = await startForm(subject);
+    const text = "Die Mail mit dem Beleg.";
+    const original = "anlage.pdf";
+    const target = `${SOURCES}/AW/2026-11-26 Mail ${subject}.pdf`;
+    typeSourceText(screen, text);
+    await pickFiles(screen, [new File([new Uint8Array([1, 2])], original)]);
+
+    screen.notes.setFailWrites(true);
+    await screen.click(screen.q("source-save"));
+    await screen.until(() => expect(screen.q("source-capture-recovery")).toBeDefined());
+    await screen.until(() =>
+      expect(screen.q("source-capture-resume")?.getAttribute("aria-disabled")).toBeNull(),
+    );
+    expect(screen.text("source-capture-recovery")).toContain(subject);
+    expect(screen.text("source-capture-recovery")).toContain(text);
+    expect(screen.text("source-capture-originals")).toContain(original);
+    expect(screen.text("source-capture-copies")).toContain(target);
+    expect(screen.files.paths()).toEqual([target]);
+
+    await screen.click(screen.q("matter-history-toggle"));
+    expect(screen.q("source-capture-recovery")).toBeUndefined();
+    await screen.click(screen.q("matter-history-toggle"));
+    await screen.until(() =>
+      expect(screen.q("source-capture-resume")?.getAttribute("aria-disabled")).toBeNull(),
+    );
+    expect(screen.q("source-add")).toBeUndefined();
+    screen.notes.setFailWrites(false);
+    await screen.click(screen.q("source-capture-resume"));
+    await screen.until(() => expect(screen.q("source-capture-recovery")).toBeUndefined());
+    await screen.until(() =>
+      expect(screen.all("source-title").map((title) => title.textContent.trim())).toEqual([
+        subject,
+      ]),
+    );
+    expect(screen.notes.body(`${SOURCES}/${subject}.md`)).toBe(`${text}\n`);
+    expect(screen.files.paths()).toEqual([target]);
+  });
+
+  it("only discards a pending capture after confirmation and preserves the copied files", async () => {
+    const screen = await startForm("Abgebrochene Erfassung");
+    await pickFiles(screen, [new File([new Uint8Array([5])], "beleg.pdf")]);
+    screen.notes.setFailWrites(true);
+    await screen.click(screen.q("source-save"));
+    await screen.until(() =>
+      expect(screen.q("source-capture-resume")?.getAttribute("aria-disabled")).toBeNull(),
+    );
+    const copies = screen.files.paths();
+    expect(copies).toHaveLength(1);
+    await screen.click(screen.q("source-capture-end"));
+    await screen.until(() => expect(screen.q("source-capture-confirm-end")).toBeDefined());
+    await screen.click(screen.q("source-capture-cancel-end"));
+    expect(screen.q("source-capture-recovery")).toBeDefined();
+    expect(screen.q("source-add")).toBeUndefined();
+    await screen.click(screen.q("source-capture-end"));
+    await screen.click(screen.q("source-capture-confirm-end"));
+    await screen.until(() => expect(screen.q("source-add")).toBeDefined());
+    expect(screen.q("source-capture-recovery")).toBeUndefined();
+    expect(screen.files.paths()).toEqual(copies);
+    expect(screen.all("source-title")).toHaveLength(0);
+  });
+
+  it("ignores an earlier file selection and blocks capture while reading a replacement", async () => {
+    const screen = await startForm("Neu gewählte Datei");
+    await pickFiles(screen, [new File([new Uint8Array([1])], "erste.pdf")]);
+    const slow = new File([], "langsam.jpg");
+    let finishRead: ((bytes: ArrayBuffer) => void) | undefined;
+    Object.defineProperty(slow, "arrayBuffer", {
+      value: () =>
+        new Promise<ArrayBuffer>((resolve) => {
+          finishRead = resolve;
+        }),
+    });
+    selectFiles(screen, [slow]);
+    await screen.click(screen.q("source-save"));
+    expect(screen.q("source-form")).toBeDefined();
+    expect(screen.files.paths()).toEqual([]);
+    expect(screen.q("source-save")?.getAttribute("aria-disabled")).toBe("true");
+
+    await pickFiles(screen, [new File([new Uint8Array([3])], "aktuell.png")]);
+    finishRead?.(new Uint8Array([2]).buffer);
+    const target = `${SOURCES}/AW/2026-11-26 Mail Neu gewählte Datei.png`;
+    await screen.until(() => expect(screen.text("source-targets")).toContain(target));
+    await screen.click(screen.q("source-save"));
+    await screen.until(() => expect(screen.q("source-form")).toBeUndefined());
+    expect(screen.files.paths()).toEqual([target]);
+    expect(screen.files.bytes(target)).toEqual(new Uint8Array([3]));
+  });
+
+  it("keeps the form open after a file read fails and accepts a deliberate replacement", async () => {
+    const screen = await startForm("Wieder lesbare Anlage");
+    const unavailable = new File([], "nicht-lesbar.pdf");
+    Object.defineProperty(unavailable, "arrayBuffer", {
+      value: () => Promise.reject(new Error("Cannot read synthetic file")),
+    });
+    selectFiles(screen, [unavailable]);
+    await screen.until(() =>
+      expect(screen.text("source-form")).toContain(t.form.fileReadError.detail),
+    );
+    await screen.click(screen.q("source-save"));
+    expect(screen.q("source-form")).toBeDefined();
+    expect(screen.files.paths()).toEqual([]);
+    expect(screen.all("source-title")).toHaveLength(0);
+
+    const data = new Uint8Array([0, 7, 255]);
+    await pickFiles(screen, [new File([data], "beleg.pdf")]);
+    const target = `${SOURCES}/AW/2026-11-26 Mail Wieder lesbare Anlage.pdf`;
+    await screen.until(() => expect(screen.text("source-targets")).toContain(target));
+    await screen.click(screen.q("source-save"));
+    await screen.until(() => expect(screen.text("source-title")).toBe("Wieder lesbare Anlage"));
+    expect(screen.files.paths()).toEqual([target]);
+    expect(screen.files.bytes(target)).toEqual(data);
+  });
+
+  it("shows a saved source and retries moving just the remaining original", async () => {
+    const { screen, first, second, copies } = await withPartialMove();
+    expect(screen.text("source-capture-recovery")).toContain(t.recovery.savedTitle);
+    expect(screen.text("source-capture-remaining")).toBe(second.name);
+    expect(screen.q("source-capture-originals")).toBeUndefined();
+    expect(screen.text("source-capture-resume")).toBe(t.recovery.retryMove);
+    expect(screen.localFiles.removed()).toEqual([first.handle]);
+
+    const elsewhere = screen.q("matter-history-toggle");
+    elsewhere?.focus();
+    await screen.click(screen.q("source-capture-resume"));
+    await screen.until(() => expect(screen.q("source-capture-recovery")).toBeUndefined());
+    expect(document.activeElement).toBe(elsewhere);
+    expect(screen.all("source-title")).toHaveLength(1);
+    expect(screen.files.paths()).toEqual(copies);
+    expect(screen.localFiles.removed()).toEqual([first.handle, second.handle]);
+  });
+
+  it("can finish a saved capture while leaving remaining originals outside", async () => {
+    const { screen, first, copies } = await withPartialMove();
+    expect(screen.text("source-capture-end")).toBe(t.recovery.keepOutside);
+    const keep = screen.q("source-capture-end");
+    keep?.focus();
+    await screen.click(keep);
+    await screen.until(() => expect(screen.q("source-add")).toBeDefined());
+    expect(document.activeElement === screen.q("matter-history")?.querySelector("h4")).toBe(true);
+    expect(screen.q("source-capture-recovery")).toBeUndefined();
+    expect(screen.all("source-title")).toHaveLength(1);
+    expect(screen.files.paths()).toEqual(copies);
+    expect(screen.localFiles.removed()).toEqual([first.handle]);
   });
 
   it("refuses a source without its origin and writes nothing", async () => {

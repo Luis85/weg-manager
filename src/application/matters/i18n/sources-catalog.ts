@@ -1,5 +1,6 @@
 import type { SourceFieldIssue, SourceKey, SourceKind } from "../../../domain/matters";
 import type { IssueSentences } from "../../notes";
+import type { SourceCaptureRecoveryError } from "../errors";
 import type { SourceClassificationCatalog } from "./source-classification";
 
 type Text = { readonly title: string; readonly detail: string };
@@ -15,6 +16,22 @@ export const sourceLineIssues = (oneLine: (label: string, max: number) => string
 /** The texts of the sources (PBI-11): the capture dialog and a matter's sources. */
 export type SourcesCatalog = {
   readonly classification: SourceClassificationCatalog;
+  readonly recovery: {
+    readonly title: string;
+    readonly savedTitle: string;
+    readonly saved: string;
+    readonly running: string;
+    readonly waiting: string;
+    readonly originals: string;
+    readonly copies: string;
+    readonly remaining: string;
+    readonly resume: string;
+    readonly retryMove: string;
+    readonly keepOutside: string;
+    readonly discard: string;
+    readonly discardDetail: string;
+    readonly errors: Readonly<Record<SourceCaptureRecoveryError["reason"], Text>>;
+  };
   readonly kinds: Readonly<Record<SourceKind, string>>;
   readonly fields: Readonly<Record<SourceKey, string>>;
   readonly missing: Partial<Readonly<Record<SourceKey, string>>>;
@@ -31,6 +48,8 @@ export type SourcesCatalog = {
     readonly linkHint: string;
     readonly pick: string;
     readonly pickHint: string;
+    readonly picking: string;
+    readonly fileReadError: Text;
     readonly copy: string;
     readonly move: string;
     readonly moveHint: string;

@@ -220,7 +220,7 @@ describe("the outbox bundle preview and clipboard (PBI-18)", () => {
     expect(screen.input("outbox-attachment-copy-choice").value).toBe(ORIGINALS[0]);
     expect(screen.text("outbox-attachment-disclosure")).toContain("Ungeprüft");
     await screen.click(screen.q("outbox-bundle-copy-attachments"));
-    expect(screen.clipboard.writes()).toEqual(["Dach.pdf"]);
+    await screen.until(() => expect(screen.clipboard.writes()).toEqual(["Dach.pdf"]));
   });
 
   it("returns focus to the suggestion and protects a changed preview before closing", async () => {

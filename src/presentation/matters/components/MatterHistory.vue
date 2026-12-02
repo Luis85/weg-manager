@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed, onMounted, shallowRef, useTemplateRef, watch } from "vue";
-import type { Matter } from "../../../application/matters";
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
+import { sourceCapture, sourceCaptureChanges, type Matter } from "../../../application/matters";
 import {
   dispatchList,
   dispatchListChanges,
@@ -47,6 +47,8 @@ const catalog = useMessages().matters;
 const t = catalog.history;
 const sources = catalog.sources;
 const { history, reload, lines, corrected } = useHistoryList(() => props.matter);
+const matterId = props.matter.id ?? "";
+const capture = useStream(sourceCapture(matterId), sourceCaptureChanges(matterId));
 const dispatches = useStream(dispatchList, dispatchListChanges);
 const receipts = computed(() => {
   const { id, values } = props.matter;
@@ -83,10 +85,25 @@ const empty = computed(
     lines.value.length === 0 && receipts.value.length === 0 && escalationHistory.value.length === 0,
 );
 const open = shallowRef<Form | undefined>();
+const historyLoading = computed(() => history.pending.value && lines.value.length === 0);
+const actionsVisible = computed(() => open.value === undefined && props.matter.editable);
+const sourceFormShown = computed(() => open.value === "source" || capture.value !== undefined);
 const reaction = shallowRef<ReactionIntent>();
 const retention = shallowRef<RetentionIntent>();
 const notice = shallowRef<{ text: string; id?: string }>();
 const heading = useTemplateRef<HTMLElement>("heading");
+watch(capture, async (current, previous) => {
+  if (current !== undefined || previous === undefined) return;
+  const fallback = heading.value;
+  if (fallback === null) return;
+  const panel = fallback.parentElement?.querySelector("[data-testid=source-capture-recovery]");
+  const doc = fallback.ownerDocument;
+  if (!panel?.contains(doc.activeElement)) return;
+  await nextTick();
+  // A finished command removes the panel. Keep focus if the user moved it elsewhere meanwhile.
+  if (fallback.isConnected && (doc.activeElement === doc.body || panel.contains(doc.activeElement)))
+    fallback.focus();
+});
 onMounted(() => void reload());
 watch(
   () => props.matter.frontmatter,
@@ -107,9 +124,10 @@ const actions = computed(() => {
     { form: "split", id: "split-start", label: t.split },
     { form: "merge", id: "merge-start", label: t.merge },
   ];
-  return closed()
-    ? all.filter((action) => action.form !== "split" && action.form !== "merge")
-    : all;
+  return all.filter(({ form }) => {
+    if (form === "source") return capture.value === undefined;
+    return !closed() || (form !== "split" && form !== "merge");
+  });
 });
 /** The open form and its props, or `undefined` while none is open. */
 const opened = computed(() => {
@@ -118,15 +136,17 @@ const opened = computed(() => {
     entry: { component: HistoryEntryForm, props: { matter, lines: lines.value, contacts } },
     status: { component: StatusChangeForm, props: { matter, today } },
     due: { component: DueChangeForm, props: { matter } },
-    source: { component: SourceForm, props: { matter, today } },
     split: { component: SplitForm, props: { matter, contacts } },
     merge: { component: MergeForm, props: { matter, matters, numbers } },
   } as const;
-  return open.value === undefined ? undefined : forms[open.value];
+  return open.value === undefined || open.value === "source" ? undefined : forms[open.value];
 });
 const done = () => {
   open.value = undefined;
   void reload();
+};
+const sourceDone = () => {
+  if (open.value === "source") done();
 };
 const recorded = (kind: ReactionKind) => {
   notice.value = {
@@ -147,11 +167,7 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
     data-testid="matter-history"
   >
     <h4 ref="heading" tabindex="-1" class="wm:text-sm wm:font-semibold">{{ t.title }}</h4>
-    <p
-      v-if="history.pending.value && lines.length === 0"
-      role="status"
-      class="wm:text-sm wm:text-muted"
-    >
+    <p v-if="historyLoading" role="status" class="wm:text-sm wm:text-muted">
       {{ t.loading }}
     </p>
     <p v-else-if="empty" class="wm:text-sm wm:text-muted" data-testid="history-empty">
@@ -175,7 +191,7 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
         {{ notice.text }}
       </p>
     </div>
-    <div v-if="open === undefined && matter.editable" class="wm:flex wm:flex-wrap wm:gap-2">
+    <div v-if="actionsVisible" class="wm:flex wm:flex-wrap wm:gap-2">
       <ReactionAction :matter="matter" @open="reaction = $event" />
       <MatterOutputAction :matter-id="matter.id" />
       <UButton
@@ -196,6 +212,14 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
       v-if="opened !== undefined"
       v-bind="opened.props"
       @done="done"
+      @cancel="open = undefined"
+    />
+    <SourceForm
+      v-if="sourceFormShown"
+      :matter="matter"
+      :today="today"
+      :recovery="capture"
+      @done="sourceDone"
       @cancel="open = undefined"
     />
     <ReactionDialog :intent="reaction" :today="today" :fallback="heading" @saved="recorded" />

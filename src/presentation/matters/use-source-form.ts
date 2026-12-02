@@ -1,15 +1,21 @@
 import { useForm } from "@tanstack/vue-form";
-import { computed, shallowRef, watch } from "vue";
+import { computed, onScopeDispose, shallowRef, watch } from "vue";
+import type { AppError } from "../../application/errors";
 import {
   canMove,
-  captureSource,
   describeSourceIssue,
+  endSourceCapture,
   plannedPaths,
+  resumeSourceCapture,
   sourceList,
   sourceListChanges,
+  startSourceCapture,
+  type Capture,
   type Matter,
+  type SourceCaptureProgress,
 } from "../../application/matters";
-import type { PickedFile } from "../../application/notes";
+import type { Note, PickedFile } from "../../application/notes";
+import type { UserMessage } from "../../application/shell";
 import {
   SOURCE_KINDS,
   validateSource,
@@ -31,27 +37,57 @@ type Values = {
   move: boolean;
 };
 type Field = "subject" | "kind" | "received_on" | "origin" | "message_ref" | "link";
+type CaptureAction =
+  { readonly kind: "start"; readonly capture: Capture } | { readonly kind: "resume" | "end" };
 
 /** Reads the files the user picked: name, content and the `File` itself for a move. */
-const readPicked = (files: FileList | null): Promise<PickedFile[]> =>
+const readPicked = (files: FileList | null): Promise<PickedFile[] | undefined> =>
   Promise.all(
     [...(files ?? [])].map(async (file) => ({
       name: file.name,
       bytes: new Uint8Array(await file.arrayBuffer()),
       handle: file,
     })),
-  );
+  ).catch(() => undefined);
 
 /**
  * The capture of a source for `matter` (PBI-11): TanStack Form whose validators call
  * `validateSource`; the picked files, whether they can be moved, and the vault paths they will
  * get, read again whenever subject, kind, day or files change. `done` runs once it is written.
  */
-export const useSourceForm = (matter: () => Matter, today: string, done: () => void) => {
+export const useSourceForm = (
+  matter: () => Matter,
+  today: string,
+  recovery: () => SourceCaptureProgress | undefined,
+  done: () => void,
+) => {
   const catalog = useMessages();
   const t = catalog.matters.sources;
-  const command = useCommand(captureSource);
+  const command = useCommand<[id: string, action: CaptureAction], Note | void, AppError>(
+    (id, action) => {
+      if (action.kind === "start") return startSourceCapture(id, action.capture);
+      return action.kind === "resume" ? resumeSourceCapture(id) : endSourceCapture(id);
+    },
+  );
+  const write = async (action: CaptureAction) => {
+    const id = matter().id;
+    if (id === undefined || command.pending.value) return;
+    whenWritten(done)(await command.run(id, action));
+  };
+  const recover = (kind: "resume" | "end") => {
+    if (recovery()?.running === false) void write({ kind });
+  };
   const files = shallowRef<PickedFile[]>([]);
+  const selecting = shallowRef(false);
+  const fileNotice = shallowRef<UserMessage>();
+  const message = computed(() => fileNotice.value ?? command.message.value);
+  const blocked = computed(
+    () => command.pending.value || selecting.value || fileNotice.value !== undefined,
+  );
+  let selection = 0;
+  onScopeDispose(() => {
+    selection += 1;
+  });
   const movable = useQuery(canMove);
   const targets = useQuery(plannedPaths);
   const input = (values: Values): SourceInput => ({
@@ -77,15 +113,18 @@ export const useSourceForm = (matter: () => Matter, today: string, done: () => v
   };
   const form = useForm({
     defaultValues: defaults,
-    onSubmit: async ({ value }) =>
-      whenWritten(done)(
-        await command.run({
+    onSubmit: async ({ value }) => {
+      if (blocked.value || recovery() !== undefined) return;
+      await write({
+        kind: "start",
+        capture: {
           input: input(value),
           text: value.text,
           files: files.value,
           move: value.move && movable.value.value === true,
-        }),
-      ),
+        },
+      });
+    },
   });
   const filing = form.useSelector((state) => ({
     community_id: matter().values.community_id ?? "",
@@ -99,8 +138,23 @@ export const useSourceForm = (matter: () => Matter, today: string, done: () => v
     { immediate: true },
   );
   const pick = async (list: FileList | null) => {
-    files.value = await readPicked(list);
-    void movable.run(files.value);
+    if (command.pending.value) return;
+    const revision = ++selection;
+    selecting.value = true;
+    fileNotice.value = undefined;
+    files.value = [];
+    form.setFieldValue("move", false);
+    const picked = await readPicked(list);
+    if (revision !== selection) return;
+    if (picked === undefined) {
+      selecting.value = false;
+      fileNotice.value = { severity: "warning", ...t.form.fileReadError };
+      return;
+    }
+    if (picked.length > 0) await movable.run(picked);
+    if (revision !== selection) return;
+    files.value = picked;
+    selecting.value = false;
   };
   const issueOf =
     (key: Field) =>
@@ -113,7 +167,21 @@ export const useSourceForm = (matter: () => Matter, today: string, done: () => v
   const validators = (key: Field) => ({ onSubmit: issueOf(key) });
   const kinds = SOURCE_KINDS.map((kind) => ({ value: kind, label: t.kinds[kind] }));
   const canMoveFiles = computed(() => files.value.length > 0 && movable.value.value === true);
-  return { t, form, command, validators, kinds, files, pick, canMoveFiles, targets };
+  return {
+    t,
+    form,
+    command,
+    validators,
+    kinds,
+    files,
+    pick,
+    canMoveFiles,
+    targets,
+    recover,
+    blocked,
+    selecting,
+    message,
+  };
 };
 
 /** The sources of `matter`, newest first (PBI-11 criterion 6). */

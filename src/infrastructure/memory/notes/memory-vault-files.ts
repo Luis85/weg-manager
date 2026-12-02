@@ -25,7 +25,7 @@ const parentOf = (path: string) => {
  * `seed` puts one there as a person would, `bytes` reads one, `opened` lists what was opened.
  * Its folders are the folders of its files.
  */
-export const memoryVaultFiles = () => {
+export const memoryVaultFiles = (readNote?: (path: string) => Uint8Array | undefined) => {
   const files = new Map<string, Uint8Array>();
   const opened: string[] = [];
   const trash = new Map<string, Uint8Array>();
@@ -58,7 +58,7 @@ export const memoryVaultFiles = () => {
     folderPath: (folder) => Effect.sync(() => vaultFolder(normalizePath(folder), foldersIn)),
     listPaths: Effect.sync(() => [...files.keys()].toSorted()),
     exists: (path) => Effect.sync(() => files.has(normalizePath(path))),
-    read: (path) => Effect.sync(() => files.get(normalizePath(path))?.slice()),
+    read: (path) => Effect.sync(() => files.get(normalizePath(path))?.slice() ?? readNote?.(path)),
     // As Obsidian: the exact path, else the one file whose name the link names.
     resolve: (linkpath) =>
       Effect.sync(() => {

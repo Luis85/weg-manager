@@ -86,3 +86,14 @@ Externe Änderungen schließen ausdrücklich das Schreiben eines freigegebenen A
 
 - Ein Obsidian-E2E prüft den Vorgangsformular-Konflikt bei zwei aufeinanderfolgenden externen Änderungen. Die zweite Änderung löst erneut eine bewusste Auswahl aus. Die danach gespeicherte Notiz bewahrt den zuletzt extern geschriebenen Body und die unbekannten Eigenschaften bytegenau. Das belegt Kriterien 1 und 4 für diesen Schreibpfad.
 - Der Postausgang-E2E wartet auf bedienbare Freigabesteuerungen und auf die Aktivierung der Original- und Plugin-Tabs. Die Wiederholung einer unterbrochenen Quellenerfassung bleibt ein eigenes Inkrement.
+
+## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Eine begonnene Quellenerfassung lässt sich im offenen Dialog oder nach erneutem Öffnen innerhalb derselben Plugin-Sitzung fortsetzen.
+  - Sind Quelle und Kopien gespeichert, zeigt das Plugin die Quelle und benennt die verbliebenen Originale. Die Wiederholung versucht nur, die noch ausstehenden Originale zu verschieben.
+
+- 02.12.2026 · Umsetzung der Wiederaufnahme.
+  - Kriterium 3 ist für begonnene Quellenerfassungen innerhalb einer Plugin-Sitzung umgesetzt. Der erneute Aufruf setzt die gespeicherten Teilschritte fort und legt weder die Quellnotiz noch bereits vorhandene Kopien erneut an. Text und Verweise werden mit der Quellnotiz geschrieben ([[DV-05 - Quelle v1]]).
+  - Bei einem fehlgeschlagenen Verschieben bleibt die Quelle sichtbar. Der Beirat kann verbliebene Originale erneut versuchen zu verschieben oder die Erfassung beenden und die vorhandenen Dateien behalten. Aktueller Dateiinhalt und Zuordnung werden vor einer Entfernung erneut geprüft. Die Sitzung reicht bis zum Entladen des Plugins.
+  - Die Tests prüfen unterbrochene Dateischreibvorgänge, einen geänderten Dateistand, den erneut geöffneten Dialog sowie das Beenden. Ein separater Obsidian-E2E belegt die sichtbare Meldung einer von außen beschädigten Beziehung und das Verschwinden der Meldung nach ihrer externen Korrektur bei unveränderter Vorgangsdatei (Kriterien 2 und 4).

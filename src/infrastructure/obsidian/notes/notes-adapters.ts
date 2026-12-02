@@ -20,5 +20,5 @@ export const notesAdapters = (plugin: Plugin): NotesAdapters => ({
   idGenerator: randomIdGeneratorLayer,
   noteOpener: noteOpenerLayer(plugin.app),
   vaultFiles: vaultFilesLayer(plugin.app),
-  localFiles: localFilesLayer,
+  localFiles: localFilesLayer(plugin.app),
 });

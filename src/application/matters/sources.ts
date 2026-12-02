@@ -20,12 +20,14 @@ import {
   VaultFiles,
   defineRecords,
   recordFolder,
+  sha256,
   type PickedFile,
   type RecordRow,
 } from "../notes";
 import { SettingsService, today } from "../shell";
-import { InvalidSourceError } from "./errors";
+import { InvalidSourceError, SourceCaptureRecoveryError } from "./errors";
 import { matterCommunities } from "./list";
+import { withOriginalRetentionPermit } from "./private-content-decision";
 
 /** An issue of a source field: the codec's, the rules', or a missing community or matter. */
 export type SourceIssue =
@@ -121,17 +123,10 @@ export type Capture = {
   readonly move: boolean;
 };
 
-/** The body of a new source: the text with the note's line breaks, ending in one. */
-const bodyOf = (text: string) => (_body: string, eol: string) =>
-  `${text.trim().replace(/\r?\n/g, eol)}${eol}`;
+type Original = { readonly file: PickedFile; readonly name: string };
 
-/**
- * Captures a source (PBI-11): the rules, then each original copied into the community's sources
- * folder (never over another file), the note with its links and the text, and, for a move, each
- * original outside the vault removed once everything is written. A failed removal is
- * `LocalFileRemoveError`: the source and its copies stay. No mail connector is involved.
- */
-export const captureSource = (capture: Capture) =>
+/** Freezes the validated submission and filing names for this capture's lifetime. */
+export const prepareSourceCapture = (capture: Capture) =>
   Effect.gen(function* () {
     const issues = validateSource(capture.input, { matterCommunities: yield* matterCommunities });
     if (issues.length > 0) return yield* Effect.fail(new InvalidSourceError({ issues }));
@@ -139,22 +134,62 @@ export const captureSource = (capture: Capture) =>
     const filing = capture.input as unknown as Filing;
     const folder = yield* folderOf(filing.community_id);
     const names = filedNames(filing, yield* dayOf(filing), capture.files);
-    const store = yield* VaultFiles;
-    const links: string[] = [];
-    for (const [index, file] of capture.files.entries()) {
-      links.push(fileLink(yield* store.write(folder, names[index] ?? file.name, file.bytes)));
-    }
-    const values = sourceType.parse({ ...draft, files: [...(draft.files ?? []), ...links] });
+    const originals = capture.files.map((file, index): Original => ({
+      file: { ...file, bytes: Uint8Array.from(file.bytes) },
+      name: names[index] ?? file.name,
+    }));
+    return { draft, folder, originals, text: capture.text, move: capture.move };
+  });
+
+export type PreparedSourceCapture = Effect.Success<ReturnType<typeof prepareSourceCapture>>;
+
+/** Creates the note with its text and all original links in one write. */
+export const writeSourceNote = (capture: PreparedSourceCapture, paths: readonly string[]) =>
+  Effect.gen(function* () {
+    const { draft, text } = capture;
+    const values = sourceType.parse({
+      ...draft,
+      files: [...(draft.files ?? []), ...paths.map(fileLink)],
+    });
     if (Result.isFailure(values)) {
       return yield* Effect.die(new Error("validateSource passed values the source type rejects."));
     }
-    const note = yield* sourceRecords.create(values.success);
-    if (capture.text.trim() !== "") {
-      yield* (yield* NoteStore).update(note.path, () => Result.succeed({}), bodyOf(capture.text));
-    }
-    if (capture.move) {
-      const local = yield* LocalFiles;
-      yield* Effect.forEach(capture.files, (file) => local.remove(file), { discard: true });
+    const trimmed = text.trim();
+    const body = trimmed === "" ? undefined : `${trimmed.replace(/\r?\n/g, "\n")}\n`;
+    return yield* sourceRecords.create(values.success, body);
+  });
+
+export const unchangedSourceCopy = (file: PickedFile, path: string) =>
+  Effect.gen(function* () {
+    const bytes = yield* VaultFiles.use((vault) => vault.read(path));
+    if (bytes === undefined || (yield* sha256(bytes)) !== (yield* sha256(file.bytes)))
+      return yield* Effect.fail(new SourceCaptureRecoveryError({ reason: "changed-copy" }));
+  });
+
+export const moveSourceOriginal = (file: PickedFile, path: string) =>
+  Effect.andThen(
+    unchangedSourceCopy(file, path),
+    LocalFiles.use((local) => local.remove(file)),
+  );
+
+/** The one-shot capture used by callers that do not have a matter recovery session. */
+export const captureSource = (capture: Capture) =>
+  Effect.gen(function* () {
+    const plan = yield* prepareSourceCapture(capture);
+    const store = yield* VaultFiles;
+    const copies = yield* Effect.forEach(plan.originals, ({ file, name }) =>
+      Effect.map(store.write(plan.folder, name, file.bytes), (path) => ({ file, path })),
+    );
+    const note = yield* writeSourceNote(
+      plan,
+      copies.map(({ path }) => path),
+    );
+    if (plan.move) {
+      yield* Effect.forEach(
+        copies,
+        ({ path, file }) => withOriginalRetentionPermit(moveSourceOriginal(file, path)),
+        { discard: true },
+      );
     }
     return note;
   });

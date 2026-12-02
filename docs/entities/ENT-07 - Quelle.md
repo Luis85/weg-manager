@@ -49,6 +49,8 @@ Belegt Vorgänge, Verlaufseinträge, Termine, Empfehlungen und Bewertungen. Kann
 - Ein dokumentierter Beschlussnachweis bleibt von einer Empfehlung oder einem Beschlussentwurf unterscheidbar ([[DF-15 - Entscheidungskarte und Beschluss]]).
 - Die Nachrichtenreferenz bindet an keinen Dienst. Das Plugin liest kein Postfach von sich aus.
 
+Eine unterbrochene Quellenerfassung wird innerhalb der Plugin-Sitzung mit bereits angelegter Quelle und zugehörigen Kopien fortgesetzt. Noch ausstehende Verschiebungen verändern die bereits gespeicherte Quellnotiz nicht ([[PBI-31 - Konflikte ohne Datenverlust klären]], [[DV-05 - Quelle v1]]).
+
 ## Datenschutz
 
 [[PBI-27 - Unnötige private Inhalte entfernen]] hält die bewusste Aufbewahrungsentscheidung für ausgewählten Quelltext oder ein Original an der Quelle fest. Der Vermerk enthält eine Grundkategorie und den Zeitpunkt. Die Quellennotiz behält ihre Kennung ([[DV-05 - Quelle v1]]).

@@ -22,6 +22,14 @@ export {
   type RetentionDecision,
 } from "./private-content-decision";
 export { decideOriginalRemoval, previewOriginalRemoval } from "./private-original-removal";
+export {
+  endSourceCapture,
+  resumeSourceCapture,
+  sourceCapture,
+  sourceCaptureChanges,
+  startSourceCapture,
+  type SourceCaptureProgress,
+} from "./source-capture";
 export { applyTextRemoval, readTextRemoval, type TextRemovalTarget } from "./private-text-removal";
 export {
   classifySourceContent,
@@ -58,5 +66,6 @@ export {
   sourceList,
   sourceListChanges,
   sourceText,
+  type Capture,
   type Source,
 } from "./sources";

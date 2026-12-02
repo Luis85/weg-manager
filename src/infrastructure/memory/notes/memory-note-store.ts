@@ -17,6 +17,7 @@ import {
   copyFrontmatter,
   createNote,
   frontmatterOfBytes,
+  newNoteText,
   pathsInFolder,
   recordNotes,
   planRename,
@@ -249,6 +250,7 @@ export const memoryNoteStore = (parseYaml?: (text: string) => unknown) => {
         opened.push(found.path);
       }),
   });
+  const encoder = new TextEncoder();
 
   return {
     layer,
@@ -273,6 +275,13 @@ export const memoryNoteStore = (parseYaml?: (text: string) => unknown) => {
       if (notes.delete(path)) publish(AppEvent.FileDeleted(file(path)));
     },
     body: (path: string): string | undefined => notes.get(path)?.body,
+    /** Raw Markdown for the in-memory file port, from the same note the store wrote. */
+    bytes: (path: string): Uint8Array | undefined => {
+      const note = notes.get(normalizePath(path));
+      return note === undefined
+        ? undefined
+        : encoder.encode(newNoteText(note.frontmatter ?? {}, note.body));
+    },
     isFolder: (path: string): boolean => folders.has(path),
     setFailReads: (fail: boolean): void => {
       failReads = fail;

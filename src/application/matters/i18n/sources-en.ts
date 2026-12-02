@@ -7,6 +7,42 @@ const oneLine = (label: string, max: number) =>
 /** English, sentence case: first the cause, then the action. */
 export const sourcesEn: SourcesCatalog = {
   classification: classificationEn,
+  recovery: {
+    title: "Interrupted source capture",
+    savedTitle: "Source saved",
+    saved: "The source note and its copies are in the vault.",
+    running: "Source capture is in progress.",
+    waiting: "You can resume with these details during this plugin session.",
+    originals: "Selected originals",
+    copies: "Already in the vault",
+    remaining: "Originals still outside the vault",
+    resume: "Resume capture",
+    retryMove: "Move remaining originals",
+    keepOutside: "Keep originals outside the vault",
+    discard: "Discard capture",
+    discardDetail:
+      "The capture progress will be discarded. Files already copied stay in the vault.",
+    errors: {
+      pending: {
+        title: "Source capture already started",
+        detail: "This matter has a capture in progress. Resume it from where it stopped.",
+      },
+      missing: {
+        title: "Capture progress missing",
+        detail: "This matter has no interrupted capture. Check the matter's sources.",
+      },
+      "changed-copy": {
+        title: "Source note or vault copy changed",
+        detail:
+          "The saved source, a file link or a copy is missing or has changed. Check the files in Obsidian.",
+      },
+      scope: {
+        title: "Source capture paused",
+        detail:
+          "The matter and community no longer match the original capture. Check the matter in Obsidian.",
+      },
+    },
+  },
   kinds: {
     mail: "Mail",
     letter: "Letter",
@@ -52,6 +88,11 @@ export const sourcesEn: SourcesCatalog = {
     linkHint: "A web address or a path in the vault.",
     pick: "Original files",
     pickHint: "You can pick several files, also from outside the vault.",
+    picking: "Checking the original files.",
+    fileReadError: {
+      title: "Could not read all selected files",
+      detail: "At least one file could not be read. Select the originals again.",
+    },
     copy: "Copy into the sources folder",
     move: "Move into the sources folder",
     moveHint: "The original outside is removed once the copy is in the vault.",

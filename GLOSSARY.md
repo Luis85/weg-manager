@@ -160,6 +160,9 @@ _Avoid_: backlog, inbox
 One capture of a mail, letter, portal message, conversation, meeting or document, with its origin, for one community and the matters it backs: a note of its own whose body is the message text and which refers to its originals.
 _Avoid_: attachment, evidence, document (a document is one original file)
 
+**Source capture** (German: Quellenerfassung):
+A submitted source with its selected originals. The plugin can resume the same capture within one session from the files and note it already saved.
+
 **Original** (German: Original, Originaldatei):
 A file a source refers to, filed unchanged in the community's sources folder; a new version never overwrites an earlier one.
 _Avoid_: attachment, upload

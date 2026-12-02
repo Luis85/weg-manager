@@ -17,6 +17,7 @@ import {
 import { VaultReadError } from "../../../application/shell";
 import { originalBacklinks } from "./original-backlinks";
 import { openInTab, vaultTree } from "./vault-tree";
+import { workspaceRestoreFiles } from "./workspace-restore-files";
 
 const readBinary = (app: App, file: TFile) =>
   Effect.tryPromise({
@@ -57,6 +58,7 @@ export const vaultFilesLayer = (app: App): Layer.Layer<VaultFiles> => {
   const fileAt = (path: string) => active(vault.getFileByPath(normalizePath(path)));
 
   return Layer.succeed(VaultFiles)({
+    ...workspaceRestoreFiles(vault),
     folderPath: (folder) =>
       Effect.try({
         try: () => vaultFolder(normalizePath(folder), foldersIn),

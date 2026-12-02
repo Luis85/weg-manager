@@ -90,6 +90,22 @@ export class WorkspaceBackupChangedError extends Schema.TaggedError<WorkspaceBac
   "WorkspaceBackupChangedError",
   {},
 ) {}
+
+const RestoreReason = Schema.Literals([
+  "archive",
+  "root",
+  "destination",
+  "changed",
+  "unconfirmed",
+  "interrupted",
+]);
+export type WorkspaceRestoreReason = typeof RestoreReason.Type;
+
+export class WorkspaceRestoreError extends Schema.TaggedError<WorkspaceRestoreError>()(
+  "WorkspaceRestoreError",
+  { reason: RestoreReason },
+) {}
+
 /** Every expected failure of the notes module. Each member needs a text in `describeNotesError`. */
 export type NotesError =
   | NoteNotFoundError
@@ -105,7 +121,8 @@ export type NotesError =
   | LocalFileRemoveError
   | InvalidArchiveError
   | WorkspaceBackupEmptyError
-  | WorkspaceBackupChangedError;
+  | WorkspaceBackupChangedError
+  | WorkspaceRestoreError;
 
 /** One key per member of `NotesError`; typecheck fails while one is missing or extra. */
 export const NOTES_ERROR_TAG_KEYS = {
@@ -123,4 +140,5 @@ export const NOTES_ERROR_TAG_KEYS = {
   InvalidArchiveError: true,
   WorkspaceBackupEmptyError: true,
   WorkspaceBackupChangedError: true,
+  WorkspaceRestoreError: true,
 } satisfies Record<NotesError["_tag"], true>;

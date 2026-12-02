@@ -64,5 +64,11 @@ export {
 } from "./notes";
 export { parseRecordId, recordId } from "./record-id";
 export { markMissingReferences } from "./references";
+export {
+  hasRestoreAlias,
+  hasSafeRestoreLayout,
+  isSafeRestorePath,
+  restorePathPrefixes,
+} from "./restore-paths";
 export { RECORD_SCHEMA_PREFIX, parseSchemaMarker } from "./schema-marker";
 export { FieldConflict, WriteRefusal, type MergeFailure } from "./write";

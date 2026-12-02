@@ -3,7 +3,7 @@ import type { NotesError } from "./errors";
 import type { NotesCatalog } from "./i18n/catalog";
 
 /** The errors whose message has a detail per issue or reason, worded below. */
-type DetailedTag = "InvalidNoteNameError" | "NoteWriteRefusedError";
+type DetailedTag = "InvalidNoteNameError" | "NoteWriteRefusedError" | "WorkspaceRestoreError";
 
 /** The texts of the catalog that are one title and one detail. */
 type PlainText = {
@@ -54,6 +54,13 @@ export const describeNotesError = (error: NotesError, messages: NotesCatalog): U
       severity: "warning",
       title: errors.writeRefused.title,
       detail: errors.writeRefused.detail[error.reason],
+    };
+  }
+  if (error._tag === "WorkspaceRestoreError") {
+    return {
+      severity: error.reason === "interrupted" ? "error" : "warning",
+      title: errors.workspaceRestore.title,
+      detail: errors.workspaceRestore.detail[error.reason],
     };
   }
   const { text, severity, retry } = PLAIN[error._tag];

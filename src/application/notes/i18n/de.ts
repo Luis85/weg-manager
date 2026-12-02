@@ -13,6 +13,21 @@ export const notesDe: NotesCatalog = {
       detail:
         "Die Dateiauswahl oder ein Originalverweis hat sich geändert. Prüfe eine neue Vorschau.",
     },
+    workspaceRestore: {
+      title: "Wiederherstellung nicht möglich",
+      detail: {
+        archive:
+          "Die Sicherung lässt sich nicht prüfen. Wähle eine lesbare ZIP-Sicherung von WEG Manager.",
+        root: "Der Arbeitsordner im Ziel-Vault passt nicht zur Sicherung. Verwende einen Vault mit demselben konfigurierten Arbeitsordner.",
+        destination:
+          "Der Ziel-Vault enthält Dateien oder Ordner, die mit dieser Wiederherstellung kollidieren. Öffne einen leeren Vault oder wähle die Sicherung einer bereits begonnenen Wiederherstellung.",
+        changed: "Der Zielbestand hat sich seit der Vorschau geändert. Prüfe die Sicherung erneut.",
+        unconfirmed:
+          "Du hast die Vorschau noch nicht bestätigt. Prüfe die Sicherung und bestätige die Wiederherstellung.",
+        interrupted:
+          "Die Wiederherstellung wurde unterbrochen. Prüfe dieselbe ZIP-Sicherung erneut, bevor du mit den fehlenden Dateien fortfährst.",
+      },
+    },
     invalidArchive: {
       title: "ZIP konnte nicht erstellt werden",
       detail:
@@ -131,6 +146,30 @@ export const notesDe: NotesCatalog = {
     save: "Sicherung speichern",
     saveIncomplete: "Sicherung ohne fehlende Originale speichern",
     saved: "Sicherung gespeichert",
+  },
+  restore: {
+    title: "Sicherung wiederherstellen",
+    chooseFile: "ZIP-Sicherung auswählen",
+    targetHint:
+      "Wähle die ZIP-Datei von außerhalb des Ziel-Vaults. Verwende einen leeren Vault mit demselben Arbeitsordner oder setze dieselbe unterbrochene Wiederherstellung fort. WEG Manager ergänzt fehlende Dateien an ihren ursprünglichen Pfaden.",
+    preview: "Sicherung prüfen",
+    reading: "Sicherung wird geprüft …",
+    applying: "Dateien werden wiederhergestellt …",
+    root: "Arbeitsordner",
+    createdOn: "Gesichert am",
+    total: "Dateien in der Sicherung",
+    present: "Bereits vorhanden",
+    pending: "Wiederherzustellen",
+    missing: "Fehlende Originale in der Sicherung",
+    confirm:
+      "Ich habe die Vorschau geprüft und möchte die Dateien an ihren ursprünglichen Pfaden wiederherstellen.",
+    confirmIncomplete:
+      "Ich möchte die verfügbaren Dateien trotz der angezeigten fehlenden Originale wiederherstellen.",
+    apply: "Wiederherstellen",
+    done: (count) =>
+      count === 0
+        ? "Alle Dateien der Sicherung sind vorhanden."
+        : `${count} ${count === 1 ? "Datei" : "Dateien"} wiederhergestellt.`,
   },
   dataIssues: {
     title: "Datenprobleme",

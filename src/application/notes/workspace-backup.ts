@@ -1,7 +1,11 @@
 import { Effect, Equal } from "effect";
-import { isRecordFrontmatter } from "../../domain/notes";
+import { hasSafeRestoreLayout, isRecordFrontmatter, isSafeRestorePath } from "../../domain/notes";
 import { today } from "../shell";
-import { WorkspaceBackupChangedError, WorkspaceBackupEmptyError } from "./errors";
+import {
+  InvalidArchiveError,
+  WorkspaceBackupChangedError,
+  WorkspaceBackupEmptyError,
+} from "./errors";
 import { NoteStore, VaultFiles } from "./ports";
 import { sha256 } from "./sha256";
 import {
@@ -46,6 +50,8 @@ export const saveWorkspaceBackup = (preview: WorkspaceBackupPreview) =>
     const before = yield* assertScope(preview);
     const { root, files, missing } = before.preview;
     if (files.length === 0) return yield* Effect.fail(new WorkspaceBackupEmptyError());
+    if (!isSafeRestorePath(root) || !hasSafeRestoreLayout(files))
+      return yield* Effect.fail(new InvalidArchiveError());
     const day = yield* today;
     const captures = yield* Effect.forEach(files, captureFile, { concurrency: 4 });
     const after = yield* assertScope(preview);

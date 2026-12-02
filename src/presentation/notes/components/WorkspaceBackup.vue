@@ -4,6 +4,7 @@ import { computed, shallowRef } from "vue";
 import { readWorkspaceBackup, saveWorkspaceBackup } from "../../../application/notes";
 import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
 import WorkspaceBackupContents from "./WorkspaceBackupContents.vue";
+import WorkspaceRestore from "./WorkspaceRestore.vue";
 
 const t = useMessages().notes.backup;
 const preview = useQuery(() => readWorkspaceBackup);
@@ -80,5 +81,6 @@ const create = async () => {
     <p v-if="saved" role="status" class="wm:text-sm" data-testid="workspace-backup-saved">
       {{ t.saved }} <span class="wm:font-mono wm:wrap-anywhere">{{ saved }}</span>
     </p>
+    <WorkspaceRestore />
   </div>
 </template>

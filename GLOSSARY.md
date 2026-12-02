@@ -362,6 +362,9 @@ _Avoid_: walking skeleton, demo, prototype
 **Workspace backup** (German: Arbeitsbereichssicherung):
 A local ZIP of the raw files in the workspace, including managed records and their linked originals.
 
+**Workspace restore** (German: Arbeitsbereich wiederherstellen):
+The confirmed restoration of a verified workspace backup into a fresh vault. Restored files keep their original vault paths and bytes. A repeated restore can continue from byte-identical files already present.
+
 ## Not yet named
 
 The domain model follows the WCS data dictionary (K-20); its German terms and fields are in `docs/entities/00 - Fachliches Domänenmodell.md`. Verlaufseintrag, Eskalation, Entscheidungskarte, Übergabe, Prüfvermerk, Person und Rolle, Thema, Termin and the other entities in `docs/entities/` get their English term here when their slice is planned. The keys in the entity notes are proposals until then. Host and vault events keep the name event; they are not the domain's Verlaufseintrag.

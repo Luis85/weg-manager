@@ -54,6 +54,21 @@ const fixture = () => {
 };
 
 describe("workspace backup", () => {
+  it("refuses a selection that cannot be restored at distinct portable paths", async () => {
+    const { layer, files } = fixture();
+    files.seed(`${ROOT}/Fotos/A.md`);
+    files.seed(`${ROOT}/fotos/B.md`);
+    const before = files.paths();
+    await expect(
+      Effect.runPromise(
+        Effect.flip(Effect.flatMap(readWorkspaceBackup, saveWorkspaceBackup)).pipe(
+          Effect.provide(layer),
+        ),
+      ),
+    ).resolves.toMatchObject({ _tag: "InvalidArchiveError" });
+    expect(files.paths()).toEqual(before);
+  });
+
   it("previews workspace bytes, moved records and exact references, without writing", async () => {
     const { layer, files } = fixture();
     const before = files.paths();

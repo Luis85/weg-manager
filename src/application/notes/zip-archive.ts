@@ -5,7 +5,7 @@ import { InvalidArchiveError } from "./errors";
 
 type Entry = { readonly path: string; readonly bytes: Uint8Array };
 
-const MAX_ZIP_SIZE = 0xffffffff;
+export const MAX_CLASSIC_ZIP_SIZE = 0xffffffff;
 const MAX_ENTRIES = 0xffff;
 const encoder = new TextEncoder();
 const deviceName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
@@ -49,7 +49,7 @@ const fitsClassicZip = (entries: readonly Entry[]): boolean => {
     const nameSize = encoder.encode(path).length;
     if (nameSize > MAX_ENTRIES) return false;
     length += bytes.length + 76 + 2 * nameSize;
-    if (length >= MAX_ZIP_SIZE) return false;
+    if (length >= MAX_CLASSIC_ZIP_SIZE) return false;
   }
   return true;
 };

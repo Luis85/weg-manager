@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, type Layer } from "effect";
+import { posix } from "node:path";
 import { vi } from "vitest";
 import { NoteNotFoundError, VaultFiles, sha256 } from "../../../../src/application/notes";
 import { formatOutput } from "../../../../src/domain/outbox";
@@ -116,11 +117,165 @@ const vaultFilesContract = (name: string, make: () => Fixture) => {
         assert.instanceOf(error, NoteNotFoundError);
       }).pipe(Effect.provide(fixture.layer));
     });
+
+    it.effect("restores exact nested paths and bytes without replacing or suffixing a file", () => {
+      const fixture = make();
+      return Effect.gen(function* () {
+        const files = yield* VaultFiles;
+        const path = "WEG Manager/Quellen/Foto (2).png";
+        const view = Buffer.from([8, ...BYTES, 9]).subarray(1, -1);
+        assert.strictEqual(yield* files.restoreTarget(path), "missing");
+        yield* files.restoreFile(path, view);
+        view.fill(0);
+        assert.strictEqual(yield* files.restoreTarget(path), "file");
+        const collision = yield* Effect.flip(files.restoreFile(path, Uint8Array.of(7)));
+        assert.strictEqual(collision._tag, "NotePathTakenError");
+        assert.deepEqual(yield* files.read(path), BYTES);
+        assert.deepEqual(yield* files.listPaths, [path]);
+        assert.isTrue(yield* files.hasOnlyRestorePaths(new Set([path])));
+        assert.isFalse(yield* files.hasOnlyRestorePaths(new Set()));
+      }).pipe(Effect.provide(fixture.layer));
+    });
+
+    it.effect("blocks hidden, escaping, folded and incompatible restore paths", () => {
+      const fixture = make();
+      return Effect.gen(function* () {
+        yield* Effect.promise(() => fixture.seed("Hof/Süden/Anlage.pdf"));
+        const files = yield* VaultFiles;
+        const blocked = [
+          "Hof/Süden",
+          "Hof/Süden/Anlage.pdf/Kind",
+          "hof/Süden/Neu.pdf",
+          "Hof/Su\u0308den/Neu.pdf",
+          "Hof/Süden/anlage.pdf",
+          "Hof/../Ausserhalb.md",
+          "Hof/.intern/Notiz.md",
+          "Hof\\Gemischt.md",
+          ".obsidian/app.json",
+        ];
+        const states = yield* Effect.forEach(blocked, (path) => files.restoreTarget(path));
+        assert.deepEqual(
+          states,
+          blocked.map(() => "blocked"),
+        );
+        const failure = yield* Effect.flip(files.restoreFile("hof/Süden/Neu.pdf", BYTES));
+        assert.strictEqual(failure._tag, "NotePathTakenError");
+        assert.deepEqual(yield* files.listPaths, ["Hof/Süden/Anlage.pdf"]);
+      }).pipe(Effect.provide(fixture.layer));
+    });
   });
 };
 
 vaultFilesContract("in memory", inMemory);
 vaultFilesContract("Obsidian (double)", onDouble);
+
+const stat = (type: "file" | "folder") => ({ type, ctime: 0, mtime: 0, size: 0 });
+
+describe("Obsidian exact restore paths", () => {
+  it.effect("checks custom configuration and unindexed file and folder ancestors", () => {
+    const app = new App();
+    const liveNames = { files: ["Besetzt.pdf", "Wurzel"], folders: ["Noch nicht geladen"] };
+    Object.assign(app.vault, { configDir: "Obsidian Daten" });
+    Object.assign(app.vault.adapter, {
+      list: () => Promise.resolve(liveNames),
+      stat: (path: string) => {
+        if (liveNames.files.includes(path)) return Promise.resolve(stat("file"));
+        if (liveNames.folders.includes(path)) return Promise.resolve(stat("folder"));
+        return Promise.resolve(null);
+      },
+    });
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      const paths = [
+        "Obsidian Daten/app.json",
+        "OBSIdIAN DATEN/app.json",
+        "besetzt.pdf",
+        "Besetzt.pdf",
+        "Wurzel/Kind.md",
+        "Noch nicht geladen/Neu.md",
+      ];
+      assert.deepEqual(
+        yield* Effect.forEach(paths, (path) => files.restoreTarget(path)),
+        paths.map(() => "blocked"),
+      );
+      assert.strictEqual(yield* files.restoreTarget("Neu.md"), "missing");
+      assert.isFalse(yield* files.hasOnlyRestorePaths(new Set(["Neu.md"])));
+      const failure = yield* Effect.flip(files.restoreFile("Besetzt.pdf", BYTES));
+      assert.strictEqual(failure._tag, "NotePathTakenError");
+      assert.sameMembers(
+        app.vault.getFiles().map(({ path }) => path),
+        [],
+      );
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+
+  it.effect("walks live folders and skips the configuration and local trash", () => {
+    const app = new App();
+    Object.assign(app.vault, { configDir: "Obsidian Daten" });
+    const list = vi.spyOn(app.vault.adapter, "list").mockImplementation((path) => {
+      if (path === "")
+        return Promise.resolve({ files: [], folders: ["Obsidian Daten", ".trash", "Neu"] });
+      if (path === "Neu") return Promise.resolve({ files: ["Neu/Besetzt.md"], folders: [] });
+      return Promise.reject(new Error("Unexpected folder traversal."));
+    });
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      assert.isTrue(yield* files.hasOnlyRestorePaths(new Set(["Neu/Besetzt.md"])));
+      assert.isFalse(yield* files.hasOnlyRestorePaths(new Set(["Neu/Fehlt.md"])));
+      assert.deepEqual(list.mock.calls, [[""], ["Neu"], [""], ["Neu"]]);
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+
+  it.effect("refuses an indexed file or ancestor that desktop lstat reports as a link", () => {
+    const app = new App();
+    const base = "/example-vault";
+    const linked = [base + "/Verweis", base + "/Verweis.pdf"];
+    const lstat = vi.fn<(path: string) => Promise<object>>((path) =>
+      Promise.resolve({
+        isDirectory: () => path === base || path === linked[0],
+        isFile: () => path === linked[1],
+        isSymbolicLink: () => linked.includes(path),
+      }),
+    );
+    Object.assign(app.vault.adapter, { getBasePath: () => base });
+    return Effect.gen(function* () {
+      vi.stubGlobal("window", {
+        require: (module: string) => (module === "fs" ? { promises: { lstat } } : posix),
+      });
+      try {
+        yield* Effect.promise(() => app.vault.createFolder("Verweis"));
+        app.vault.seedFile("Verweis.pdf", "andere Datei");
+        const files = yield* VaultFiles;
+        assert.strictEqual(yield* files.restoreTarget("Verweis/Neu.md"), "blocked");
+        assert.strictEqual(yield* files.restoreTarget("Verweis.pdf"), "blocked");
+        assert.isFalse(yield* files.hasOnlyRestorePaths(new Set(["Verweis.pdf"])));
+        const failure = yield* Effect.flip(files.restoreFile("Verweis/Neu.md", BYTES));
+        assert.strictEqual(failure._tag, "NotePathTakenError");
+        assert.includeDeepMembers(lstat.mock.calls, [[base], ...linked.map((path) => [path])]);
+        assert.deepEqual(yield* files.listPaths, ["Verweis.pdf"]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+
+  it.effect("reports a file that appears at the final create as occupied", () => {
+    const app = new App();
+    const create = app.vault.createBinary.bind(app.vault);
+    vi.spyOn(app.vault, "createBinary").mockImplementationOnce((path, bytes) => {
+      app.vault.seedFile(path, "Fremde Datei");
+      return create(path, bytes);
+    });
+    return Effect.gen(function* () {
+      const files = yield* VaultFiles;
+      const path = "Neu.md";
+      assert.strictEqual(yield* files.restoreTarget(path), "missing");
+      const failure = yield* Effect.flip(files.restoreFile(path, BYTES));
+      assert.strictEqual(failure._tag, "NotePathTakenError");
+      assert.strictEqual(new TextDecoder().decode(yield* files.read(path)), "Fremde Datei");
+    }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
+  });
+});
 
 describe("Obsidian original removal", () => {
   it.effect("keeps output literals separate from managed attachments and real body links", () => {

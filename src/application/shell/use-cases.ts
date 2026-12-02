@@ -11,11 +11,15 @@ import { describeShellError } from "./user-messages";
 export const setLogLevel = (logLevel: LogLevel) =>
   SettingsService.use((settings) => settings.update({ logLevel }));
 
+/** Copies the same report that the user reviewed in local help. */
+export const copyDiagnosticsText = (report: string) =>
+  Clipboard.use((clipboard) => clipboard.write(report));
+
 export const copyDiagnostics = Effect.gen(function* () {
   const notifier = yield* Notifier;
   const { shell: messages } = yield* Messages;
   const report = yield* buildDiagnostics;
-  yield* (yield* Clipboard).write(report).pipe(
+  yield* copyDiagnosticsText(report).pipe(
     Effect.andThen(
       notifier.notify({ severity: "info", ...messages.diagnosticsCopied, link: ISSUES_URL }),
     ),

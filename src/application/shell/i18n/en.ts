@@ -3,6 +3,19 @@ import { PRODUCT_NAME, type ShellCatalog } from "./catalog";
 /** English, sentence case as in Obsidian: first the cause, then the action. */
 export const shellEn: ShellCatalog = {
   language: "en",
+  weekHints: {
+    dismiss: "Got it",
+    dismissAll: "Hide weekly hints",
+    steps: {
+      intake: "Review new submissions and link each source to an existing or new matter.",
+      "follow-up":
+        "Check promises that are due and review their sources. Record the next step in the matter.",
+      decisions:
+        "Review the options and sources before deciding. Once confirmed, you can prepare the follow-up work.",
+      send: "Review the language versions and attachments. Send outside the plugin, then record what was sent.",
+      handoff: "Record up to three priorities for next week. They appear in the overview.",
+    },
+  },
   issues: {
     "file.invalid": () => "The settings file contains no valid settings.",
     "schema.newer": ({ version }) =>
@@ -59,6 +72,51 @@ export const shellEn: ShellCatalog = {
     title: "Diagnostics copied",
     detail:
       "Attach the report to your issue on the plugin's GitHub page. It contains no content of your notes.",
+  },
+  help: {
+    title: "Help",
+    weeklyWork: {
+      title: "Your first week",
+      steps: [
+        "Add a community in Settings. Create your first matter with an expected outcome in Matters and attach a source to it.",
+        "Open Week. Review deadlines, your to-dos and outstanding promises. Open the decision cards, check the sources and confirm your decisions and follow-up work.",
+        "Review prepared messages in the Outbox. In the handover, record up to three priorities for next week.",
+      ],
+    },
+    send: {
+      title: "Send messages in your email app",
+      detail:
+        "Review recipients, language versions and approved attachments in the Outbox. Send the message in your email app, then record the actual dispatch in the Outbox.",
+    },
+    gaps: {
+      title: "Resolve data gaps",
+      detail:
+        "Check the affected matter if a reference or original is missing. Data issues lists notes the plugin cannot read or match to a record type.",
+      open: "Open data issues",
+    },
+    backup: {
+      title: "Back up and restore",
+      detail:
+        "Check which files and originals are included in the ZIP and which are missing in Backup. Keep the ZIP outside your working vault.",
+      restore:
+        "Restore in an empty vault with the same workspace folder. Select the ZIP, review the preview and confirm the restore.",
+      open: "Open backup",
+    },
+    hints: {
+      title: "Weekly work hints",
+      detail: "Show dismissed weekly work hints again on this device.",
+      reset: "Show hints again",
+      restored: "Hints are shown again.",
+    },
+    diagnostics: {
+      title: "Diagnostics",
+      detail:
+        "The report contains technical details and sanitised log entries. Review it before copying.",
+      preview: "Show diagnostic report",
+      previewLabel: "Diagnostic report preview",
+      copy: "Copy reviewed report",
+      copied: "Diagnostic report copied.",
+    },
   },
   actions: {
     retry: "Try again",

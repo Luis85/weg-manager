@@ -2,6 +2,7 @@
 // composition files import only this.
 export type { CommandAction, PluginCommand } from "./commands";
 export { reportDefect, reportUnexpected } from "./defects";
+export { buildDiagnostics } from "./diagnostics";
 export {
   ClipboardError,
   ReadOnlySettingsError,
@@ -30,6 +31,7 @@ export {
 export { shellModule } from "./module";
 export { historyAt, stepBack, stepForward, visit, type RouteHistory } from "./history";
 export {
+  HELP_SECTION,
   SETTINGS,
   routesOf,
   settingsRoute,
@@ -38,9 +40,23 @@ export {
   type SettingsRoute,
 } from "./routes";
 export type { ShellServices } from "./services";
+export {
+  hiddenWeekHints,
+  hiddenWeekHintsChanges,
+  hideAllWeekHints,
+  hideWeekHint,
+  resetWeekHints,
+  type WeekHintStep,
+} from "./week-hints";
 export { SettingsService, SettingsServiceLive, type SettingsStatus } from "./settings-service";
 export { Today, makeToday, today, todayChanges } from "./today";
-export { copyDiagnostics, setLogLevel, setWeekSettings, type WeekSettingKey } from "./use-cases";
+export {
+  copyDiagnostics,
+  copyDiagnosticsText,
+  setLogLevel,
+  setWeekSettings,
+  type WeekSettingKey,
+} from "./use-cases";
 export {
   describeDefect,
   describeShellError,

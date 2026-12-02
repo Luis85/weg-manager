@@ -15,7 +15,7 @@ describe("appRoutes", () => {
   });
 
   it("has one settings section per module that contributes one, in the frame's order", () => {
-    expect(SETTINGS_SECTIONS).toEqual(["communities", "data-issues", "backup"]);
+    expect(SETTINGS_SECTIONS).toEqual(["communities", "data-issues", "backup", "help"]);
   });
 
   it("decodes each settings section, as a stored view state holds it", () => {

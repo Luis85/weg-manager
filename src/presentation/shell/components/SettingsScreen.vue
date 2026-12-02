@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed } from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { SETTINGS } from "../../../application/shell";
 import { useRouting } from "../navigation";
 import { useMessages } from "../runtime/use-runtime";
@@ -20,12 +20,22 @@ const routing = useRouting();
 const current = computed(() => (routing.route.value as { readonly section?: unknown }).section);
 const shown = computed(() => routing.sections.find((section) => section.id === current.value));
 const open = (id: string) => routing.navigate({ name: SETTINGS, section: id } as never);
+const navigation = useTemplateRef<HTMLElement>("navigation");
+const content = useTemplateRef<HTMLElement>("content");
+
+// An action within the outgoing section loses its element when the section remounts.
+watch(current, () => {
+  const section = content.value;
+  if (section === null || !section.contains(section.ownerDocument.activeElement)) return;
+  void nextTick(() => navigation.value?.querySelector<HTMLElement>("[aria-current=page]")?.focus());
+});
 </script>
 
 <template>
   <div class="wm:m-3 wm:flex wm:flex-col wm:gap-4" data-testid="settings-screen">
     <nav
       v-if="routing.sections.length > 1"
+      ref="navigation"
       :aria-label="catalog.shell.frame.settingsSections"
       class="wm:border-b wm:border-default wm:pb-2"
       data-testid="settings-sections"
@@ -50,7 +60,9 @@ const open = (id: string) => routing.navigate({ name: SETTINGS, section: id } as
         </li>
       </ul>
     </nav>
-    <component :is="shown.component" v-if="shown" :key="shown.id" />
-    <NotFoundState v-else />
+    <div ref="content">
+      <component :is="shown.component" v-if="shown" :key="shown.id" />
+      <NotFoundState v-else />
+    </div>
   </div>
 </template>

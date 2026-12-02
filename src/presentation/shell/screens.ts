@@ -1,3 +1,4 @@
+import { HELP_SECTION } from "../../application/shell";
 import type { ModuleScreens } from "./routing";
 
 /**
@@ -6,5 +7,10 @@ import type { ModuleScreens } from "./routing";
  */
 export const shellScreens = {
   screens: { settings: () => import("./index").then(({ SettingsScreen }) => SettingsScreen) },
-  sections: {},
+  sections: {
+    [HELP_SECTION]: {
+      label: (catalog) => catalog.shell.help.title,
+      component: () => import("./components/LocalHelp.vue").then((module) => module.default),
+    },
+  },
 } satisfies ModuleScreens<"shell">;

@@ -2,7 +2,9 @@ import { defineModule } from "../module";
 import { shellCommands } from "./commands";
 import { shellDe } from "./i18n/de";
 import { shellEn } from "./i18n/en";
+import { HELP_SECTION } from "./routes";
 import { describeShellError } from "./user-messages";
+import { weekHintsLayer } from "./week-hints";
 
 /**
  * The shell's application side (ADR 0006): its texts, its errors and its commands. Its services
@@ -23,4 +25,6 @@ export const shellModule = defineModule({
     describe: describeShellError,
   },
   commands: shellCommands,
+  sections: [{ id: HELP_SECTION, order: 1000 }],
+  services: weekHintsLayer,
 });

@@ -20,7 +20,7 @@ import { describeError } from "../../../application/user-messages";
 import type { ReactionKind } from "../../../domain/matters";
 import type { CalendarDay } from "../../../domain/shell";
 import { ReactionDialog, type ReactionIntent } from "../../matters";
-import { ErrorNotice, useCommand, useMessages, useStream } from "../../shell";
+import { ErrorNotice, WeekHint, useCommand, useMessages, useStream } from "../../shell";
 import { useEscalationReview } from "../use-escalation-review";
 import EscalationCommunity from "./EscalationCommunity.vue";
 
@@ -112,6 +112,7 @@ const groups = computed(() => {
     >
       {{ t.title }}
     </h3>
+    <WeekHint step="follow-up" :focus-after-dismiss="heading" />
     <div role="status" class="wm:contents">
       <p v-if="reactionNotice" class="wm:text-sm" data-testid="reaction-result">
         {{ reactionNotice }}

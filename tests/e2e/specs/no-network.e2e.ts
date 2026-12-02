@@ -1,21 +1,31 @@
 import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
-import { ROOT, installConsoleSpy, openView, pluginProblems } from "../support";
+import { openSection } from "../communities";
+import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
+import { de } from "../texts";
 
 /**
  * The plugin makes no network request at runtime (README, ADR 0001). Nuxt UI's icons come from
  * the bundle (`SHELL_ICONS`); an icon missing there would be asked of Iconify's API, which
- * `keepIconsOffline` prevents. This is the check in real Obsidian: after the view and the
- * community form are open, no resource entry of the page points to a web host.
+ * `keepIconsOffline` prevents. This checks community editing, the week and help in real Obsidian.
  */
 describe("no network at runtime", function () {
-  it("requests no web resource while the view and the community form are open", async function () {
+  it("opens community editing, the week and local help without a web request", async function () {
     await installConsoleSpy();
     await openView();
     const root = browser.$(ROOT);
     await expect(root.$("[data-testid=communities-empty]")).toBeDisplayed();
     await root.$("[data-testid=community-add]").click();
     await expect(root.$("[data-testid=community-form]")).toBeDisplayed();
+    await browser.keys("Escape");
+    await expect(root.$("[data-testid=community-form]")).not.toExist();
+    await openFrameScreen(de.week.route, "week-screen", root);
+    await expect(root.$("[data-testid=week-hint-decisions]")).toBeDisplayed();
+    await openFrameScreen(de.shell.frame.settings, "settings-sections", root);
+    await openSection(de.shell.help.title);
+    await expect(root.$("[data-testid=help-screen]")).toBeDisplayed();
+    await root.$("[data-testid=help-diagnostics-preview]").click();
+    await expect(root.$("[data-testid=help-diagnostics-text]")).toBeDisplayed();
     // The one wait in the suite that lets real time pass, and it stays on purpose. This is a
     // negative check ("no request left"), and when the plugin works nothing happens, so there is
     // no signal to wait for instead: `@iconify/vue` asks for a missing icon through two chained

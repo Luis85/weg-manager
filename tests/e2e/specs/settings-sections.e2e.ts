@@ -70,6 +70,7 @@ describe("the settings screen's sections in Obsidian", function () {
         COMMUNITIES_TITLE,
         `${DATA_ISSUES_TITLE} 1 ${de.notes.dataIssues.count(1)}`,
         de.notes.backup.title,
+        de.shell.help.title,
       ],
       "the navigation's entries",
     );
@@ -101,6 +102,8 @@ describe("the settings screen's sections in Obsidian", function () {
   });
 
   it("restores a saved section, and falls back to the start for one no module has", async function () {
+    await restore({ route: { name: "settings", section: "help" } });
+    await expect(browser.$(ROOT).$("[data-testid=help-screen]")).toBeDisplayed();
     await restore({ route: { name: "settings", section: "data-issues" } });
     await expect(browser.$(ROOT).$("[data-testid=data-issues-screen]")).toBeDisplayed();
     await restore({ route: { name: "settings", section: "communities" } });
@@ -112,6 +115,17 @@ describe("the settings screen's sections in Obsidian", function () {
     await restore({ route: { name: "settings", section: "contacts" } });
     await eventually(route, { name: "settings", section: "communities" }, "the route");
     await expect(browser.$(ROOT).$("[data-testid=communities-screen]")).toBeDisplayed();
+  });
+
+  it("opens the backup section from help and moves focus to the selected entry", async function () {
+    await openSection(de.shell.help.title);
+    const root = browser.$(ROOT);
+    await root.$("[data-testid=help-open-backup]").waitForDisplayed();
+    await root.$("[data-testid=help-open-backup]").click();
+    await expect(root.$("[data-testid=backup-screen]")).toBeDisplayed();
+    expect(await route()).toEqual({ name: "settings", section: "backup" });
+    expect(await focused()).toContain(de.notes.backup.title);
+    await openSection(COMMUNITIES_TITLE);
   });
 
   it("reaches each entry with the keyboard and fits 320 px", async function () {

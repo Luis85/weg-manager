@@ -255,6 +255,31 @@ describe("a matter's sources (PBI-11)", () => {
     expect(screen.files.bytes(target)).toEqual(new Uint8Array([3]));
   });
 
+  it("keeps the form open after a file read fails and accepts a deliberate replacement", async () => {
+    const screen = await startForm("Wieder lesbare Anlage");
+    const unavailable = new File([], "nicht-lesbar.pdf");
+    Object.defineProperty(unavailable, "arrayBuffer", {
+      value: () => Promise.reject(new Error("Cannot read synthetic file")),
+    });
+    selectFiles(screen, [unavailable]);
+    await screen.until(() =>
+      expect(screen.text("source-form")).toContain(t.form.fileReadError.detail),
+    );
+    await screen.click(screen.q("source-save"));
+    expect(screen.q("source-form")).toBeDefined();
+    expect(screen.files.paths()).toEqual([]);
+    expect(screen.all("source-title")).toHaveLength(0);
+
+    const data = new Uint8Array([0, 7, 255]);
+    await pickFiles(screen, [new File([data], "beleg.pdf")]);
+    const target = `${SOURCES}/AW/2026-11-26 Mail Wieder lesbare Anlage.pdf`;
+    await screen.until(() => expect(screen.text("source-targets")).toContain(target));
+    await screen.click(screen.q("source-save"));
+    await screen.until(() => expect(screen.text("source-title")).toBe("Wieder lesbare Anlage"));
+    expect(screen.files.paths()).toEqual([target]);
+    expect(screen.files.bytes(target)).toEqual(data);
+  });
+
   it("shows a saved source and retries moving just the remaining original", async () => {
     const { screen, first, second, copies } = await withPartialMove();
     expect(screen.text("source-capture-recovery")).toContain(t.recovery.savedTitle);

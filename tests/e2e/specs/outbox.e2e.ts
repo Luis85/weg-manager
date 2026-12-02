@@ -10,6 +10,7 @@ import {
   openView,
   pluginProblems,
 } from "../support";
+import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
 const ORIGINAL = "WEG Manager/Quellen/Angebot.png";
@@ -62,12 +63,21 @@ const copied = () =>
 
 const ownerControl = (name: string) => browser.$(ROOT).$(`[data-testid="outbox-owner-${name}"]`);
 
+const reviewOwnerLanguage = async (language: "de" | "en") => {
+  const review = ownerControl(`review-${language}`);
+  await review.waitForDisplayed();
+  await expect(review).not.toHaveAttribute("aria-disabled", "true");
+  await review.waitForStable();
+  await review.click();
+  await expect(ownerControl(`review-status-${language}`)).toHaveText(de.outbox.owner.reviewed);
+};
+
 const reviewOwnerBoth = async (first: "de" | "en") => {
   const second = first === "de" ? "en" : "de";
   await expect(ownerControl(`copy-${first}`)).toHaveAttribute("aria-disabled", "true");
-  await ownerControl(`review-${first}`).click();
+  await reviewOwnerLanguage(first);
   await expect(ownerControl(`copy-${second}`)).toHaveAttribute("aria-disabled", "true");
-  await ownerControl(`review-${second}`).click();
+  await reviewOwnerLanguage(second);
   await expect(ownerControl(`copy-${first}`)).not.toHaveAttribute("aria-disabled", "true");
 };
 

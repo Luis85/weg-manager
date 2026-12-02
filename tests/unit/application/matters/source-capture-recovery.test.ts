@@ -73,6 +73,37 @@ const heldWrite = (vault: VaultFiles["Service"]) =>
   });
 
 describe("resuming a submitted source capture (PBI-31)", () => {
+  it.effect("rejects missing recovery and submissions outside the current matter", () => {
+    const fixture = fixtureForMatter();
+    return Effect.gen(function* () {
+      yield* ready;
+      const request = capture();
+      const absent = matterId(6);
+      assert.propertyVal(yield* Effect.flip(resumeSourceCapture(MATTER)), "reason", "missing");
+      assert.propertyVal(yield* Effect.flip(endSourceCapture(MATTER)), "reason", "missing");
+      assert.propertyVal(
+        yield* Effect.flip(
+          startSourceCapture(MATTER, { ...request, input: { ...request.input, matter_ids: [] } }),
+        ),
+        "reason",
+        "scope",
+      );
+      assert.propertyVal(
+        yield* Effect.flip(
+          startSourceCapture(absent, {
+            ...request,
+            input: { ...request.input, matter_ids: [absent] },
+          }),
+        ),
+        "reason",
+        "scope",
+      );
+      assert.deepStrictEqual(fixture.files.paths(), []);
+      assert.isUndefined(yield* sourceCapture(MATTER));
+      assert.isUndefined(yield* sourceCapture(absent));
+    }).pipe(Effect.provide(fixture.layer));
+  });
+
   it.effect("rejects a second start while the same matter's first save is running", () => {
     const fixture = fixtureForMatter();
     return Effect.gen(function* () {
@@ -248,7 +279,7 @@ describe("resuming a submitted source capture (PBI-31)", () => {
       const { frontmatter } = yield* (yield* NoteStore).read(NOTE);
       fixture.files.seed(
         NOTE,
-        new TextEncoder().encode(newNoteText({ ...frontmatter, files: [] }, "Extern")),
+        new TextEncoder().encode(newNoteText({ ...frontmatter, files: undefined }, "Extern")),
       );
       fixture.local.setFailing(false);
       const failure = yield* Effect.flip(resumeSourceCapture(MATTER));
@@ -260,6 +291,48 @@ describe("resuming a submitted source capture (PBI-31)", () => {
       ]);
     }).pipe(Effect.provide(fixture.layer));
   });
+
+  it.effect(
+    "keeps a pending capture and the outside files if the saved note is gone or reassigned",
+    () => {
+      const fixture = fixtureForMatter();
+      fixture.local.setFailing(true);
+      return Effect.gen(function* () {
+        yield* ready;
+        assert.instanceOf(
+          yield* Effect.flip(startSourceCapture(MATTER, capture(true))),
+          LocalFileRemoveError,
+        );
+        assert.propertyVal(
+          yield* Effect.flip(startSourceCapture(MATTER, capture())),
+          "reason",
+          "pending",
+        );
+        const { frontmatter } = yield* (yield* NoteStore).read(NOTE);
+        fixture.memory.removeOutside(NOTE);
+        fixture.local.setFailing(false);
+        assert.propertyVal(
+          yield* Effect.flip(resumeSourceCapture(MATTER)),
+          "reason",
+          "changed-copy",
+        );
+        assert.deepStrictEqual(fixture.local.removed(), []);
+
+        fixture.memory.seed(NOTE, { ...frontmatter, matter_ids: [matterId(6)] }, "Anderer Vorgang");
+        assert.propertyVal(
+          yield* Effect.flip(resumeSourceCapture(MATTER)),
+          "reason",
+          "changed-copy",
+        );
+        assert.deepStrictEqual(fixture.local.removed(), []);
+        assert.deepStrictEqual(fixture.files.paths(), [PDF, PNG]);
+        assert.deepStrictEqual((yield* sourceCapture(MATTER))?.pendingMoves, [
+          "test.pdf",
+          "test.png",
+        ]);
+      }).pipe(Effect.provide(fixture.layer));
+    },
+  );
 
   it.effect("ends the recovery without removing either copy and lets a new capture start", () => {
     const fixture = fixtureForMatter();

@@ -1,4 +1,8 @@
+import { Schema } from "effect";
 import type { SettingsRoute } from "../shell";
+
+export const SETUP = { name: "setup" } as const;
+export const SetupRoute = Schema.Struct({ name: Schema.Literal(SETUP.name) });
 
 /**
  * The communities module's section of the settings screen (ADR 0008): the design's

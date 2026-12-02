@@ -6,6 +6,22 @@ export type OverviewCatalog = {
   readonly unknownCommunity: string;
   nextWeek(day: string): string;
   readonly openWeek: string;
+  readonly firstSteps: {
+    readonly title: string;
+    progress(done: number, total: number): string;
+    readonly community: string;
+    readonly matter: string;
+    readonly manager: string;
+    readonly done: string;
+    needManager(community: string): string;
+    readonly createMatter: string;
+    readonly complete: string;
+    readonly hide: string;
+    readonly restore: string;
+    readonly matters: string;
+    readonly handover: string;
+    readonly handoverHelp: string;
+  };
   readonly matters: {
     readonly title: string;
     readonly empty: string;

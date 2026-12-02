@@ -122,6 +122,9 @@ export type PlannedNote = {
   readonly frontmatter: Frontmatter;
 };
 
+const exactNotePath = (path: string, taken: (name: string) => boolean) =>
+  taken(path) ? Effect.fail(new NotePathTakenError()) : Effect.succeed(path);
+
 /**
  * Checks the name, finds the folder in the vault's spelling (`vaultFolder`, normalized) and picks
  * the first path for `note` that clashes with nothing in the folder (`clashKey`: case and Unicode
@@ -137,6 +140,8 @@ export const planNewNote = (
     yield* checkNoteName(note.name);
     const folder = normalize(vaultFolder(normalize(note.folder), foldersIn));
     const taken = clashesWith(siblingsOf(folder));
-    const path = yield* freeNotePath(folder, note.name, normalize, taken);
+    const path = yield* note.exactName === true
+      ? exactNotePath(notePath(folder, note.name, normalize), taken)
+      : freeNotePath(folder, note.name, normalize, taken);
     return { folder, path, frontmatter: copyFrontmatter(note.frontmatter) };
   });

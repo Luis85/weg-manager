@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
+import { computed } from "vue";
 import type { FrameEntry, ViewHistory } from "../navigation";
 import { useMessages } from "../runtime/use-runtime";
 
@@ -19,9 +20,11 @@ const props = defineProps<{
   entries: readonly FrameEntry[];
   history: ViewHistory;
   inert?: boolean;
+  hideNavigation?: boolean;
 }>();
 
 const { frame, language } = useMessages().shell;
+const navigationDisplay = computed(() => (props.hideNavigation ? "wm:hidden" : "wm:flex"));
 const back = () => {
   if (props.history.canGoBack.value) props.history.back();
 };
@@ -41,7 +44,8 @@ const forward = () => {
       <nav
         :aria-label="frame.navigation"
         data-testid="frame-navigation"
-        class="wm:flex wm:shrink-0 wm:flex-col wm:gap-2 wm:border-b wm:border-default wm:p-2 wm:@min-[860px]:w-56 wm:@min-[860px]:border-e wm:@min-[860px]:border-b-0"
+        :class="navigationDisplay"
+        class="wm:shrink-0 wm:flex-col wm:gap-2 wm:border-b wm:border-default wm:p-2 wm:@min-[860px]:w-56 wm:@min-[860px]:border-e wm:@min-[860px]:border-b-0"
       >
         <div
           v-if="history.canGoBack.value || history.canGoForward.value"

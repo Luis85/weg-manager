@@ -6,7 +6,9 @@ import type { ModuleScreens } from "../shell";
  * components load with the module's `index.ts` when they are first shown.
  */
 export const communitiesScreens = {
-  screens: {},
+  screens: {
+    setup: () => import("./components/SetupScreen.vue").then((screen) => screen.default),
+  },
   sections: {
     communities: {
       label: (catalog) => catalog.communities.route,

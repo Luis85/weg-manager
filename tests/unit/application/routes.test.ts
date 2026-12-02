@@ -3,6 +3,10 @@ import { SETTINGS_SECTIONS, appRoutes } from "../../../src/application/routes";
 
 /** The composed routes every view decodes its state with (ADR 0008). */
 describe("appRoutes", () => {
+  it("decodes the setup route for onboarding", () => {
+    expect(appRoutes.decode({ name: "setup" })).toEqual({ name: "setup" });
+  });
+
   it("starts on the community settings", () => {
     expect(appRoutes.start).toStrictEqual({ name: "settings", section: "communities" });
   });

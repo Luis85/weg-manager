@@ -48,7 +48,7 @@ const verifiedRestore = (bytes: Uint8Array) =>
     if (clashKey(rootFolder) !== clashKey(backup.root)) return yield* fail("root");
 
     const paths = new Set(backup.files.map(({ path }) => path));
-    if (!(yield* VaultFiles.use((vault) => vault.hasOnlyRestorePaths(paths))))
+    if (!(yield* VaultFiles.use((vault) => vault.hasOnlyVisiblePaths(paths))))
       return yield* fail("destination");
     const present = (yield* Effect.forEach(backup.files, existingFile, { concurrency: 4 })).flat();
     return {

@@ -79,7 +79,9 @@ describe("ShellView", () => {
     const leaf = app.workspace.getLeavesOfType(SHELL_VIEW_TYPE)[0];
     const view = leaf?.view as InstanceType<typeof ShellView> | undefined;
     expect(view?.contentEl.classList.contains(SCOPE_CLASS)).toBe(true);
-    await eventually(() => expect(view?.contentEl.textContent).toContain("Beirat/Gemeinschaften"));
+    await eventually(() =>
+      expect(view?.contentEl.querySelector("[data-testid=setup-screen]")).not.toBeNull(),
+    );
     const children = view?.contentEl.children.length;
     await view?.onOpen();
     expect(view?.contentEl.children.length).toBe(children);
@@ -103,7 +105,11 @@ describe("ShellView", () => {
   it("opens from the ribbon icon", async () => {
     const { app, plugin, registry } = await loaded();
     registry.ribbonIcons[0]?.el.click();
-    await eventually(() => expect(shellLeaves(app)).toHaveLength(1));
+    await eventually(() => {
+      const views = app.workspace.getLeavesOfType(SHELL_VIEW_TYPE);
+      expect(views).toHaveLength(1);
+      expect(views[0]?.getViewState().state?.route).toEqual({ name: "setup" });
+    });
     plugin.unload();
   });
 

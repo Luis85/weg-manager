@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, shallowRef, useTemplateRef } from "vue";
 import type { Matter } from "../../../application/matters";
 import type { OverviewData } from "../../../application/overview";
@@ -13,6 +14,7 @@ const props = defineProps<{
   communityName: (id: string | undefined) => string;
   refreshing: boolean;
 }>();
+const emit = defineEmits<{ create: [] }>();
 const t = useMessages().overview;
 const root = useTemplateRef<HTMLElement>("root");
 const heading = useTemplateRef<HTMLElement>("heading");
@@ -93,7 +95,17 @@ const empty = computed(() => !props.refreshing && priorities.value.length === 0)
     <div role="status" class="wm:contents">
       <p v-if="success" class="wm:text-sm" data-testid="overview-urgency-result">{{ success }}</p>
     </div>
-    <p v-if="empty" class="wm:text-sm wm:text-muted">{{ t.matters.empty }}</p>
+    <div v-if="empty" class="wm:flex wm:flex-col wm:items-start wm:gap-2">
+      <p class="wm:text-sm wm:text-muted">{{ t.matters.empty }}</p>
+      <UButton
+        type="button"
+        size="sm"
+        variant="outline"
+        color="neutral"
+        :label="t.firstSteps.createMatter"
+        @click="emit('create')"
+      />
+    </div>
     <ul
       v-if="priorities.length > 0"
       class="wm:flex wm:flex-col wm:gap-2"

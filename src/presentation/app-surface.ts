@@ -1,4 +1,5 @@
 import { APP_MODULES, type AppModuleName } from "../application/modules";
+import { SETUP } from "../application/communities";
 import {
   SETTINGS_SECTIONS,
   appRoutes,
@@ -82,6 +83,7 @@ const context = frameContextOf(
 export const appSurface: SurfaceDefinition<Route> = {
   ...appRoutes,
   screen: (route) => screens[route.name],
+  showNavigation: (route) => route.name !== SETUP.name,
   menu: parts.flatMap((part) => part.menu ?? []).toSorted((a, b) => a.order - b.order),
   ...(context === undefined ? {} : { context }),
   sections: Object.fromEntries(SETTINGS_SECTIONS.map((id) => [id, sectionParts[id]])),

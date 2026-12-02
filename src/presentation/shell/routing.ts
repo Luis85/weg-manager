@@ -76,6 +76,8 @@ export type SurfaceDefinition<R extends RouteLike> = Routes<R> & {
    */
   screen(route: R): ScreenLoader | undefined;
   readonly menu: readonly MenuEntry<R>[];
+  /** Full-width routes, such as first setup, can omit the frame navigation. */
+  showNavigation?(route: R): boolean;
   /** Fills the frame's context area: the community switch in the plugin. */
   readonly context?: ScreenLoader;
   /**

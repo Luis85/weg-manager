@@ -7,12 +7,13 @@ import { copyDiagnostics } from "../../../src/application/shell";
 const PLUGIN_ID = "weg-manager";
 
 describe("appCommands", () => {
-  it("holds the shell's commands: open the view, copy the diagnostics", () => {
+  it("holds the shell commands and restores the first steps from the palette", () => {
     assert.deepStrictEqual(
       appCommands.map((command) => [command.id, command.name(de), command.name(en)]),
       [
         ["open-view", "Ansicht öffnen", "Open view"],
         ["copy-diagnostics", "Diagnose kopieren", "Copy diagnostics"],
+        ["show-first-steps", "Erste Schritte wieder einblenden", "Show first steps again"],
       ],
     );
   });

@@ -3,6 +3,7 @@ import {
   COMMUNITIES_SECTION,
   COMMUNITY_SETTINGS,
   InvalidCommunityError,
+  SetupReviewChangedError,
   communitiesDe,
   communitiesEn,
   describeCommunitiesError,
@@ -31,9 +32,17 @@ const rendered = (catalog: CommunitiesCatalog) => {
     },
     colorTaken: catalog.colorTaken("Petrol"),
     suggestion: catalog.suggestion({ kind: "WEG", unit_label: "Einheiten" }),
+    setup: {
+      ...catalog.setup,
+      editLabel: catalog.setup.editLabel("Beispiel"),
+      removeLabel: catalog.setup.removeLabel("Beispiel"),
+      location: catalog.setup.location("WEG Manager/Gemeinschaften"),
+      create: [catalog.setup.create(1), catalog.setup.create(2)],
+    },
     issues: {
       "name.invalid": issues["name.invalid"](plain, "Feld"),
       "name.too-long": issues["name.too-long"]({ key: "name", code: "name.too-long" }, "Feld"),
+      "name.taken": issues["name.taken"]({ key: "name", code: "name.taken" }, "Feld"),
       "short-code.invalid": issues["short-code.invalid"](
         { key: "short_code", code: "short-code.invalid" },
         "Feld",
@@ -146,6 +155,7 @@ describe("the communities catalog", () => {
         "name.invalid": "Gib für „Feld“ eine Zeile mit höchstens 100 Zeichen ein.",
         "name.too-long":
           "„Feld“ ergibt einen zu langen Dateinamen, weil manche Zeichen mehr Platz brauchen. Kürze den Namen.",
+        "name.taken": "Unter diesem Namen gibt es schon eine Notiz. Wähle einen anderen Namen.",
         "short-code.invalid": "Das Kürzel braucht 2 bis 5 Buchstaben (A–Z) oder Ziffern.",
         "short-code.taken": "„Ahornweg 12“ hat schon das Kürzel AW. Wähle ein anderes.",
         "short-code.duplicate":
@@ -162,6 +172,45 @@ describe("the communities catalog", () => {
           detail:
             "Einige Angaben fehlen oder passen nicht. Korrigiere die markierten Felder und speichere erneut.",
         },
+        setupReviewChanged: {
+          title: "Vault-Stand geändert",
+          detail: "Deine Eingaben sind erhalten. Prüfe die Angaben erneut, bevor du sie anlegst.",
+        },
+      },
+      setup: {
+        title: "WEG Manager einrichten",
+        intro:
+          "Behalte deine Arbeit als Beirat Woche für Woche im Griff. Alles liegt als Notizen in deinem Vault, ohne Konto und ohne KI.",
+        progress: "Fortschritt der Einrichtung",
+        entryStep: "Gemeinschaften",
+        reviewStep: "Prüfen",
+        entryHeading: "Für welche Gemeinschaft bist du Beirat?",
+        reviewHeading: "Gemeinschaften prüfen",
+        detailsHeading: "Angaben ändern",
+        nameExample: "z. B. Wohnanlage Lindenstraße 12",
+        added: "Erfasste Gemeinschaften",
+        more: "Weitere Gemeinschaft hinzufügen",
+        moreHint: "Etwa eure Tiefgarage.",
+        review: "Prüfen",
+        back: "Zurück zu den Gemeinschaften",
+        edit: "Ändern",
+        editLabel: "Angaben für Beispiel ändern",
+        remove: "Entfernen",
+        removeLabel: "Beispiel aus der Einrichtung entfernen",
+        saveEntry: "Angaben übernehmen",
+        saveDetails: "Übernehmen und prüfen",
+        location: "Die Notizen liegen in „WEG Manager/Gemeinschaften“.",
+        beforeWrite: "Erst beim Anlegen entstehen die Notizen. Alles lässt sich später ändern.",
+        create: ["Gemeinschaft anlegen", "2 Gemeinschaften anlegen"],
+        creating: "Gemeinschaften werden angelegt …",
+        created: "Angelegt",
+        needsReview: "Angaben prüfen",
+        existing: "In deinem Vault gibt es jetzt eine gültige Gemeinschaft.",
+        overview: "Zur Lage",
+        continueSetup: "Einrichtung fortsetzen",
+        broken: "Einige Gemeinschaftsnotizen brauchen Prüfung.",
+        openIssues: "Datenprobleme öffnen",
+        openCommunities: "Gemeinschaften öffnen",
       },
     });
   });
@@ -243,6 +292,7 @@ describe("the communities catalog", () => {
         "name.invalid": "Enter one line of at most 100 characters for “Feld”.",
         "name.too-long":
           "“Feld” makes a file name that is too long, because some characters take more space. Shorten the name.",
+        "name.taken": "A note with that name already exists. Choose a different name.",
         "short-code.invalid": "The short code needs 2–5 letters (A–Z) or digits.",
         "short-code.taken": "“Ahornweg 12” already uses AW. Choose another short code.",
         "short-code.duplicate":
@@ -258,6 +308,46 @@ describe("the communities catalog", () => {
           title: "Community not saved",
           detail: "Some entries are missing or invalid. Fix the marked fields and save again.",
         },
+        setupReviewChanged: {
+          title: "The vault has changed",
+          detail: "Your entries are kept. Review the current details before creating the notes.",
+        },
+      },
+      setup: {
+        title: "Set up WEG Manager",
+        intro:
+          "Keep on top of board work from week to week. Everything stays in your vault as notes, with no account or AI needed.",
+        progress: "Setup progress",
+        entryStep: "Communities",
+        reviewStep: "Review",
+        entryHeading: "Which community are you on the board for?",
+        reviewHeading: "Review communities",
+        detailsHeading: "Change details",
+        nameExample: "e.g. North Court residences",
+        added: "Communities added to setup",
+        more: "Add another community",
+        moreHint: "For example, your underground car park.",
+        review: "Review",
+        back: "Back to communities",
+        edit: "Change",
+        editLabel: "Change details for Beispiel",
+        remove: "Remove",
+        removeLabel: "Remove Beispiel from setup",
+        saveEntry: "Keep details",
+        saveDetails: "Keep details and review",
+        location: "The notes go in “WEG Manager/Gemeinschaften”.",
+        beforeWrite:
+          "Notes are written when you create the communities. You can edit their details later.",
+        create: ["Create community", "Create 2 communities"],
+        creating: "Creating communities…",
+        created: "Created",
+        needsReview: "Review details",
+        existing: "Your vault now has a valid community.",
+        overview: "Go to Overview",
+        continueSetup: "Continue setup",
+        broken: "Some community notes need attention.",
+        openIssues: "Open Data issues",
+        openCommunities: "Open communities",
       },
     });
   });
@@ -340,6 +430,17 @@ describe("communities errors", () => {
       detail: "Some entries are missing or invalid. Fix the marked fields and save again.",
     });
     expect(describeError(new NoteNotFoundError(), de).title).toBe("Notiz nicht gefunden");
+  });
+  it("explains that setup needs a fresh review after a vault change", () => {
+    const changed = new SetupReviewChangedError();
+    expect(describeError(changed, de)).toEqual({
+      severity: "warning",
+      ...de.communities.errors.setupReviewChanged,
+    });
+    expect(describeError(changed, en)).toEqual({
+      severity: "warning",
+      ...en.communities.errors.setupReviewChanged,
+    });
   });
 });
 

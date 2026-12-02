@@ -38,6 +38,8 @@ export type NewNote = {
   readonly name: string;
   readonly frontmatter: Frontmatter;
   readonly body?: string;
+  /** Refuses an occupied name instead of assigning a suffix. */
+  readonly exactName?: true;
 };
 
 /**
@@ -80,7 +82,7 @@ export class NoteStore extends Context.Service<
      * Writes a new note into `note.folder`, found segment by segment regardless of case and
      * Unicode form (`clashKey`) and written in the vault's spelling: the folder spelled exactly as
      * asked, else the first by code unit; what is missing is created as asked. A taken name gets
-     * ` (2)`, ` (3)`, …, compared by `clashKey` too.
+     * ` (2)`, ` (3)`, …, compared by `clashKey` too, unless the caller asked for the exact name.
      */
     create(
       note: NewNote,
@@ -187,8 +189,11 @@ export class VaultFiles extends Context.Service<
     ): Effect.Effect<string, InvalidNoteNameError | NotePathTakenError | NoteWriteError>;
     /** Checks whether the exact file or its intended ancestors can be restored. */
     restoreTarget(path: string): Effect.Effect<RestoreTarget, VaultReadError>;
-    /** Whether every live visible file already belongs to this restore's expected paths. */
-    hasOnlyRestorePaths(paths: ReadonlySet<string>): Effect.Effect<boolean, VaultReadError>;
+    /** Whether every live visible file is listed in `paths`. Markdown-only scans skip linked folders. */
+    hasOnlyVisiblePaths(
+      paths: ReadonlySet<string>,
+      kind?: "markdown",
+    ): Effect.Effect<boolean, VaultReadError>;
     /** Creates at the exact vault path, refusing any occupied or incompatible destination. */
     restoreFile(
       path: string,

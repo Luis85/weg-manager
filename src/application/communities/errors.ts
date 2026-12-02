@@ -13,10 +13,17 @@ export class InvalidCommunityError extends Schema.TaggedError<InvalidCommunityEr
   { issues: Schema.Array(CommunityFieldIssue) },
 ) {}
 
+/** The prospective write must be reviewed again against the current vault. */
+export class SetupReviewChangedError extends Schema.TaggedError<SetupReviewChangedError>()(
+  "SetupReviewChangedError",
+  {},
+) {}
+
 /** Every expected failure of the communities module. Each needs a text in its describer. */
-export type CommunitiesError = InvalidCommunityError;
+export type CommunitiesError = InvalidCommunityError | SetupReviewChangedError;
 
 /** One key per member of `CommunitiesError`; typecheck fails while one is missing or extra. */
 export const COMMUNITIES_ERROR_TAG_KEYS = {
   InvalidCommunityError: true,
+  SetupReviewChangedError: true,
 } satisfies Record<CommunitiesError["_tag"], true>;

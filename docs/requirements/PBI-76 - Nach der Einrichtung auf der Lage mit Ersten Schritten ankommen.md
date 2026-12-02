@@ -61,3 +61,11 @@ Die Lage ([[VIEW-01 - Lage]]) ist das Dashboard des Plugins; sie entsteht mit [[
 Schritt 4 des Ablaufs aus [[F-25 - Onboarding und Einführung]]. Checkliste und Leerzustände statt Tour: [[K-19 - Onboarding über Einrichtungsassistent, Erste Schritte und Hinweise im Kontext]] und [[Onboarding-Research - Erststart, Einrichtung und Einführung]], Abschnitt 3. Konkretisiert Kriterium 1 von [[PBI-32 - Ohne KI selbstständig beginnen]].
 
 ## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Eine Checkliste pro Vault. Ein gültiger Vorgang und eine tatsächlich zugeordnete Verwaltung aus einer der Gemeinschaften erfüllen die Schritte.
+  - Die Aktionen öffnen das passende Formular direkt. Fehlt bei der Vorgangserfassung die Verwaltung für die betreffende Gemeinschaft, öffnet sich zuerst die Kontakterfassung.
+
+- 02.12.2026 · Umsetzung.
+  - Nach Bestätigung öffnet sich die Lage mit der ersten angelegten Gemeinschaft. „Erste Schritte“ zeigt den Fortschritt aus vorhandenen gültigen Notizen. Der Befehl „Erste Schritte wieder einblenden“ setzt die gerätebezogene Ausblendung zurück.
+  - Ein Obsidian-E2E prüft die Ankunft auf der Lage und beide direkten Formular-Einstiege. Unit- und DOM-Tests prüfen vaultweiten Fortschritt und den Unterschied zwischen geführtem Einstieg und regulärer Vorgangserfassung.

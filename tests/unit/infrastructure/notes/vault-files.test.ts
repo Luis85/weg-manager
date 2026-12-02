@@ -132,8 +132,8 @@ const vaultFilesContract = (name: string, make: () => Fixture) => {
         assert.strictEqual(collision._tag, "NotePathTakenError");
         assert.deepEqual(yield* files.read(path), BYTES);
         assert.deepEqual(yield* files.listPaths, [path]);
-        assert.isTrue(yield* files.hasOnlyRestorePaths(new Set([path])));
-        assert.isFalse(yield* files.hasOnlyRestorePaths(new Set()));
+        assert.isTrue(yield* files.hasOnlyVisiblePaths(new Set([path])));
+        assert.isFalse(yield* files.hasOnlyVisiblePaths(new Set()));
       }).pipe(Effect.provide(fixture.layer));
     });
 
@@ -199,7 +199,7 @@ describe("Obsidian exact restore paths", () => {
         paths.map(() => "blocked"),
       );
       assert.strictEqual(yield* files.restoreTarget("Neu.md"), "missing");
-      assert.isFalse(yield* files.hasOnlyRestorePaths(new Set(["Neu.md"])));
+      assert.isFalse(yield* files.hasOnlyVisiblePaths(new Set(["Neu.md"])));
       const failure = yield* Effect.flip(files.restoreFile("Besetzt.pdf", BYTES));
       assert.strictEqual(failure._tag, "NotePathTakenError");
       assert.sameMembers(
@@ -215,14 +215,29 @@ describe("Obsidian exact restore paths", () => {
     const list = vi.spyOn(app.vault.adapter, "list").mockImplementation((path) => {
       if (path === "")
         return Promise.resolve({ files: [], folders: ["Obsidian Daten", ".trash", "Neu"] });
-      if (path === "Neu") return Promise.resolve({ files: ["Neu/Besetzt.md"], folders: [] });
+      if (path === "Neu") {
+        return Promise.resolve({ files: ["Neu/Besetzt.MD", "Neu/Anlage.pdf"], folders: [] });
+      }
       return Promise.reject(new Error("Unexpected folder traversal."));
     });
     return Effect.gen(function* () {
       const files = yield* VaultFiles;
-      assert.isTrue(yield* files.hasOnlyRestorePaths(new Set(["Neu/Besetzt.md"])));
-      assert.isFalse(yield* files.hasOnlyRestorePaths(new Set(["Neu/Fehlt.md"])));
-      assert.deepEqual(list.mock.calls, [[""], ["Neu"], [""], ["Neu"]]);
+      assert.isTrue(
+        yield* files.hasOnlyVisiblePaths(new Set(["Neu/Besetzt.MD", "Neu/Anlage.pdf"])),
+      );
+      assert.isFalse(yield* files.hasOnlyVisiblePaths(new Set(["Neu/Besetzt.MD"])));
+      assert.isTrue(yield* files.hasOnlyVisiblePaths(new Set(["Neu/Besetzt.MD"]), "markdown"));
+      assert.isFalse(yield* files.hasOnlyVisiblePaths(new Set(["Neu/Fehlt.md"]), "markdown"));
+      assert.deepEqual(list.mock.calls, [
+        [""],
+        ["Neu"],
+        [""],
+        ["Neu"],
+        [""],
+        ["Neu"],
+        [""],
+        ["Neu"],
+      ]);
     }).pipe(Effect.provide(vaultFilesLayer(asObsidian(app))));
   });
 
@@ -248,7 +263,8 @@ describe("Obsidian exact restore paths", () => {
         const files = yield* VaultFiles;
         assert.strictEqual(yield* files.restoreTarget("Verweis/Neu.md"), "blocked");
         assert.strictEqual(yield* files.restoreTarget("Verweis.pdf"), "blocked");
-        assert.isFalse(yield* files.hasOnlyRestorePaths(new Set(["Verweis.pdf"])));
+        assert.isFalse(yield* files.hasOnlyVisiblePaths(new Set(["Verweis.pdf"])));
+        assert.isTrue(yield* files.hasOnlyVisiblePaths(new Set(), "markdown"));
         const failure = yield* Effect.flip(files.restoreFile("Verweis/Neu.md", BYTES));
         assert.strictEqual(failure._tag, "NotePathTakenError");
         assert.includeDeepMembers(lstat.mock.calls, [[base], ...linked.map((path) => [path])]);

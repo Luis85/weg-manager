@@ -1,3 +1,4 @@
+import { getSystemErrorMap } from "node:util";
 import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import type { TFile } from "obsidian";
@@ -43,7 +44,16 @@ describe("a note deleted while Obsidian still lists it", function () {
   it("rejects vault.process with Node's ENOENT while the vault lists the file", async function () {
     await installConsoleSpy();
     const report = await browser.executeObsidian(vanishedScenario);
-    expect(report).toEqual(VANISHED_FACTS);
+    const errno = [...getSystemErrorMap()].find(([, [name]]) => name === "ENOENT")?.[0];
+    if (errno === undefined) throw new Error("Missing Node ENOENT number");
+    expect(report).toEqual({
+      ...VANISHED_FACTS,
+      read: {
+        ...VANISHED_FACTS.read,
+        rejected: { ...VANISHED_FACTS.read.rejected, errno },
+      },
+      rejected: { ...VANISHED_FACTS.rejected, errno },
+    });
   });
 
   it("makes the NoteStore adapter report NoteNotFoundError at the first attempt", async function () {

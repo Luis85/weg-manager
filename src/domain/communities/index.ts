@@ -22,3 +22,4 @@ export {
   type CommunityInput,
 } from "./rules";
 export { isCommunityChoice, selectableIds, selectedCommunity } from "./selection";
+export { setupCommunityFileName, setupCommunityProposal } from "./setup";

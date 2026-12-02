@@ -20,6 +20,7 @@ const props = defineProps<{
   contact?: Contact | undefined;
   contacts: readonly Contact[];
   communities: readonly Community[];
+  managerFor?: string | undefined;
 }>();
 const emit = defineEmits<{ done: [id: string]; cancel: [] }>();
 
@@ -47,6 +48,7 @@ const {
   contact: props.contact,
   contacts: () => props.contacts,
   communities: () => props.communities,
+  managerFor: props.managerFor,
   root: () => root.value?.$el,
   done: (id) => emit("done", id),
 });

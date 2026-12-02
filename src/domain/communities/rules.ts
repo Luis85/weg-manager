@@ -23,6 +23,7 @@ const PlainIssueCode = Schema.Literals([
   "field.missing",
   "name.invalid",
   "name.too-long",
+  "name.taken",
   "short-code.invalid",
   "color.taken",
   "kind.invalid",

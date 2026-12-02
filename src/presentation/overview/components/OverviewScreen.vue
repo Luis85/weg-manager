@@ -1,23 +1,46 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
+import { useTemplateRef } from "vue";
 import { WEEK } from "../../../application/week";
 import { ErrorNotice, useNavigate } from "../../shell";
 import { HandoverPanel } from "../../week";
+import { useFirstSteps } from "../use-first-steps";
 import { useOverview } from "../use-overview";
+import FirstSteps from "./FirstSteps.vue";
 import OverviewActivity from "./OverviewActivity.vue";
 import OverviewCases from "./OverviewCases.vue";
 import OverviewCoverage from "./OverviewCoverage.vue";
 
 const navigate = useNavigate();
-const { t, data, message, scope, scopeName, communityName, retry, refreshing, matters } =
-  useOverview();
+const {
+  t,
+  data,
+  message,
+  scope,
+  scopeName,
+  communityName,
+  retry,
+  refreshing,
+  communities,
+  matters,
+} = useOverview();
+const { progress, hidden, hide, openMatter, openManager } = useFirstSteps(
+  () => communities.value,
+  () => matters.value,
+  () => scope.value,
+);
+const heading = useTemplateRef<HTMLElement>("heading");
+const dismiss = () => {
+  heading.value?.focus();
+  void hide.run();
+};
 </script>
 
 <template>
   <div class="wm:flex wm:flex-col wm:gap-5" data-testid="overview-screen">
     <header class="wm:flex wm:flex-wrap wm:items-start wm:justify-between wm:gap-2">
       <div class="wm:flex wm:flex-col wm:gap-1">
-        <h2 class="wm:text-lg wm:font-semibold">{{ t.route }}</h2>
+        <h2 ref="heading" tabindex="-1" class="wm:text-lg wm:font-semibold">{{ t.route }}</h2>
         <p class="wm:text-sm wm:text-muted" data-testid="overview-scope">{{ scopeName }}</p>
         <p v-if="data" class="wm:text-sm" data-testid="overview-next-week">
           {{ t.nextWeek(data.nextWeek) }}
@@ -33,6 +56,16 @@ const { t, data, message, scope, scopeName, communityName, retry, refreshing, ma
         @click="navigate(WEEK)"
       />
     </header>
+    <FirstSteps
+      v-if="progress && !hidden"
+      :matter-done="progress.matterDone"
+      :manager-done="progress.managerDone"
+      :selected-manager="progress.selectedManager"
+      :community-name="communityName(progress.community)"
+      @matter="openMatter(true)"
+      @manager="openManager"
+      @dismiss="dismiss"
+    />
     <div v-if="message" class="wm:flex wm:flex-col wm:items-start wm:gap-2">
       <ErrorNotice :message="message" />
       <UButton type="button" size="sm" :label="t.retry" @click="retry" />
@@ -41,7 +74,12 @@ const { t, data, message, scope, scopeName, communityName, retry, refreshing, ma
       {{ t.loading }}
     </p>
     <template v-if="data">
-      <OverviewCases :data="data" :community-name="communityName" :refreshing="refreshing" />
+      <OverviewCases
+        :data="data"
+        :community-name="communityName"
+        :refreshing="refreshing"
+        @create="openMatter(false)"
+      />
       <HandoverPanel
         :current="data.handover"
         :scope="scope"
@@ -50,7 +88,20 @@ const { t, data, message, scope, scopeName, communityName, retry, refreshing, ma
         :matters="matters.records"
         :community-name="communityName"
         empty-id="overview-no-handover"
-      />
+      >
+        <template #empty-action>
+          <p class="wm:text-sm wm:text-muted">{{ t.firstSteps.handoverHelp }}</p>
+          <UButton
+            type="button"
+            size="sm"
+            variant="outline"
+            color="neutral"
+            class="wm:self-start"
+            :label="t.firstSteps.handover"
+            @click="navigate(WEEK)"
+          />
+        </template>
+      </HandoverPanel>
       <OverviewCoverage
         :coverage="data.coverage"
         :community-name="communityName"

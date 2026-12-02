@@ -62,6 +62,7 @@ describe("UI language follows Obsidian", () => {
     expect(commandNames(registry)).toEqual({
       "open-view": "Ansicht öffnen",
       "copy-diagnostics": "Diagnose kopieren",
+      "show-first-steps": "Erste Schritte wieder einblenden",
     });
     expect(registry.ribbonIcons.map(({ title }) => title)).toEqual(["WEG Manager"]);
     expect(await tabTexts(registry)).toEqual({
@@ -84,6 +85,7 @@ describe("UI language follows Obsidian", () => {
       expect(commandNames(registry)).toEqual({
         "open-view": "Open view",
         "copy-diagnostics": "Copy diagnostics",
+        "show-first-steps": "Show first steps again",
       });
       // The product name in every language, so the entry id does not change with the language.
       expect(registry.ribbonIcons.map(({ title }) => title)).toEqual(["WEG Manager"]);

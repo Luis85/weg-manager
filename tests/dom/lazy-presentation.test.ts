@@ -45,7 +45,9 @@ describe("lazy presentation", () => {
       await flushPromises();
       expect(evaluated).toContain("mount");
       expect(evaluated).toContain("vue");
-      await eventually(() => expect(document.body.textContent).toContain("Beirat/Gemeinschaften"));
+      await eventually(() =>
+        expect(document.querySelector("[data-testid=setup-screen]")).not.toBeNull(),
+      );
       plugin.unload();
     },
     FIRST_OPEN_TIMEOUT_MS,

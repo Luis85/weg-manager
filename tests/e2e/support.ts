@@ -1,5 +1,6 @@
 import { browser } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
+import type { WorkspaceProbe } from "../support/shell/workspace-probe";
 
 /**
  * Helpers shared by the e2e specs. Code passed to `executeObsidian` is serialised and runs inside
@@ -131,7 +132,7 @@ export const cacheIdle = () =>
   });
 
 /** Obsidian's command dispatcher returns when it invokes the callback, before the view opens. */
-export const openView = () =>
+export const openDefaultView = () =>
   browser.executeObsidian(async ({ app }, id) => {
     const { commands } = (
       app as unknown as { commands: { commands: Record<string, { callback?: () => unknown }> } }
@@ -140,6 +141,21 @@ export const openView = () =>
     if (command?.callback === undefined) throw new Error(`no callback for Obsidian command ${id}`);
     await command.callback();
   }, `${PLUGIN_ID}:open-view`);
+
+/** Opens the community settings for existing feature fixtures or reveals their current view. */
+export const openView = () =>
+  browser.executeObsidian(async ({ app, plugins }, type) => {
+    const leaf = app.workspace.getLeavesOfType(type)[0];
+    const state = leaf?.getViewState().state;
+    const route = state?.["route"] as { readonly name?: string } | undefined;
+    const probe = (plugins.noteStoreProbe as unknown as { readonly workspace: WorkspaceProbe })
+      .workspace;
+    await probe.openRoute(
+      leaf === undefined || route?.name === "setup"
+        ? { name: "settings", section: "communities" }
+        : undefined,
+    );
+  }, VIEW_TYPE);
 
 /** Clicks one frame entry after its layout settles, then waits for the destination to render. */
 export const openFrameScreen = async (label: string, screen: string, root = browser.$(ROOT)) => {

@@ -17,7 +17,7 @@ import { matterList, matterListChanges } from "../../../application/matters";
 import { today, todayChanges } from "../../../application/shell";
 import { matchesFilter, matterType, shownNumber, type MatterFilter } from "../../../domain/matters";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
-import { ErrorNotice, useMessages, useStream } from "../../shell";
+import { ErrorNotice, useMessages, useRecordCreateRequest, useStream } from "../../shell";
 import MatterCard from "./MatterCard.vue";
 import MatterFilters from "./MatterFilters.vue";
 import MatterForm from "./MatterForm.vue";
@@ -55,6 +55,21 @@ const {
   saved,
   close,
 } = screen;
+
+const draftCommunity = shallowRef<string>();
+const formCommunity = computed(() => draftCommunity.value ?? selection.value.id);
+const begin = () => {
+  draftCommunity.value = undefined;
+  create();
+};
+useRecordCreateRequest(
+  "matters",
+  () => list.value.ready && communities.value.ready && contacts.value.ready,
+  (community) => {
+    draftCommunity.value = community;
+    create();
+  },
+);
 
 /** Which part of the screen shows (VIEW-03): the matters or the to-dos. */
 const segment = shallowRef<"matters" | "todos">("matters");
@@ -132,7 +147,7 @@ const sheetTitle = computed(() =>
         :disabled="!list.ready"
         data-focus="add"
         data-testid="matter-add"
-        @click="create"
+        @click="begin"
       />
     </header>
     <SegmentSwitch
@@ -174,7 +189,7 @@ const sheetTitle = computed(() =>
           :label="t.screen.add"
           data-focus="add"
           data-testid="matter-add"
-          @click="create"
+          @click="begin"
         />
       </div>
       <template v-else-if="hasRecords">
@@ -213,7 +228,7 @@ const sheetTitle = computed(() =>
           :matters="list.records"
           :communities="communities.records"
           :contacts="contacts.records"
-          :community="selection.id"
+          :community="formCommunity"
           @done="saved"
           @cancel="close"
         />

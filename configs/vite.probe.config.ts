@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, normalizePath, type Plugin } from "vite";
 
 /** Paths below resolve from the repository root, not from this folder. */
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = normalizePath(fileURLToPath(new URL("..", import.meta.url)));
 const PROBE = "tests/e2e/probe-plugin";
 
 const copyManifest = (): Plugin => ({

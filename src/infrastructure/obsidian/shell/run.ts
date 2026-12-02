@@ -10,9 +10,11 @@ import { reportUnexpected } from "../../../application/shell";
 export const runSafely = <A>(
   runtime: AppRuntime,
   effect: Effect.Effect<A, never, AppServices>,
+  signal?: AbortSignal,
 ): Promise<A | undefined> =>
   runtime
     .runPromise(
       effect.pipe(Effect.catchCause((cause) => Effect.as(reportUnexpected(cause), undefined))),
+      signal === undefined ? undefined : { signal },
     )
     .catch(() => undefined);

@@ -28,3 +28,12 @@ export const readCurrentRecord = <F extends NoteFields>(
       ? { ...record, body: note.body }
       : undefined;
   });
+
+/** A missing or unreadable linked record cannot provide live evidence. */
+export const readOptionalRecord = <F extends NoteFields>(
+  type: NoteType<F>,
+  ref: { readonly id: string; readonly path: string },
+) =>
+  Effect.catchTag(readCurrentRecord(type, ref), ["NoteNotFoundError", "NoteUnreadableError"], () =>
+    Effect.succeed(undefined),
+  );

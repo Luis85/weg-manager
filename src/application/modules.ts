@@ -1,6 +1,7 @@
 import { communitiesModule } from "./communities";
 import { contactsModule } from "./contacts";
 import { feedbackModule } from "./feedback";
+import { financeModule } from "./finance";
 import { mattersModule } from "./matters";
 import { notesModule } from "./notes";
 import { outboxModule } from "./outbox";
@@ -27,6 +28,7 @@ export const APP_MODULES = [
   outboxModule,
   overviewModule,
   feedbackModule,
+  financeModule,
 ] as const;
 
 /** The manifest of any module of the plugin. */

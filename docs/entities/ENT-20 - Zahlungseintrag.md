@@ -12,6 +12,7 @@ date: 2026-11-22
 
 > [!note] Abgelöst
 > Seit dem 22.11.2026 geht dieses Objekt in [[ENT-37 - Kontobewegung]] auf ([[00 - Fachliches Domänenmodell]], O-DM-5). Die Note bleibt als Referenz für Regeln und Felder.
+> Für manuelle Zahlungen gilt [[DV-22 - Kontobewegung v1]].
 
 ## Zweck
 

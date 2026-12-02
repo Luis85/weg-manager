@@ -78,3 +78,5 @@ export {
   type Capture,
   type Source,
 } from "./sources";
+export { matterAnchoredRoute } from "./routes";
+export { readMatterProvenance, relatedMatterProvenance } from "./matter-provenance";

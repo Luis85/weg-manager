@@ -1,0 +1,95 @@
+import { euroText } from "../../../domain/finance";
+
+const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+
+export const financeDe = {
+  open: "Rechnungsrest prüfen",
+  title: "Rechnungen und Zahlungen",
+  add: "Kostenbuchung anlegen",
+  needChoices:
+    "Ordne dem Vorgang einen Rechnungsbeleg zu und erfasse einen Lieferanten als Dritten der Gemeinschaft.",
+  empty: "Für diesen Vorgang sind noch keine Rechnungen erfasst.",
+  loading: "Rechnungen werden geladen …",
+  retry: "Erneut laden",
+  revise: "Korrigierte Fassung erfassen",
+  previous: "Frühere Fassung",
+  addPayment: "Kontobewegung erfassen",
+  correct: "Erfassung korrigieren",
+  cancelPayment: "Erfassung stornieren",
+  cancelQuestion: "Storno der lokalen Erfassung bestätigen",
+  review: "Zahlung für diese Fassung prüfen",
+  saveReview: "Zuordnung bestätigen",
+  cancelled: "Storniert",
+  superseded: "Durch Korrektur abgelöst",
+  needsReview: "Zuordnung für diese Rechnungsfassung prüfen",
+  duplicate: "Mögliche Doppelerfassung. Prüfe Betrag, Datum und Referenz.",
+  shared: "Sammelzahlung in Klärung",
+  resolve: "Gesamtbetrag dieser Rechnung zuordnen",
+  resolveHint:
+    "Bestätige die Zuordnung nur, wenn der gesamte Betrag nachweislich zu dieser Rechnung gehört.",
+  collectiveTargets: "Weitere betroffene Rechnungen für eine Sammelzahlung auswählen",
+  collectiveHint:
+    "Eine Bewegung für alle markierten Rechnungen. Die Rechnungsreste bleiben bis zur belegten Zuordnung offen.",
+  manualBalance: "Dokumentierter Rest laut manueller Erfassung",
+  movements: "Kontobewegungen",
+  unknown: "Unbekannt",
+  choose: "Bitte wählen",
+  save: "Speichern",
+  cancel: "Abbrechen",
+  invalid: "Prüfe die Angabe in diesem Feld.",
+  amountHint: "Ausgang mit Minuszeichen, Eingang mit Pluszeichen oder ohne Vorzeichen.",
+  payableHint:
+    "Nur den ausdrücklich belegten Zahlbetrag eintragen. Ohne diese Angabe bleibt der Rest zu klären.",
+  fields: {
+    supplier_id: "Lieferant",
+    source_id: "Beleg",
+    invoice_number: "Rechnungsnummer",
+    posted_on: "Rechnungsdatum",
+    version: "Rechnungsfassung",
+    invoice_kind: "Rechnungsart",
+    amount_cents: "Betrag in EUR",
+    total: "Gesamtbetrag in EUR",
+    credited_cents: "Bereits angerechnete Abschläge in EUR",
+    payable_cents: "Ausgewiesener Zahlbetrag in EUR",
+    due_on: "Fälligkeit",
+    review_note: "Prüfvermerk",
+    value_date: "Zahlungsdatum",
+    payment_status: "Zahlungsstatus",
+    receipt_state: "Belegstatus",
+    payment_ref: "Zahlungsreferenz",
+    assignment: "Zuordnung zur Rechnungsbasis",
+  },
+  states: { open: "Rest", settled: "Ausgeglichen", overpaid: "Überzahlung", unclear: "Zu klären" },
+  kinds: { single: "Einzelrechnung", instalment: "Abschlagsrechnung", final: "Schlussrechnung" },
+  statuses: {
+    prepared: "Vorbereitet",
+    reported_initiated: "Als veranlasst gemeldet",
+    reported_paid: "Als erfolgt gemeldet",
+    cancelled: "Erfassung storniert",
+  },
+  receipts: { missing: "Beleg fehlt", available: "Beleg vorhanden" },
+  assignments: { additional: "Zusätzlich", included: "Bereits enthalten", unclear: "Unklar" },
+  amount: (cents: number) => euro.format(euroText(cents)),
+  errors: {
+    field: {
+      title: "Angaben prüfen",
+      detail: "Ergänze die markierten Rechnungs- oder Zahlungsangaben.",
+    },
+    scope: {
+      title: "Zuordnung prüfen",
+      detail: "Öffne den Vorgang erneut und prüfe Gemeinschaft, Lieferant und Beleg.",
+    },
+    stale: {
+      title: "Grundlage geändert",
+      detail: "Öffne den aktuellen Stand erneut und prüfe die geänderten Angaben.",
+    },
+    revision: {
+      title: "Rechnungsfassung geändert",
+      detail: "Öffne die aktuelle Fassung und prüfe den Vorgänger.",
+    },
+    assignment: {
+      title: "Zuordnung unklar",
+      detail: "Prüfe die Bewegung und ihre Zuordnung zur angezeigten Rechnungsfassung.",
+    },
+  },
+};

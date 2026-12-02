@@ -45,11 +45,14 @@ describe("appRoutes", () => {
     expect(appRoutes.decode("settings")).toBe(appRoutes.start);
   });
 
-  it.each(["output", "offer-comparison"])("restores %s with a valid matter anchor", (name) => {
-    const route = { name, matterId: "matter-00000000-0000-4000-8000-000000000001" };
-    expect(appRoutes.decode(route)).toEqual(route);
-    expect(
-      appRoutes.decode({ ...route, matterId: "contact-00000000-0000-4000-8000-000000000001" }),
-    ).toBe(appRoutes.start);
-  });
+  it.each(["output", "offer-comparison", "invoice-balance"])(
+    "restores %s with a valid matter anchor",
+    (name) => {
+      const route = { name, matterId: "matter-00000000-0000-4000-8000-000000000001" };
+      expect(appRoutes.decode(route)).toEqual(route);
+      expect(
+        appRoutes.decode({ ...route, matterId: "contact-00000000-0000-4000-8000-000000000001" }),
+      ).toBe(appRoutes.start);
+    },
+  );
 });

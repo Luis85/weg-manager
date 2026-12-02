@@ -12,6 +12,7 @@ date: 2026-11-22
 
 > [!note] Abgelöst
 > Seit dem 22.11.2026 geht dieses Objekt in [[ENT-36 - Kostenbuchung]] auf ([[00 - Fachliches Domänenmodell]], O-DM-5). Die Note bleibt als Referenz für Regeln und Felder.
+> Der Dateivertrag für den dokumentierten Rechnungsrest ist [[DV-21 - Kostenbuchung v1]].
 
 ## Zweck
 

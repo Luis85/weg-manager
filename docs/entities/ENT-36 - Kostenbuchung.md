@@ -31,6 +31,8 @@ Eine Kostenbuchung hält gemeinschaftsweite Kosten fest: wer zahlt, an wen sie w
 
 A-Felder berechnet das Plugin. Sie stehen nach ADR 0007 nicht in der Notiz.
 
+**Umsetzung PBI-39 vom 03.12.2026.** Die Kostenbuchung enthält im Vorgang den Lieferanten, den Rechnungsbeleg, Rechnungsnummer, Art und Fassung. Dokumentgesamtbetrag, bereits angerechnete Beträge und der Zahlbetrag laut Dokument sind getrennte Angaben in ganzen EUR-Cent. Fehlt der belegte Zahlbetrag, bleibt der Rest offen. Die ursprüngliche Fassung, ihr Prüfvermerk und die darauf bezogenen Zuordnungen bleiben bei einer Korrektur erhalten. Budget und Umlage gehören zum weiteren Ausbau. Der geltende Dateivertrag ist [[DV-21 - Kostenbuchung v1]].
+
 ## Wertelisten
 
 Abgleichstatus (geschlossen, aus dem WCS):
@@ -45,7 +47,7 @@ Abgleichstatus (geschlossen, aus dem WCS):
 
 - Zahlende und Ziel-Gemeinschaften sind [[ENT-01 - Gemeinschaft]]. Zuordnung zu [[ENT-27 - Gemeingut]] und [[ENT-26 - Budget]]; der Verbrauch eines Budgets ist die Summe seiner Kostenbuchungen.
 - Der Abgleich läuft gegen [[ENT-37 - Kontobewegung]].
-- **Abgrenzung zu [[ENT-19 - Rechnung]]:** Die Rechnung erfasst ein Rechnungsdokument und seine Betragsbasis, um einen dokumentierten Rest zu verfolgen. Die Kostenbuchung verteilt Kosten auf Gemeinschaften, Gemeingüter und Budgets. Eine Rechnung kann Grundlage einer Kostenbuchung sein; ob das ein Verweis ist, ist offen (O-ENT36-2).
+- Die versionierte Rechnungsbasis aus [[ENT-19 - Rechnung]] ist Bestandteil der Kostenbuchung. Der Vorgang führt zur Erfassung und zur Prüfung des dokumentierten Rests.
 - Der Beleg ist ein [[ENT-08 - Dokument]].
 
 ## Regeln und Lebenszyklus

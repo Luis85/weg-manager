@@ -103,6 +103,9 @@ Pflicht sind `schema`, `id`, `number`, `community_id`, `kind`, `topic`, `outcome
 | `urgency` | Text, optional | Manuelle Einstufung in „Lage“ als `urgent` (hervorheben) oder `deferred` (zurückstufen). Ohne Einstufung ergibt sich die Hervorhebung aus dem Termin. | `urgent` |
 | `urgency_reason` | Text, optional | Grund der Hervorhebung als `signature`, `building_issue`, `cost` oder `other`. | `signature` |
 | `urgency_note` | Text, optional | Erläuterung in einer Zeile mit höchstens 300 Zeichen. Bei einer Zurückstufung und beim Grund `other` ist die Erläuterung erforderlich. | `Unterlagen werden bis zur Sitzung benötigt.` |
+| `preferred_offer_id` | Referenz, optional | Konkret bevorzugte Angebotsfassung desselben Vorgangs nach [[DV-20 - Angebot v1]]. | |
+| `preferred_offer_reason` | Text, optional | Begründung der internen Präferenz, höchstens 2000 Zeichen. | |
+| `preferred_offer_basis` | Text, optional | SHA-256-Prüfsumme der geprüften Angebotsfassung und ihres Belegs für die Erkennung späterer Änderungen. | |
 | `split_from_id` | Text, optional | Bei einem Teil: die `id` des aufgeteilten Vorgangs ([[PBI-06 - Sammelvorgänge aufteilen]]). | `matter-5d6e…` |
 | `split_into_ids` | Liste, optional | Beim aufgeteilten Vorgang: die `id`s seiner Teile. Er steht dann auf `obsolete`. | |
 | `merged_into_id` | Text, optional | Bei einer Dublette: die `id` des Vorgangs, in den sie zusammengeführt wurde ([[PBI-07 - Dubletten zusammenführen]]). Sie steht dann auf `obsolete`. | |
@@ -130,6 +133,7 @@ Pflicht sind `schema`, `id`, `number`, `community_id`, `kind`, `topic`, `outcome
 - Beim Speichern nur die geänderten Felder, je Feld zusammengeführt mit einer Änderung außerhalb des Plugins wie bei [[DV-01 - Gemeinschaft v1]]. Unbekannte Schlüssel, Kommentare, Zeilenenden und der Text darunter bleiben.
 - Der Prüfvermerk („überfällig“, „Termin erfragen“) wird berechnet und nie gespeichert.
 - Eine Dringlichkeitseinstufung aus „Lage“ schreibt ausschließlich `urgency`, `urgency_reason` und `urgency_note`. Zurücksetzen entfernt diese Felder. Die Ansicht zeigt die erfasste Frist auch nach einer begründeten Zurückstufung. Die Auswahl für die Wochenarbeit folgt ihren eigenen Regeln ([[PBI-24 - Zwischendurch Dringlichkeit prüfen]]).
+- Die Angebotspräferenz speichert die Fassung, Begründung und geprüfte Grundlage gemeinsam im Vorgang. Eine Überarbeitung des Angebots hat eine neue Kennung und ändert die gespeicherte Präferenz erst nach einer erneuten bewussten Auswahl.
 - Beim Aufteilen legt das Plugin die Teile an, mit neuen Nummern ab der höchsten + 1, der Gemeinschaft, Art, Thema und Quelle des Ursprungs und `split_from_id`; danach setzt es am Ursprung `status: obsolete`, `split_into_ids` und einen Eintrag `split` im Verlauf. Beim Zusammenführen übernimmt das Ziel die gewählten Werte der Dublette, `merged_from_ids` und einen Eintrag `merge`; die Dublette erhält `status: obsolete`, `merged_into_id` und ebenfalls einen Eintrag `merge`. Jeder Verlauf bleibt in seiner Notiz.
 
 ## Probleme

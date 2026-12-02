@@ -13,6 +13,15 @@ export {
 export { addHistoryEntry, changeDue, changeStatus, matterHistory } from "./history";
 export { describeMatterIssue, describeSourceIssue, describeTodoIssue } from "./i18n/describe";
 export { mergeMatters, splitMatter } from "./lineage";
+export {
+  createOffer,
+  offerComparisonChanges,
+  offerComparisonRevision,
+  preferOffer,
+  readOfferComparison,
+  type OfferComparison,
+  type OfferComparisonRow,
+} from "./offers";
 export { readReactionSourceProof, recordReaction, type ReactionSourceProof } from "./reactions";
 export { readPortalReview, reviewPortalSource, setMatterUrgency } from "./overview-actions";
 export {

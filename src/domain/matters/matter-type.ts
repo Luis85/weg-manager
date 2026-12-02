@@ -10,6 +10,7 @@ import {
   text,
   type RecordValues,
 } from "../notes";
+import { validOfferPreferenceReason } from "./offer";
 
 /** What kind of matter it is (ENT-04, closed; `third_party_promise` is ours). */
 export const MATTER_KINDS = [
@@ -95,6 +96,13 @@ export const matterType = defineNoteType({
     split_into_ids: references("matter"),
     merged_into_id: reference("matter"),
     merged_from_ids: references("matter"),
+    preferred_offer_id: reference("offer"),
+    preferred_offer_reason: text({
+      schema: Schema.String.check(Schema.makeFilter(validOfferPreferenceReason)),
+    }),
+    preferred_offer_basis: text({
+      schema: Schema.String.check(Schema.makeFilter((value) => /^[\da-f]{64}$/u.test(value))),
+    }),
   },
   migrations: {},
 });

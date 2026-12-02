@@ -19,19 +19,19 @@ Eine fachlich vergleichbare Angebotsfassung eines Anbieters mit nachvollziehbare
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
 | Technische Identität | `id` | Text | P | `offer-<uuid>` nach [[docs/adr/0007-vault-data-access.md\|ADR 0007]]. |
-| Schema | `schema` | Text | P | `weg-manager.offer/v1` (vorgeschlagen). |
+| Schema | `schema` | Text | P | `weg-manager.offer/v1` nach [[DV-20 - Angebot v1]]. |
 | Anbieter | `supplier_id` | Text | P | Person mit Rolle „Dritte“ ([[ENT-02 - Person und Rolle]]). |
 | Gemeinschaft | `community_id` | Text | P | Genau eine Gemeinschaft. |
-| Vorgang | `matter_id` | Text | O | Zugehöriger Vorgang oder Themenkontext. |
+| Vorgang | `matter_id` | Text | P | Zugehöriger Vorgang derselben Gemeinschaft. |
 | Angebotsfassung | `version` | Text | P | Fassung des Angebots. |
-| Leistungsbeschreibung | Body | Text | O | Beziehungsweise deren referenzierter Stand. |
+| Leistungsstand | `scope_version` | Text | O | Fassung der zugrunde liegenden Leistung. Fehlt sie, bleibt der Stand unbekannt. |
 | Betrag | `amount_eur` | Zahl | O | Betrag in EUR. Fehlt er, bleibt er unbekannt. |
-| Termin | `offered_on` | Datum | O | Ausführungstermin laut Angebot ([[ENT-05 - Termin]]). |
+| Preisbasis | `price_basis` | Text | O | `net`, `gross` oder `unknown`. |
+| Termin | `execution_on` | Datum | O | Ausführungstermin laut Angebot ([[ENT-05 - Termin]]). |
 | Ausschlüsse | `exclusions` | Text | O | |
 | Angebotsbindung | `valid_until` | Datum | O | |
-| Quelle und Original | `source`, `link` | Text | P | Beleg ([[ENT-07 - Quelle]], [[ENT-08 - Dokument]]). |
-| Auswahlbegründung | `selection_reason` | Text | O | Dokumentierte Begründung einer Auswahl. |
-| Budget | `budget_id` | Text | O | Später: das ermächtigende Budget ([[ENT-26 - Budget]]). |
+| Quelle | `source_id` | Text | P | Vorhandener Beleg des Vorgangs. Originale bleiben an der Quelle ([[ENT-07 - Quelle]], [[ENT-08 - Dokument]]). |
+| Vorgängerfassung | `supersedes_id` | Text | O | Vorausgehende Angebotsfassung desselben Anbieters im Vorgang. |
 
 **Abbildung auf das WCS:** Angebotsfrage = Vorgang der Art Frage; Freigabe = Budget mit `zustimmung_beirat`; Auftrag = Vertrag der Art Sonstiges oder Wartung ([[ENT-29 - Vertrag]]).
 
@@ -45,6 +45,7 @@ Anbieter über [[ENT-02 - Person und Rolle]]; Termine über [[ENT-05 - Termin]].
 
 - Fehlende Werte bleiben unbekannt ([[DF-17 - Angebotsfassungen und Vergleich]]).
 - Alte Leistungsstände werden sichtbar, frühere Originalfassungen nicht still ersetzt.
+- Eine Überarbeitung erhält eine eigene Notiz. Die begründete interne Präferenz wird im zugehörigen Vorgang auf einer konkreten geprüften Fassung festgehalten. Siehe [[DV-03 - Vorgang v1]].
 - Null, ein oder mehrere Angebote bleiben bearbeitbar; keine pauschale Mindestzahl und keine automatische Auswahl.
 - Alternative Angebote werden nicht zu einer Auftragssumme addiert.
 
@@ -58,9 +59,9 @@ Das WCS kennt kein Angebotsobjekt. Die Note bleibt als unsere Ergänzung eigenst
 
 ## Offene Punkte
 
-- **O-ENT18-1:** Die Leistungsfassung ist vorerst Bestandteil des Angebots, keine eigene Entität.
-- **O-ENT18-2:** Anfrage- und Auftragsmodell sowie die endgültige Beziehung zum bisherigen Handwerkervorgang werden vor Umsetzung konkretisiert.
-- **O-ENT18-3:** Zusammenführung mit [[ENT-26 - Budget]] und [[ENT-29 - Vertrag]] prüfen, wenn diese gebaut werden. Technische Speicherung und endgültiger Umfang bleiben offen.
+- **O-ENT18-1 (02.12.2026):** Der Leistungsstand wird getrennt von der Angebotsfassung in derselben Notiz geführt.
+- **O-ENT18-2 (02.12.2026):** Der Vergleich beginnt beim vorhandenen Vorgang. Anfrage und Auftrag bleiben eigene Ausbauschritte.
+- **O-ENT18-3:** Zusammenführung mit [[ENT-26 - Budget]] und [[ENT-29 - Vertrag]] prüfen, wenn diese gebaut werden. [[DV-20 - Angebot v1]] beschreibt die Speicherung des Angebotsvergleichs.
 
 ## Herkunft und Anforderungen
 

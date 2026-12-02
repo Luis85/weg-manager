@@ -31,5 +31,7 @@ export const describeMattersError = (
     return { severity: "warning", ...messages.errors.invalidUrgency[error.reason] };
   if (error._tag === "InvalidPortalReviewError")
     return { severity: "warning", ...messages.errors.invalidPortalReview[error.reason] };
+  if (error._tag === "InvalidOfferError")
+    return { severity: "warning", ...messages.offers.errors[error.reason] };
   return { severity: "warning", ...messages.errors[matterErrorDetails[error._tag]] };
 };

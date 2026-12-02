@@ -11,6 +11,7 @@ defineProps<{
   type?: "text" | "email" | "tel" | "date" | "number";
   help?: string | undefined;
   required?: boolean;
+  readOnly?: boolean;
   /** The field that takes the focus when the sheet opens. */
   autofocus?: boolean;
 }>();
@@ -22,6 +23,7 @@ const emit = defineEmits<{ change: [value: string]; blur: [] }>();
     <UInput
       :model-value="value"
       :type="type ?? 'text'"
+      :readonly="readOnly"
       class="wm:w-full"
       :aria-required="required ? 'true' : undefined"
       :data-autofocus="autofocus ? '' : undefined"

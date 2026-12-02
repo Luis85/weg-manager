@@ -1,5 +1,6 @@
 import type { MattersCatalog } from "./catalog";
 import { lineIssues } from "./line-issues";
+import { offersEn } from "./offers";
 import { reactionsEn } from "./reactions";
 import { privateContentEn } from "./private-content";
 import { sourcesEn } from "./sources-en";
@@ -13,6 +14,7 @@ export const mattersEn: MattersCatalog = {
   reactions: reactionsEn,
   privateContent: privateContentEn,
   route: "Matters",
+  offers: offersEn,
   screen: {
     title: "Matters",
     intro: (folder) => `Each matter is a note in the folder "${folder}".`,
@@ -63,6 +65,9 @@ export const mattersEn: MattersCatalog = {
     split_into_ids: "Split into",
     merged_into_id: "Merged into",
     merged_from_ids: "Merged from",
+    preferred_offer_id: "Preferred offer revision",
+    preferred_offer_reason: "Reason for the offer preference",
+    preferred_offer_basis: "Reviewed basis of the offer preference",
   },
   kinds: {
     manager_promise: "Manager's promise",

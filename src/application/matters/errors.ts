@@ -7,6 +7,7 @@ import {
   SourceFieldIssue,
   TodoFieldIssue,
 } from "../../domain/matters";
+import type { InvalidOfferError } from "./offer-error";
 
 const EntryIssue = Schema.Literals(["text.missing", "text.invalid", "occurred-on.invalid"]);
 const StatusChangeIssue = Schema.Literals([
@@ -144,7 +145,8 @@ export type MattersError =
   | InvalidSourceError
   | SourceCaptureRecoveryError
   | InvalidSourceClassificationError
-  | InvalidRetentionDecisionError;
+  | InvalidRetentionDecisionError
+  | InvalidOfferError;
 
 /** One key per member of `MattersError`; typecheck fails while one is missing or extra. */
 export const MATTERS_ERROR_TAG_KEYS = {
@@ -162,4 +164,5 @@ export const MATTERS_ERROR_TAG_KEYS = {
   SourceCaptureRecoveryError: true,
   InvalidSourceClassificationError: true,
   InvalidRetentionDecisionError: true,
+  InvalidOfferError: true,
 } satisfies Record<MattersError["_tag"], true>;

@@ -113,7 +113,15 @@ describe("Today in Obsidian", () => {
       assert.deepStrictEqual(days, ["2026-11-22"]);
       yield* advance(time, SECOND);
       assert.deepStrictEqual(days, ["2026-11-22", "2026-11-23"]);
-      yield* advance(time, 48 * HOUR);
+      // Jump between the boundaries, then let the scheduled minute polls cross them.
+      yield* advance(time, MINUTE);
+      assert.deepStrictEqual(days, ["2026-11-22", "2026-11-23"]);
+      time.setClock(new Date("2026-11-23T23:59:00Z"));
+      yield* advance(time, MINUTE);
+      assert.deepStrictEqual(days, ["2026-11-22", "2026-11-23", "2026-11-24"]);
+      yield* advance(time, MINUTE);
+      time.setClock(new Date("2026-11-24T23:59:00Z"));
+      yield* advance(time, MINUTE);
       assert.deepStrictEqual(days, ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25"]);
       assert.strictEqual(yield* today.current, "2026-11-25");
     });
@@ -163,7 +171,8 @@ describe("Today in Obsidian", () => {
     return Effect.gen(function* () {
       const { days } = yield* started(layer);
       yield* advance(time, 30 * SECOND);
-      yield* advance(time, 23 * HOUR - MINUTE);
+      time.setClock(new Date("2026-03-29T21:58:00Z"));
+      yield* advance(time, MINUTE);
       assert.deepStrictEqual(days, ["2026-03-28", "2026-03-29"]);
       yield* advance(time, MINUTE);
       assert.deepStrictEqual(days, ["2026-03-28", "2026-03-29", "2026-03-30"]);

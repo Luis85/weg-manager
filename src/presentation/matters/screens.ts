@@ -8,6 +8,8 @@ import type { ModuleScreens } from "../shell";
 export const mattersScreens = {
   screens: {
     matters: () => import("./index").then(({ mattersScreen }) => mattersScreen),
+    "offer-comparison": () =>
+      import("./components/OfferComparisonScreen.vue").then((screen) => screen.default),
   },
   sections: {},
   menu: [

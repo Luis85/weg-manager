@@ -7,6 +7,10 @@ describe("appRoutes", () => {
     expect(appRoutes.decode({ name })).toEqual({ name });
   });
 
+  it.each(["period-analysis", "product-feedback"])("restores the %s view", (name) => {
+    expect(appRoutes.decode({ name })).toEqual({ name });
+  });
+
   it("decodes the setup route for onboarding", () => {
     expect(appRoutes.decode({ name: "setup" })).toEqual({ name: "setup" });
   });

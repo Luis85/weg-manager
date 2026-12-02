@@ -3,6 +3,17 @@ import { isCalendarDate } from "../notes";
 import type { CalendarDay, Weekday } from "../shell";
 import { addDays, weekStartOf } from "../week";
 
+export {
+  analyzePeriod,
+  validAnalysisPeriod,
+  type AnalysisCandidates,
+  type AnalysisChoice,
+  type AnalysisEvent,
+  type AnalysisMetric,
+  type AnalysisRow,
+  type AnalysisTimeline,
+} from "./period-analysis";
+
 /** The activity starts on the latest handover day, with a rolling fallback (PBI-24/25). */
 export const overviewWindow = (
   today: CalendarDay,

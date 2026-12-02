@@ -1,7 +1,9 @@
+import { periodAnalysisEn } from "./analysis";
 import type { OverviewCatalog } from "./catalog";
 
 export const overviewEn: OverviewCatalog = {
   route: "Overview",
+  analysis: periodAnalysisEn,
   loading: "Reading the overview …",
   retry: "Read again",
   allCommunities: "All communities",

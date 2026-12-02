@@ -11,6 +11,8 @@ scope: spaeter
 
 Beobachtung, Erwartung und Auswirkung einer Schwierigkeit bleiben zusammen nachvollziehbar. Ein Bericht beziehungsweise Kopiertext ist noch keine externe Meldung. Vor Weitergabe werden private Inhalte geprüft; kein automatisches GitHub-Issue. Spätere Produktversion und erneute Beurteilung bleiben der ursprünglichen Beobachtung zugeordnet.
 
+Am 02.12.2026 für PBI-37 festgelegt. Die lokale Produktfeedbacknotiz hält auch den betroffenen Ablauf fest. Für eine Weitergabe formuliert der Beirat einen getrennten, bereinigten Kopiertext und bestätigt dessen Vorschau. Die externe Meldung erfolgt manuell und kann danach über ihren Link zugeordnet werden.
+
 ## Synthetischer Abnahmeanker
 
 Ein Feedbackbericht wird vorbereitet, aber noch nicht eingereicht. Eine spätere Verbesserung ist mit der Beobachtung verbunden; ohne erneute Beurteilung wird keine Pilotbestätigung behauptet.

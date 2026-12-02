@@ -1,13 +1,22 @@
+import { Schema } from "effect";
 import { defineModule } from "../module";
 import { firstStepsLayer, showFirstSteps } from "./first-steps";
 import { overviewDe } from "./i18n/de";
 import { overviewEn } from "./i18n/en";
-import { OverviewRoute } from "./routes";
+import type { InvalidPeriodAnalysisError } from "./period-analysis";
+import { OverviewRoute, PeriodAnalysisRoute } from "./routes";
 
 export const overviewModule = defineModule({
   name: "overview",
   catalog: { de: overviewDe, en: overviewEn },
-  routes: [OverviewRoute],
+  errors: {
+    tags: { InvalidPeriodAnalysisError: true },
+    describe: (error: InvalidPeriodAnalysisError, catalog) => ({
+      severity: "warning",
+      ...catalog.analysis.errors[error.reason],
+    }),
+  },
+  routes: [Schema.Union([OverviewRoute, PeriodAnalysisRoute])],
   services: firstStepsLayer,
   commands: [
     {

@@ -39,9 +39,9 @@ Als Pilotnutzer möchte ich Beobachtung, Erwartung und Auswirkung erfassen und s
 
 ## Akzeptanzkriterien
 
-1. Ein prüfbarer Bericht nennt Ablauf, Beobachtung, Erwartung und Auswirkung; ein Link oder Kopiertext genügt.
-2. Vor externer Meldung werden private Inhalte geprüft; kein automatisches GitHub-Issue.
-3. Eine spätere Version und erneute Beurteilung lassen sich zur Beobachtung zuordnen; dies ist keine Vorabpilotpflicht.
+1. In der Hilfe wird eine eigene lokale Notiz mit Ablauf, Beobachtung, Erwartung und Auswirkung erfasst.
+2. Für die Weitergabe wird eine separat bearbeitete, bereinigte Fassung in der Vorschau ausdrücklich geprüft und dann kopiert. Ein Link kann eine tatsächlich extern eingereichte Meldung zuordnen.
+3. Eine spätere Version und ihre erneute Beurteilung können an derselben Beobachtung ergänzt werden. Frühere Beurteilungen bleiben nachvollziehbar.
 
 ## Herkunft und Regeln
 
@@ -53,8 +53,15 @@ P Kernstory 6 und Abschnitt 10; US-16. Quellkürzel: 01-Quellabdeckung (historis
 
 ## Refinementgrenze
 
-Noch grob; vor Aufnahme in ein Release fachliche Detailfälle und offene Scopefragen klären. Keine Entwicklungsfreigabe.
+Die erste Fassung umfasst lokale Erfassung, Wiedervorlage über die vorhandene Notiz und die Vorbereitung einer manuellen Weitergabe.
 
 ## Business Rules
 
 [[DF-16 - Produktfeedback und externe Meldung]].
+
+## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Die Hilfe erhält einen Einstieg zum Produktfeedback. Ablauf, Beobachtung, Erwartung und Auswirkung stehen in einer eigenen lokalen Notiz. Spätere Beurteilungen werden mit ihrer Produktversion an derselben Notiz ergänzt.
+  - Für die externe Weitergabe erstellt der Beirat eine separat bearbeitbare, bereinigte Fassung, prüft die Vorschau ausdrücklich und kopiert erst dann. Nach einer manuellen Meldung kann er ihren Link in der Notiz hinterlegen.
+- 02.12.2026 · Umsetzung. „Einstellungen › Hilfe“ öffnet Produktfeedback. Die lokale Notiz nach [[DV-19 - Produktfeedback v1]] nimmt weitere versionierte Beurteilungen und einen optionalen externen Meldungslink auf. Die Kopiervorschau beginnt leer und bleibt Sitzungszustand. Tests prüfen das Anhängen, die erneute Freigabe nach Textänderungen und den tatsächlich kopierten Text.

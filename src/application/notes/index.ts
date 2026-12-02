@@ -65,7 +65,7 @@ export {
   type NoteTypeRegistry,
   type UnindexedSnapshot,
 } from "./note-index";
-export { readCurrentNote } from "./current-note";
+export { readCurrentNote, readCurrentRecord } from "./current-note";
 export { saveFileContracts } from "./file-contracts";
 export { sha256 } from "./sha256";
 export { readWorkspaceBackup, type WorkspaceBackupPreview } from "./workspace-backup-scope";

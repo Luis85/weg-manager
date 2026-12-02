@@ -68,7 +68,7 @@ Das WCS kennt keinen Ausgabestand. Die Note bleibt als unsere Ergänzung eigenst
 
 - **O-ENT15-1:** PBI-28 verwendet eine lesbare lokale Markdown-Notiz mit geordneter Auswahl und exaktem Vorschautext ([[DV-16 - Ausgabestand v1]]).
 - **O-ENT15-2:** Eine ausdrücklich gewählte Vertretung kann aktuell eingestufte interne Bewertungsabschnitte nach Einzelauswahl und Bestätigung in der Vorschau erhalten.
-- **O-ENT15-3:** Nutzen spätere Berichte (Quartal, ETV, Stellungnahme) dieses Objekt oder ein eigenes?
+- **O-ENT15-3:** Quartalsüberblick und Versammlungsvorlage nutzen das eigenständige Markdown-Ausgabeformat [[DV-18 - Berichte und Versammlungsvorlagen v1]]. Der Quartalsüberblick bindet zwei Sprachfassungen an dieselbe Auswahl geprüfter Sachinformationen einer Gemeinschaft. Die Versammlungsvorlage dokumentiert einen internen Arbeitsentwurf. Die Speicherung ist ein lokaler Ausgabestand. Für Stellungnahmen bleibt die Zuordnung offen.
 
 ## Herkunft und Anforderungen
 

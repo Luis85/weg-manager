@@ -1,8 +1,12 @@
+import { agendaDe } from "./agenda";
 import type { OutboxCatalog } from "./catalog";
 import { outputDe } from "./output";
+import { quarterlyDe } from "./quarterly";
 
 export const outboxDe: OutboxCatalog = {
+  agenda: agendaDe,
   output: outputDe,
+  quarterly: quarterlyDe,
   route: "Postausgang",
   suggestions: "Vorschläge",
   noSuggestions: "Für aktuelle Einzelentwürfe liegt kein Vorschlag vor.",

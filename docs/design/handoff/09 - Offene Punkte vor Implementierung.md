@@ -21,7 +21,7 @@ date: 2026-11-22
 | O-04 | Vorbereitungsaufwand ohne KI | Vorschlag in [[Konzept - Vorbereitung ohne KI]], im Pilottest prüfen |
 | O-05 | Gemeinschaftsangaben (Organisationsform TG) | Einstellungen, Kürzel. Die Gemeinschaftsnotiz führt die Art als freien Text ohne Rechtsform ([[DV-01 - Gemeinschaft v1]]) |
 | O-06 | Umfang Vertretung | Ausgabe für Vertretung |
-| O-07 | spätere Berichtsfreigabe | Ausgabe |
+| O-07 | Entschieden am 02.12.2026. Eigentümerberichte enthalten geprüfte Sachinformationen der jeweiligen Gemeinschaft. Die Versammlungsvorlage ist ein interner Arbeitsentwurf. | [[K-07 - Sachstand gezielt teilen und Bewertungen intern halten]], [[PBI-34 - Quartalsüberblick zusammenstellen]], [[PBI-35 - Versammlungsvorlage vorbereiten]] |
 | O-08 | Releaseangaben | Erststart, Hilfe |
 
 ## Designentscheidungen (O-D)

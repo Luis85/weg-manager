@@ -71,6 +71,8 @@ Bezieht sich auf Vorgänge derselben Gemeinschaft. Kann mehrere passende Nachric
 
 ## Datenschutz
 
+Für die interne Versammlungsvorlage nach [[PBI-35 - Versammlungsvorlage vorbereiten]] kann der Beirat Entscheidungskarten einer Gemeinschaft bewusst auswählen. Anlass, Optionen, Empfehlung und Quellen werden gemäß [[DV-18 - Berichte und Versammlungsvorlagen v1]] lesbar zusammengestellt. Ein Beschlussentwurf bleibt als vorgeschlagener Wortlaut gekennzeichnet. Die Entscheidungskarte und ihre Nachweise behalten ihre Rolle im Vorgang.
+
 Kontext, Optionen und Entwurf enthalten keine Daten anderer Eigentümer. Bewertungen wie „nicht eingehalten“ oder Eskalationsstufen erscheinen auf der Karte nur für Beirat und Vertretung.
 
 ## Abweichungen vom WCS

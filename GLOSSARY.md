@@ -290,6 +290,15 @@ The board’s designation of a source text or original as factual information, a
 **Disclosure review** (German: Prüfung für die Weitergabe):
 The board’s explicit check of a specific version of a source text or original before it can be included in an external handoff.
 
+**Quarterly overview** (German: Quartalsüberblick):
+A bilingual Markdown report of explicitly selected, reviewed facts for the owners of one community in one calendar quarter.
+
+**Assembly template** (German: Versammlungsvorlage):
+A board-internal Markdown draft that brings selected decision cards and their evidence together for discussion.
+
+**Agenda item** (German: Tagesordnungspunkt):
+A topic in the assembly template with its context, options, recommendation and evidence.
+
 **Reviewed output** (German: Geprüfter Ausgabestand):
 The saved text and selected attachments reviewed for one recipient context, one community and one date.
 

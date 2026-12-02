@@ -2,6 +2,14 @@ import type { NotesCatalog } from "./catalog";
 
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const notesDe: NotesCatalog = {
+  fileContracts: {
+    title: "Dateiverträge",
+    detail:
+      "Speichere die Markdown-Verträge und den Leitfaden im Vault. Damit kannst du die Notizen auch mit einem gewöhnlichen Texteditor lesen und bearbeiten.",
+    save: "Dateiverträge als ZIP speichern",
+    saving: "Dateiverträge werden gepackt …",
+    saved: "ZIP gespeichert.",
+  },
   errors: {
     emptyBackup: {
       title: "Keine Dateien zur Sicherung",

@@ -69,6 +69,13 @@ export type RecordTexts<Issue extends KeyedIssue> = {
  * `Catalog` (`src/application/messages.ts`). Both languages are typed against it.
  */
 export type NotesCatalog = {
+  readonly fileContracts: {
+    readonly title: string;
+    readonly detail: string;
+    readonly save: string;
+    readonly saving: string;
+    readonly saved: string;
+  };
   readonly errors: {
     readonly notFound: Text;
     readonly pathTaken: Text;

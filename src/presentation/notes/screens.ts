@@ -1,11 +1,12 @@
 import type { ModuleScreens } from "../shell";
 
 /**
- * The notes module's screens (ADR 0006): the data issues and workspace backup sections.
+ * The notes module's screens (ADR 0006): data issues, workspace backup and the Help action.
  * Vue-free: each component loads when it is first shown.
  */
 export const notesScreens = {
   screens: {},
+  help: () => import("./components/HelpFileContracts.vue").then((module) => module.default),
   sections: {
     backup: {
       label: (catalog) => catalog.notes.backup.title,

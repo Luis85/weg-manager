@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setLogLevel } from "../../../../src/application/shell";
-import { closeAll, openCommunities } from "../../../support/communities/screen";
+import { closeAll, openCommunities, openSettings } from "../../../support/communities/screen";
 
 afterEach(closeAll);
 
@@ -51,5 +51,17 @@ describe("the local help (PBI-32)", () => {
       expect(screen.text("help-diagnostics-text")).toContain("Protokollstufe: debug"),
     );
     expect(screen.clipboard.writes()).toEqual([report]);
+  });
+
+  it("saves the local file contracts only on request and shows the resulting vault path", async () => {
+    const screen = await openSettings("help", { language: "en" });
+    const destination = "WEG Manager/Dokumentation/WEG-Manager-Dateivertraege.zip";
+    expect(screen.files.paths()).toEqual([]);
+    await screen.until(() => expect(screen.button("Save file contracts as ZIP")).toBeDefined());
+    await screen.click(screen.button("Save file contracts as ZIP"));
+    await screen.until(() =>
+      expect(screen.text("help-file-contracts-saved")).toContain(destination),
+    );
+    expect(screen.files.paths()).toEqual([destination]);
   });
 });

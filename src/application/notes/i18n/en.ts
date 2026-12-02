@@ -2,6 +2,14 @@ import type { NotesCatalog } from "./catalog";
 
 /** English, sentence case as in Obsidian: first the cause, then the action. */
 export const notesEn: NotesCatalog = {
+  fileContracts: {
+    title: "File contracts",
+    detail:
+      "Save the Markdown contracts and guide in your vault. They explain how to read and edit the notes with a regular text editor.",
+    save: "Save file contracts as ZIP",
+    saving: "Packing file contracts …",
+    saved: "ZIP saved.",
+  },
   errors: {
     emptyBackup: {
       title: "No files to back up",

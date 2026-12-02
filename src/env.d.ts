@@ -6,10 +6,16 @@ declare module "*.vue" {
 
 declare module "*.css";
 
+declare module "*.md?raw" {
+  const contents: string;
+  export default contents;
+}
+
 interface ImportMetaEnv {
   readonly MODE: string;
 }
 
 interface ImportMeta {
   readonly env: ImportMetaEnv;
+  readonly glob: import("vite").ImportGlobFunction;
 }

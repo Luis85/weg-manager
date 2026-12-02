@@ -57,7 +57,7 @@ Als Nutzer möchte ich einem AI-Agent Zugriff auf meinen Vault oder Ordner geben
 4. Ungültiges oder vorübergehend unvollständiges Frontmatter, doppelte IDs, beschädigte Beziehungen und neuere unbekannte Schemata werden erkennbar behandelt. Wiederaufnahme nach Korrektur erzeugt keine Dubletten.
 5. Geänderte Entscheidung, Frist oder Textfassung macht betroffene bestehende Prüfstände erneut prüfbedürftig. Agentenschreiben erzeugt keinen erfundenen menschlichen Versand, Beschluss, Zahlungsnachweis oder eine tatsächlich nicht erfolgte Bestätigung.
 6. Agentenzugriff ist optional und vom Nutzer beziehungsweise der Umgebung gesteuert. Das Plugin führt dafür keine automatische externe Übertragung ein und behauptet keine Zugriffssperre durch interne UI-Labels.
-7. Intern wird ein synthetischer Bestand einmal bei geschlossenem Plugin und einmal während offener Bearbeitung extern gelesen und verändert; gültige Übernahme, Konflikt, Fehler und erhaltene Originale werden nachvollziehbar geprüft. Dies ist eine geplante Abnahme, noch kein bestandener Test.
+7. Die Abnahme prüft externes Lesen und Schreiben eines synthetischen Bestands bei deaktiviertem Plugin und während offener Bearbeitung. Gültige Übernahme, Konflikte, Fehler und erhaltene Originale werden nachvollziehbar geprüft.
 
 ## Herkunft und Regeln
 
@@ -70,3 +70,8 @@ Direkte Produktvorgabe vom 15.11.2026, dokumentiert in [[K-14 - Markdown und Fro
 ## Refinementgrenze
 
 Das konkrete Schema, die Dateinamenkonvention, Erkennungs-/Schreibmechanik und Testwerkzeuge werden technisch entworfen. Ihre Dokumentation und die werkzeugunabhängige Nutzbarkeit sind verbindliche Abnahmeziele, nicht auf später verschobene Fähigkeiten.
+
+## Kommentare
+
+- 02.12.2026 · Für die Fortsetzung übernommen. Die erste Abnahme nutzt einen reproduzierbaren Node-Dateieditor an einem synthetischen Test-Vault. Sie prüft einen Vorgang mit verknüpftem To-do und Quelle bei deaktiviertem und bei laufendem Plugin, einen Schreibkonflikt, unveränderte Originalbytes und einen veralteten Freigabestand.
+- 02.12.2026 · Umsetzung. Der Obsidian-E2E schreibt die synthetischen Dateien aus dem WDIO-Prozess über das Dateisystem. Er belegt die gültige Übernahme nach dem Aktivieren, eine erneute Konfliktentscheidung nach dem zweiten externen Schreiben und den Schutz fremder Notizbytes und Originale. Geänderter Quelltext wird nach einer bestehenden Freigabe erneut prüfbedürftig. Die Abnahme verwendet einen festen Dateieditor als reproduzierbaren Stellvertreter für eine Agentenumgebung.

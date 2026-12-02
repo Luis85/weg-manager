@@ -44,6 +44,9 @@ _Avoid_: file, page, document
 The documented form of the notes of one record type: its fields, their meaning and its version. People and agents may create and change notes by it without the plugin.
 _Avoid_: schema (the version marker inside a note), format, data model
 
+**File contract bundle** (German: Dateivertragspaket):
+A locally saved ZIP of the published file contracts and a guide to reading and editing vault notes.
+
 **Issue**:
 A named reason why a note or a value breaks its file contract or a rule. An issue is shown to the user and never repaired silently.
 _Avoid_: error, warning, violation, problem

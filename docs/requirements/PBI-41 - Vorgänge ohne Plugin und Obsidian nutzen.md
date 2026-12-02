@@ -65,3 +65,8 @@ Direkte Produktvorgabe vom 15.11.2026, dokumentiert in [[K-14 - Markdown und Fro
 ## Refinementgrenze
 
 Das konkrete Schema, die Dateinamenkonvention, Erkennungs-/Schreibmechanik und Testwerkzeuge werden technisch entworfen. Ihre Dokumentation und die werkzeugunabhängige Nutzbarkeit sind verbindliche Abnahmeziele, nicht auf später verschobene Fähigkeiten.
+
+## Kommentare
+
+- 02.12.2026 · Für die Fortsetzung übernommen. Einstellungen › Hilfe bietet ein lokal speicherbares ZIP mit allen veröffentlichten Dateiverträgen und einem kurzen Leitfaden zu IDs, Verweisen und vertragskonformen Änderungen.
+- 02.12.2026 · Umsetzung. Die Hilfe speichert auf Anfrage den Leitfaden und die kanonischen Markdown-Verträge im Unterordner `Dokumentation` des eingestellten Arbeitsordners. Das ZIP enthält ausschließlich Dokumentation. Ein Obsidian-E2E prüft Speicheraktion und Archivinhalt. Der Abnahmetest zu PBI-42 belegt das Lesen und Bearbeiten der ursprünglichen Notizen ohne Export.

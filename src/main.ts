@@ -13,6 +13,13 @@ export default class WegManagerPlugin extends Plugin {
     await this.handle;
   }
 
+  override onUserEnable(): void {
+    void this.handle?.then(
+      (handle) => handle.openOnUserEnable(),
+      () => undefined,
+    );
+  }
+
   /**
    * Obsidian calls this when `data.json` changed on disk outside Obsidian (Sync, another program),
    * then refreshes the settings tab. Waits for a load still in progress; after an unload or a

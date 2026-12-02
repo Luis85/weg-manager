@@ -11,7 +11,7 @@ import {
 } from "../../../application/contacts";
 import { contactType } from "../../../domain/contacts";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
-import { ErrorNotice, useMessages, useStream } from "../../shell";
+import { ErrorNotice, useMessages, useRecordCreateRequest, useStream } from "../../shell";
 import ContactCard from "./ContactCard.vue";
 import ContactForm from "./ContactForm.vue";
 
@@ -44,6 +44,20 @@ const {
   saved,
   close,
 } = screen;
+
+const managerFor = shallowRef<string>();
+const begin = () => {
+  managerFor.value = undefined;
+  create();
+};
+useRecordCreateRequest(
+  "contacts",
+  () => list.value.ready && communities.value.ready,
+  (community) => {
+    managerFor.value = community;
+    create();
+  },
+);
 
 const showInactive = shallowRef(false);
 const shown = computed(() =>
@@ -96,7 +110,7 @@ const sheetTitle = computed(() =>
         :disabled="!list.ready"
         data-focus="add"
         data-testid="contact-add"
-        @click="create"
+        @click="begin"
       />
     </header>
     <ErrorNotice
@@ -126,7 +140,7 @@ const sheetTitle = computed(() =>
         :label="t.screen.add"
         data-focus="add"
         data-testid="contact-add"
-        @click="create"
+        @click="begin"
       />
     </div>
     <template v-else-if="list.records.length > 0">
@@ -162,6 +176,7 @@ const sheetTitle = computed(() =>
           :contact="editing.record"
           :contacts="list.records"
           :communities="communities.records"
+          :manager-for="managerFor"
           @done="saved"
           @cancel="close"
         />

@@ -29,6 +29,9 @@ const behindModal = provideModals();
  * of the settings screen, the record of a detail screen): routes are compared by name.
  */
 const isCurrent = (entry: RouteLike, route: RouteLike) => entry.name === route.name;
+const hideNavigation = computed(
+  () => routing.definition.showNavigation?.(routing.route.value) === false,
+);
 
 const entries = computed<FrameEntry[]>(() =>
   frameMenu(routing.definition).map((entry) => ({
@@ -43,7 +46,13 @@ const entries = computed<FrameEntry[]>(() =>
 <template>
   <UApp :locale="locale" :portal="portal" :toaster="null">
     <component :is="content" v-if="content" />
-    <AppFrame v-else :entries="entries" :history="history" :inert="behindModal">
+    <AppFrame
+      v-else
+      :entries="entries"
+      :history="history"
+      :inert="behindModal"
+      :hide-navigation="hideNavigation"
+    >
       <template v-if="routing.context" #context>
         <component :is="routing.context" />
       </template>

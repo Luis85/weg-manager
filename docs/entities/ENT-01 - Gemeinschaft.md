@@ -54,6 +54,7 @@ Vorgang, Thema, Entscheidungskarte, Nachrichtenentwurf, To-do und einzelne Beric
 - Der Kontext ist bei jeder Bearbeitung und Ausgabe sichtbar (B-FR-01).
 - Eine Gemeinschaft der Art „Viertel“ trägt nur teilbare Daten: Gemeingüter, gemeinsame Kosten und Vorgänge, die alle Beteiligten betreffen. Daten einer einzelnen WEG wandern nicht in das Viertel (WCS FR-V11).
 - Anlegen, Ändern und Löschen regelt [[DV-01 - Gemeinschaft v1]]. Löschen legt die Note in den Papierkorb.
+- Die Einrichtung nimmt mehrere Gemeinschaften auf. Der Beirat prüft Namen, Kürzel, Art, Farbe und Einheitenbezeichnung vor dem Anlegen. Gültige bestehende Gemeinschaften werden aus dem Vault erkannt ([[PBI-74 - Beim ersten Aktivieren in die Einrichtung geführt werden]], [[PBI-75 - Gemeinschaften im Einrichtungsassistenten anlegen]]).
 
 ## Datenschutz
 

@@ -13,5 +13,7 @@ export const describeCommunitiesError = (
   switch (error._tag) {
     case "InvalidCommunityError":
       return { severity: "warning", ...messages.errors.invalid };
+    case "SetupReviewChangedError":
+      return { severity: "warning", ...messages.errors.setupReviewChanged };
   }
 };

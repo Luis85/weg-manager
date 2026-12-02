@@ -103,5 +103,16 @@ export const useOverview = () => {
   onScopeDispose(() => window.clearTimeout(timer));
 
   const retry = () => (retryable.value ? rebuild.run() : refresh());
-  return { t, data, message, scope, scopeName, communityName, retry, refreshing, matters };
+  return {
+    t,
+    data,
+    message,
+    scope,
+    scopeName,
+    communityName,
+    retry,
+    refreshing,
+    communities,
+    matters,
+  };
 };

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import UButton from "@nuxt/ui/components/Button.vue";
 import { computed } from "vue";
+import { MATTERS } from "../../../application/matters";
 import type { OverviewData } from "../../../application/overview";
-import { useMessages } from "../../shell";
+import { useMessages, useNavigate } from "../../shell";
 import OverviewActivityItems from "./OverviewActivityItems.vue";
 
 const props = defineProps<{
@@ -11,6 +13,7 @@ const props = defineProps<{
 }>();
 const catalog = useMessages();
 const t = catalog.overview.activity;
+const navigate = useNavigate();
 const items = computed(() =>
   props.data.activity.map(({ matter, entry, period }) => {
     const title = matter.values.outcome ?? matter.fileName;
@@ -51,7 +54,17 @@ const groups = computed(() =>
   <section :aria-label="t.title" class="wm:flex wm:flex-col wm:gap-2">
     <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
     <p class="wm:text-xs wm:text-muted">{{ t.period(data.activitySince, data.today) }}</p>
-    <p v-if="empty" class="wm:text-sm wm:text-muted">{{ t.empty }}</p>
+    <div v-if="empty" class="wm:flex wm:flex-col wm:items-start wm:gap-2">
+      <p class="wm:text-sm wm:text-muted">{{ t.empty }}</p>
+      <UButton
+        type="button"
+        size="sm"
+        variant="outline"
+        color="neutral"
+        :label="catalog.overview.firstSteps.matters"
+        @click="navigate(MATTERS)"
+      />
+    </div>
     <div
       v-for="group in groups"
       :key="group.key"

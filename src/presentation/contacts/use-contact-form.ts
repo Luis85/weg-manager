@@ -11,6 +11,7 @@ import type { Community } from "../../application/communities";
 import {
   contactType,
   hasOwnerRole,
+  roleEntry,
   sameNameContacts,
   validateContact,
   type ContactInput,
@@ -37,6 +38,7 @@ export const useContactForm = (options: {
   readonly contacts: () => readonly Contact[];
   readonly communities: () => readonly Community[];
   readonly root: () => HTMLElement | undefined;
+  readonly managerFor?: string | undefined;
   readonly done: (id: string) => void;
 }) => {
   const catalog = useMessages();
@@ -67,7 +69,12 @@ export const useContactForm = (options: {
   const record = useRecordForm({
     type: contactType,
     record: contact,
-    initial: contact === undefined ? { kind: "person" } : {},
+    initial:
+      contact === undefined
+        ? options.managerFor === undefined
+          ? { kind: "person" }
+          : { kind: "company", roles: [roleEntry(options.managerFor, "manager")] }
+        : {},
     create: (input) => createContact(effective(input), saveOptions(input)),
     update: (row, input) => updateContact(row, effective(input), saveOptions(input)),
     invalid: "InvalidContactError",

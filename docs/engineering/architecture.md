@@ -451,6 +451,8 @@ The shell keeps weekly contextual hint dismissals in the same device store. A sh
 
 The Help settings section describes the local workflow and links to the Data Issues and Backup sections. The diagnostics preview captures the sanitized report on request. The copy action writes that exact preview to the clipboard.
 
+The overview keeps the First Steps card's visibility per device and vault. Progress is derived from the vault's valid communities, matters and assigned active managers. Its actions open existing record forms through a one-time request in the surface's navigation. These requests are consumed after the destination is ready and never enter saved view state.
+
 ### Today
 
 `Today` (`src/application/shell/today.ts`, PBI-61, [ADR 0002](../adr/0002-architecture.md), amendment 2026-11-22) is the user's local calendar day, for values derived from it such as "overdue". It is a port of the shell, one field of `AppAdapters` (`today`), built after the logger, so it is part of `ShellServices`. No feature uses it yet.
@@ -481,6 +483,10 @@ The Help settings section describes the local workflow and links to the Data Iss
 - Icons are bundled offline. Add new `lucide:*` names to `SHELL_ICONS` in `configs/vite.shared.ts`.
 
 ## Communities
+
+The setup route is a full-width screen without a frame menu. The host chooses between setup and the overview for a new view after checking the community index. The manual activation hook can open or reveal setup. Loading the plugin at ordinary Obsidian startup never opens a view.
+
+The community setup service holds the draft and completed writes in its runtime. Review checks the complete batch against live vault files. Confirming rechecks the reviewed values and writes exact note names. Each successful write is kept when a later row fails. Finishing selects the first created community and opens the overview.
 
 The tracer slice (PBI-56): module `communities` in every layer. The worked example in [adding-a-feature.md](adding-a-feature.md) walks through its files.
 

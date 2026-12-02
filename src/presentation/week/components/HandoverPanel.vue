@@ -90,7 +90,10 @@ const showAll = computed(() => overall.value || props.scope === undefined);
       <p v-if="warning" class="wm:text-sm wm:text-warning" data-testid="handover-unavailable">
         {{ entry ? t.incomplete : t.unavailable }}
       </p>
-      <p v-else-if="!entry" class="wm:text-sm wm:text-muted" :data-testid="emptyId">{{ t.none }}</p>
+      <div v-else-if="!entry" class="wm:flex wm:flex-col wm:gap-2">
+        <p class="wm:text-sm wm:text-muted" :data-testid="emptyId">{{ t.none }}</p>
+        <slot name="empty-action" />
+      </div>
     </template>
   </section>
 </template>

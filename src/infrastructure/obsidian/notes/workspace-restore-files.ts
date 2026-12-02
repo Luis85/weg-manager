@@ -37,17 +37,23 @@ const visiblePath = (config: string, path: string): boolean =>
 const directoryList = (vault: Vault, folder: string) =>
   vault.adapter.list(folder === "/" ? "" : folder);
 
-const hasOnlyPaths = (vault: Vault, expected: ReadonlySet<string>) => {
+const skipLinkedFolder = (kind: "markdown" | undefined, folder: string, disk: Segment) =>
+  kind === "markdown" && folder !== "/" && disk === "blocked";
+
+const hasOnlyPaths = (vault: Vault, expected: ReadonlySet<string>, kind?: "markdown") => {
   const pending = ["/"];
   const config = configKey(vault);
   const disk = restoreDisk(vault.adapter);
   const visible = (path: string) => visiblePath(config, path);
+  const unexpected = (path: string) =>
+    visible(path) && (kind !== "markdown" || /\.md$/i.test(path)) && !expected.has(path);
   const visit = async (): Promise<boolean> => {
     const folder = pending.pop();
     if (folder === undefined) return true;
-    if (disk.checkRoot && (await disk.stat(folder)) !== "folder") return false;
+    const type = disk.checkRoot ? await disk.stat(folder) : "folder";
+    if (type !== "folder") return skipLinkedFolder(kind, folder, type) ? visit() : false;
     const { files, folders } = await directoryList(vault, folder);
-    if (files.some((path) => visible(path) && !expected.has(path))) return false;
+    if (files.some(unexpected)) return false;
     for (const child of folders) if (visible(child)) pending.push(child);
     return visit();
   };
@@ -117,7 +123,7 @@ const createAt = async (
 
 export const workspaceRestoreFiles = (
   vault: Vault,
-): Pick<VaultFiles["Service"], "restoreTarget" | "restoreFile" | "hasOnlyRestorePaths"> => {
+): Pick<VaultFiles["Service"], "restoreTarget" | "restoreFile" | "hasOnlyVisiblePaths"> => {
   const inspect = inspectPath(vault);
   return {
     restoreTarget: (path) =>
@@ -125,9 +131,9 @@ export const workspaceRestoreFiles = (
         try: async () => (await inspect(path)).status,
         catch: (cause) => new VaultReadError({ cause }),
       }),
-    hasOnlyRestorePaths: (paths) =>
+    hasOnlyVisiblePaths: (paths, kind) =>
       Effect.tryPromise({
-        try: () => hasOnlyPaths(vault, paths),
+        try: () => hasOnlyPaths(vault, paths, kind),
         catch: (cause) => new VaultReadError({ cause }),
       }),
     restoreFile: (path, bytes) =>

@@ -3,6 +3,7 @@ import {
   defineAsyncComponent,
   inject,
   shallowRef,
+  watch,
   type App,
   type Component,
   type InjectionKey,
@@ -14,12 +15,16 @@ import type { Route } from "../../application/routes";
 import type { RouteHistory, RouteLike } from "../../application/shell";
 import type { SurfaceDefinition, ViewNavigation } from "./routing";
 
+type CreateRoute = Extract<Route, { name: "contacts" | "matters" }>;
+type CreateRequest = { readonly route: CreateRoute["name"]; readonly community: string };
+
 /** The routing of one surface. It is typed by `RouteLike` here; the composables narrow it. */
 type SurfaceRouting = {
   readonly definition: SurfaceDefinition<RouteLike>;
   readonly route: Readonly<ShallowRef<RouteLike>>;
   readonly history: Readonly<ShallowRef<RouteHistory<RouteLike>>>;
   readonly navigate: (route: RouteLike) => void;
+  readonly createRequest: ShallowRef<CreateRequest | undefined>;
   readonly back: () => void;
   readonly forward: () => void;
   /** The async component of each route name, created once per surface. */
@@ -58,7 +63,9 @@ export const provideRouting = <R extends RouteLike>(
 ): (() => void) => {
   const history = shallowRef<RouteHistory<R>>(navigation.history());
   const route = shallowRef<R>(history.value.current);
+  const createRequest = shallowRef<CreateRequest>();
   const stop = navigation.onChange((next) => {
+    if (createRequest.value?.route !== next.current.name) createRequest.value = undefined;
     history.value = next;
     route.value = next.current;
   });
@@ -68,6 +75,7 @@ export const provideRouting = <R extends RouteLike>(
     route,
     history,
     navigate: (next) => navigation.navigate(next as R),
+    createRequest,
     back: () => navigation.back(),
     forward: () => navigation.forward(),
     screenOf: (next) => {
@@ -109,6 +117,33 @@ export const useRoute = <R extends RouteLike = Route>(): Readonly<ShallowRef<R>>
  */
 export const useNavigate = <R extends RouteLike = Route>(): ((route: R) => void) =>
   useRouting().navigate;
+
+/** Opens a form within this surface once. The request is never stored in Obsidian's view state. */
+export const useOpenRecordCreate = () => {
+  const routing = useRouting();
+  return (route: CreateRoute, community: string) => {
+    routing.createRequest.value = { route: route.name, community };
+    routing.navigate(route);
+  };
+};
+
+/** Receives the request once the destination has loaded the records needed by its form. */
+export const useRecordCreateRequest = (
+  route: CreateRequest["route"],
+  ready: () => boolean,
+  open: (community: string) => void,
+): void => {
+  const { createRequest } = useRouting();
+  watch(
+    [createRequest, ready],
+    ([request, settled]) => {
+      if (!settled || request?.route !== route) return;
+      createRequest.value = undefined;
+      open(request.community);
+    },
+    { immediate: true },
+  );
+};
 
 export type ViewHistory = {
   readonly canGoBack: Readonly<Ref<boolean>>;

@@ -25,6 +25,7 @@ import {
   writeCommand,
 } from "../../../application/notes/adapter";
 import { EventBus, VaultReadError } from "../../../application/shell";
+import { clashKey } from "../../../domain/notes";
 import { normalizePath } from "./normalize-path";
 
 /**
@@ -152,6 +153,12 @@ export const memoryNoteStore = (parseYaml?: (text: string) => unknown) => {
       { siblingsOf, foldersIn },
       async ({ folder, path, frontmatter }, body) => {
         await disk();
+        if (
+          note.exactName &&
+          siblingsOf(folder).some((entry) => clashKey(entry) === clashKey(path))
+        ) {
+          throw madeUp("the exact name became occupied");
+        }
         addFolders(folder);
         notes.set(path, { frontmatter, body });
         created(path);

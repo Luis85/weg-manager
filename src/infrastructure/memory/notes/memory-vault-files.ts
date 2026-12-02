@@ -86,11 +86,13 @@ export const memoryVaultFiles = (readNote?: (path: string) => Uint8Array | undef
         return path;
       }),
     restoreTarget: (path) => Effect.sync(() => restoreTarget(path)),
-    hasOnlyRestorePaths: (expected) =>
+    hasOnlyVisiblePaths: (expected, kind) =>
       Effect.sync(() =>
-        [...files.keys()].every(
-          (path) => expected.has(path) || path.split("/").some((part) => part.startsWith(".")),
-        ),
+        [...files.keys()]
+          .filter((path) => kind !== "markdown" || /\.md$/i.test(path))
+          .every(
+            (path) => expected.has(path) || path.split("/").some((part) => part.startsWith(".")),
+          ),
       ),
     restoreFile: (path, bytes) =>
       Effect.suspend(() => {

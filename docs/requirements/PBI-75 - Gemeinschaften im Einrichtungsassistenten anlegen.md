@@ -68,3 +68,12 @@ Gemeinschaften lassen sich heute in der Gemeinschaftsverwaltung anlegen ([[PBI-5
 Schritt 3 des Ablaufs aus [[F-25 - Onboarding und Einführung]]; Gestaltung in [[VIEW-09 - Einrichtung]]. Muster „Add another“ und „Antworten prüfen“, Assistenten nach NN/g: [[Onboarding-Research - Erststart, Einrichtung und Einführung]], Abschnitt 3. Dateivertrag: `docs/contracts/DV-01 - Gemeinschaft v1.md`.
 
 ## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Der Assistent schlägt für ähnlich benannte Gemeinschaften die jeweils nächste freie Variante des Kürzels vor. Auf der Prüfseite bleibt das Kürzel änderbar.
+  - Ändert sich der Vault zwischen Prüfen und Anlegen, bleiben die Eingaben erhalten. Betroffene Angaben werden gegen den aktuellen Stand erneut geprüft.
+
+- 02.12.2026 · Umsetzung.
+  - Die Einrichtung verwaltet mehrere Gemeinschaften in zwei Schritten. Die Prüfseite zeigt die Vorschläge und den Ablageort. Der bestätigte Schreibvorgang prüft den Vault erneut und legt jede Gemeinschaft am vorgesehenen Pfad an ([[DV-01 - Gemeinschaft v1]]).
+  - Eingaben und abgeschlossene Teilschritte bleiben während derselben Plugin-Sitzung verfügbar. Nach einem Schreibfehler wird die jeweils offene Gemeinschaft erneut geprüft. Unit- und DOM-Tests decken Kollisionen, Unterbrechung und Wiederaufnahme ab.
+  - Beim Wiederöffnen bleibt ein begonnener Entwurf erreichbar, auch wenn zwischenzeitlich eine gültige Gemeinschaft von außen hinzugekommen ist.

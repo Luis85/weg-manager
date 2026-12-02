@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, useTemplateRef } from "vue";
-import type { Matter, Source } from "../../../application/matters";
+import { MATTERS, type Matter, type Source } from "../../../application/matters";
 import type { OverviewData } from "../../../application/overview";
 import { OpenNoteButton } from "../../notes";
-import { WeekHint, useMessages } from "../../shell";
+import { WeekHint, useMessages, useNavigate } from "../../shell";
 import OverviewPortalReviews from "./OverviewPortalReviews.vue";
 
 const props = defineProps<{
@@ -11,7 +12,9 @@ const props = defineProps<{
   communityName: (id: string | undefined) => string;
   refreshing: boolean;
 }>();
-const t = useMessages().overview.coverage;
+const catalog = useMessages();
+const t = catalog.overview.coverage;
+const navigate = useNavigate();
 const heading = useTemplateRef<HTMLElement>("heading");
 const matterLink = (matter: Matter, reason?: string) => ({
   title: matter.values.outcome ?? matter.fileName,
@@ -43,6 +46,14 @@ const summary = computed(() => {
   if (props.coverage.state === "incomplete") return t.incomplete;
   return props.refreshing || props.coverage.state === "loading" ? "" : t.known;
 });
+const empty = computed(
+  () =>
+    !props.refreshing &&
+    !props.coverage.indexUnavailable &&
+    props.coverage.state === "known" &&
+    groups.value.length === 0 &&
+    props.coverage.unreviewedPortalSources.length === 0,
+);
 </script>
 
 <template>
@@ -54,6 +65,16 @@ const summary = computed(() => {
     <h3 ref="heading" tabindex="-1" class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
     <WeekHint step="intake" :focus-after-dismiss="heading" />
     <p v-if="summary" class="wm:text-sm" data-testid="overview-coverage-status">{{ summary }}</p>
+    <UButton
+      v-if="empty"
+      type="button"
+      size="sm"
+      variant="outline"
+      color="neutral"
+      class="wm:self-start"
+      :label="catalog.overview.firstSteps.matters"
+      @click="navigate(MATTERS)"
+    />
     <OverviewPortalReviews
       :sources="coverage.unreviewedPortalSources"
       :community-name="communityName"

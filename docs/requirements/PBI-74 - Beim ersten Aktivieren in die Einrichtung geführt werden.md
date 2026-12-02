@@ -61,3 +61,11 @@ Heute öffnet sich die Plugin-Ansicht nur über das Symbol in der Seitenleiste o
 Schritt 2 des Ablaufs aus [[F-25 - Onboarding und Einführung]]; Abwägung in [[K-19 - Onboarding über Einrichtungsassistent, Erste Schritte und Hinweise im Kontext]]. Plattformbefunde zu `onUserEnable` und `onLayoutReady`: [[Onboarding-Research - Erststart, Einrichtung und Einführung]], Abschnitt 1. Routen nach `docs/adr/0008-navigation-and-view-state.md`.
 
 ## Kommentare
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Gibt es nur widersprüchliche oder beschädigte Gemeinschaftsnotizen, öffnet sich die Einrichtung mit einem sichtbaren Hinweis und einem direkten Zugang zu den Datenproblemen.
+  - Beim erneuten Aktivieren wird ein bereits geöffneter Einrichtungstab aktiviert. Bei Bedarf öffnet das Plugin einen neuen Tab.
+
+- 02.12.2026 · Umsetzung.
+  - Die ausdrückliche Aktivierung prüft den bereiten Notizindex. Ein Vault ohne gültige Gemeinschaft erhält einen Einrichtungstab. Beim Öffnen über Symbol oder Befehl entscheidet der Vault-Bestand, und die Einrichtung zeigt einen Ladezustand, solange die Prüfung läuft.
+  - DOM- und Obsidian-Tests prüfen die Aktivierung, die Tab-Wiederverwendung und den normalen Neustart. Einrichtung und erkannte Datenprobleme öffnen ohne Dateischreibvorgang.

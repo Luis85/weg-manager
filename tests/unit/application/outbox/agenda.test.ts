@@ -123,6 +123,8 @@ describe("internal assembly agenda (PBI-35)", () => {
           text,
           /Tagesordnung[\s\S]*1\. Karte 2\n2\. Beleuchtung[\s\S]*Anlass[\s\S]*Die Beleuchtung ist zu schwach/,
         );
+        assert.match(text, /^## 1\. Karte 2$/m);
+        assert.match(text, /^## 2\. Beleuchtung$/m);
         assert.match(
           text,
           /Optionen[\s\S]*Lampe tauschen[\s\S]*Schnellere Umsetzung[\s\S]*Vorhandene Lampe umstellen[\s\S]*Kabel prüfen[\s\S]*Weniger Kosten/,

@@ -153,6 +153,7 @@ describe("quarterly report (PBI-34)", () => {
         const current = yield* readPreview(true);
         const approval = { de: true, en: true, basisHash: current.basisHash };
         for (const reviews of [
+          { ...approval, de: false },
           { ...approval, en: false },
           { ...approval, basisHash: initial.basisHash },
         ]) {
@@ -163,6 +164,13 @@ describe("quarterly report (PBI-34)", () => {
           saveQuarterlyReport({ ...current, text: "Anderer Text" }, approval),
         );
         assert.deepInclude(forged, { _tag: "InvalidOutputError", reason: "stale" });
+        const oldBasis = yield* Effect.flip(
+          saveQuarterlyReport(
+            { ...current, basisHash: initial.basisHash },
+            { ...approval, basisHash: initial.basisHash },
+          ),
+        );
+        assert.deepInclude(oldBasis, { _tag: "InvalidOutputError", reason: "stale" });
         assert.deepEqual(fixture.files.paths(), [ORIGINAL]);
         const { path } = yield* saveQuarterlyReport(current, approval);
         const another = yield* saveQuarterlyReport(current, approval);

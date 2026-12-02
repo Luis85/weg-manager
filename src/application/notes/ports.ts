@@ -60,6 +60,8 @@ export class NoteStore extends Context.Service<
   {
     /** Every record in the vault (frontmatter `schema` starts with `weg-manager.`), by path. */
     readonly list: Effect.Effect<readonly Note[], VaultReadError>;
+    /** Reads properties from captured Markdown bytes without consulting the metadata cache. */
+    backupFrontmatter(bytes: Uint8Array): Frontmatter;
     /** The note at `path`; a note without frontmatter, or whose YAML is broken, has `{}`. */
     read(path: string): Effect.Effect<Note, NoteNotFoundError | VaultReadError>;
     /**
@@ -139,13 +141,17 @@ export class IdGenerator extends Context.Service<
 /** One live reference from a Markdown note, in its body or in a named property. */
 export type OriginalBacklink = { readonly notePath: string; readonly property?: string };
 
-/** The vault's linked originals. Notes and their writes stay with `NoteStore`. */
+/** Vault files and linked originals. Structured note edits go through `NoteStore`. */
 export class VaultFiles extends Context.Service<
   VaultFiles,
   {
+    /** Visible regular vault files, including Markdown, as vault-relative paths. */
+    readonly listPaths: Effect.Effect<readonly string[], VaultReadError>;
+    /** Resolves a folder like a write, choosing its exact spelling before any aliases. */
+    folderPath(folder: string): Effect.Effect<string, VaultReadError>;
     /** Whether a file lies at `path`. */
     exists(path: string): Effect.Effect<boolean>;
-    /** The current bytes of an original, or none when its path is missing. */
+    /** The current raw bytes, including Markdown for backup, or none when its path is missing. */
     read(path: string): Effect.Effect<Uint8Array | undefined, VaultReadError>;
     /**
      * The path of the file a link (`linkpath`, the target of a wikilink) in the note at `from`

@@ -8,7 +8,12 @@ import {
   sha256,
   type PickedFile,
 } from "../../../application/notes";
-import { planNewFile, trashCommand, writeCommand } from "../../../application/notes/adapter";
+import {
+  planNewFile,
+  trashCommand,
+  vaultFolder,
+  writeCommand,
+} from "../../../application/notes/adapter";
 import { VaultReadError } from "../../../application/shell";
 import { originalBacklinks } from "./original-backlinks";
 import { openInTab, vaultTree } from "./vault-tree";
@@ -52,6 +57,20 @@ export const vaultFilesLayer = (app: App): Layer.Layer<VaultFiles> => {
   const fileAt = (path: string) => active(vault.getFileByPath(normalizePath(path)));
 
   return Layer.succeed(VaultFiles)({
+    folderPath: (folder) =>
+      Effect.try({
+        try: () => vaultFolder(normalizePath(folder), foldersIn),
+        catch: (cause) => new VaultReadError({ cause }),
+      }),
+    listPaths: Effect.try({
+      try: () =>
+        vault
+          .getFiles()
+          .filter((file) => !trashed.has(file))
+          .map(({ path }) => path)
+          .toSorted(),
+      catch: (cause) => new VaultReadError({ cause }),
+    }),
     exists: (path) => Effect.sync(() => fileAt(path) !== null),
     read: (path) =>
       Effect.suspend(() => {

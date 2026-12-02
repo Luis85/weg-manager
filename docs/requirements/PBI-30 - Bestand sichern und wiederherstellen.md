@@ -74,3 +74,16 @@ Alt FR-18; P G5; P NFR-3/4. Quellkürzel: 01-Quellabdeckung (historische Quelle:
 ## Refinementgrenze
 
 Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe sind offen. Anwendbare Qualitätsanforderungen und offene Entscheidungen im [[02-MVP-PRD]] gehören zur Abnahme.
+
+## Kommentare
+
+- 01.12.2026 · Für die gebündelte Fortsetzung zugrunde gelegte Annahmen.
+  - Im ersten Inkrement erstellt der Beirat unter Einstellungen › Sicherung nach Vorschau eine lokale Arbeitsbereichssicherung. Enthalten sind die sichtbaren Dateien des Arbeitsordners, ausgelagerte WEG-Manager-Notizen und ihre auflösbaren Originale.
+  - Dateien und Pfade bleiben im ZIP erhalten. Ein Manifest hält Pfade, Prüfsummen und fehlende Originalverweise fest. Eine unvollständige Sicherung kann ausdrücklich gespeichert werden.
+  - Die Sicherung ist von Empfängerpaketen getrennt und enthält weder den Obsidian-Konfigurationsordner noch den Papierkorb oder bereits erzeugte Pakete. Die Wiederherstellung in einen leeren Arbeitsbereich folgt als zweites Inkrement.
+
+- 01.12.2026 · Umsetzung des ersten Inkrements.
+  - Kriterium 1 ist umgesetzt. Der Vorschaudialog ermittelt den Arbeitsordner, ausgelagerte WEG-Manager-Notizen und zugehörige Originale. Unvollständige Sicherungen sind in Vorschau und Manifest erkennbar. Das Archiv schreibt die Dateien bytegenau unter nummerierte Archivpfade und hält ihre Vault-Pfade und Prüfsummen fest ([[DV-17 - Arbeitsbereichssicherung v1]]).
+  - Die Auswahl beruht auf den Originalbytes der Markdown-Notizen. Vor dem Schreiben prüft das Plugin die Auswahl erneut und vergleicht die Hashwerte der für Originalverweise maßgeblichen Notizen.
+  - Für Kriterium 2 folgt die Wiederherstellung in einen leeren Arbeitsbereich. Die Sicherung verändert vorhandene Fachnotizen und Originale nicht. Für Kriterium 3 bleiben die gepackten Markdown-Dateien mit gewöhnlichen Archivwerkzeugen lesbar.
+  - Tests prüfen ursprüngliche Dateien, fehlende Originale, verschobene Fachnotizen, veraltete Cache-Einträge, ähnlich benannte Ordner und Abbruch bei zwischenzeitlicher Änderung. Der DOM-Test deckt Vorschau und ausdrückliches Speichern ab.

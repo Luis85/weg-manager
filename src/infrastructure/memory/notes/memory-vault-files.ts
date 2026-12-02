@@ -8,7 +8,7 @@ import {
   type OriginalBacklink,
   type PickedFile,
 } from "../../../application/notes";
-import { planNewFile } from "../../../application/notes/adapter";
+import { planNewFile, vaultFolder } from "../../../application/notes/adapter";
 import { normalizePath } from "./normalize-path";
 
 /** The folder a path lies in; `/` for the vault root. */
@@ -40,6 +40,8 @@ export const memoryVaultFiles = () => {
   const plan = (folder: string, name: string, planned: readonly string[] = []) =>
     planNewFile(folder, name, normalizePath, siblingsOf, foldersIn, planned);
   const layer = Layer.succeed(VaultFiles)({
+    folderPath: (folder) => Effect.sync(() => vaultFolder(normalizePath(folder), foldersIn)),
+    listPaths: Effect.sync(() => [...files.keys()].toSorted()),
     exists: (path) => Effect.sync(() => files.has(normalizePath(path))),
     read: (path) => Effect.sync(() => files.get(normalizePath(path))?.slice()),
     // As Obsidian: the exact path, else the one file whose name the link names.

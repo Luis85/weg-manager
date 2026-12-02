@@ -110,6 +110,7 @@ describe("the settings navigation of the app", () => {
       expect(sections(screen.root)).toEqual([
         { text: de.communities.route, current: "page" },
         { text: `${n.dataIssues.title} ${n.dataIssues.count(2)}`, current: null },
+        { text: n.backup.title, current: null },
       ]),
     );
     const navigation = screen.root.querySelector("[data-testid=settings-sections]");
@@ -120,7 +121,7 @@ describe("the settings navigation of the app", () => {
     await screen.click(screen.root.querySelectorAll("[data-testid=settings-sections] button")[1]);
     await screen.until(() => expect(screen.q("data-issues-screen")).toBeDefined());
     expect(screen.q("communities-screen")).toBeUndefined();
-    expect(sections(screen.root).map((entry) => entry.current)).toEqual([null, "page"]);
+    expect(sections(screen.root).map((entry) => entry.current)).toEqual([null, "page", null]);
   });
 
   it("shows no count while every note can be read", async () => {
@@ -130,6 +131,7 @@ describe("the settings navigation of the app", () => {
     expect(sections(screen.root).map((entry) => entry.text)).toEqual([
       de.communities.route,
       n.dataIssues.title,
+      n.backup.title,
     ]);
     expect(screen.q("data-issues-count")).toBeUndefined();
   });
@@ -140,6 +142,7 @@ describe("the settings navigation of the app", () => {
       expect(sections(screen.root).map((entry) => entry.text)).toEqual([
         "Communities",
         "Data issues 2 notes",
+        "Backup",
       ]),
     );
   });

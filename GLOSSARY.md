@@ -359,6 +359,9 @@ _Avoid_: data problems, errors, broken notes
 The first record type built through every layer, to prove the path that all later types take.
 _Avoid_: walking skeleton, demo, prototype
 
+**Workspace backup** (German: Arbeitsbereichssicherung):
+A local ZIP of the raw files in the workspace, including managed records and their linked originals.
+
 ## Not yet named
 
 The domain model follows the WCS data dictionary (K-20); its German terms and fields are in `docs/entities/00 - Fachliches Domänenmodell.md`. Verlaufseintrag, Eskalation, Entscheidungskarte, Übergabe, Prüfvermerk, Person und Rolle, Thema, Termin and the other entities in `docs/entities/` get their English term here when their slice is planned. The keys in the entity notes are proposals until then. Host and vault events keep the name event; they are not the domain's Verlaufseintrag.

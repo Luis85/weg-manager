@@ -21,6 +21,7 @@ import {
   planRename,
   trashCommand,
   bodyOfText,
+  frontmatterOfBytes,
   updateNoteText,
   writeCommand,
 } from "../../../application/notes/adapter";
@@ -134,6 +135,7 @@ const obsidianNoteStore = (app: App): NoteStore["Service"] => {
     });
 
   return NoteStore.of({
+    backupFrontmatter: frontmatterOfBytes(parseYaml),
     list: vaultRead(() =>
       recordNotes(
         vault.getMarkdownFiles().map((file) => ({

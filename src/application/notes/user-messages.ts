@@ -35,6 +35,8 @@ const PLAIN: {
   NoteIndexReadError: { text: "indexRead", severity: "warning", retry: true },
   LocalFileRemoveError: { text: "localRemove", severity: "warning", retry: false },
   InvalidArchiveError: { text: "invalidArchive", severity: "warning", retry: false },
+  WorkspaceBackupEmptyError: { text: "emptyBackup", severity: "warning", retry: false },
+  WorkspaceBackupChangedError: { text: "changedBackup", severity: "warning", retry: false },
 };
 
 /** The text of a notes error. `describeError` (`src/application/user-messages.ts`) hands it here. */

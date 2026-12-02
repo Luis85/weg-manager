@@ -4,6 +4,7 @@ import { notesDe } from "./i18n/de";
 import { notesEn } from "./i18n/en";
 import { BACKUP_SECTION, DATA_ISSUES_SECTION } from "./routes";
 import { describeNotesError } from "./user-messages";
+import { workspaceRestoreLayer } from "./workspace-restore";
 
 /**
  * The notes module's application side (ADR 0006): its texts, errors and settings sections
@@ -14,6 +15,7 @@ export const notesModule = defineModule({
   name: "notes",
   catalog: { de: notesDe, en: notesEn },
   errors: { tags: NOTES_ERROR_TAG_KEYS, describe: describeNotesError },
+  services: workspaceRestoreLayer,
   sections: [
     { id: DATA_ISSUES_SECTION, order: 900 },
     { id: BACKUP_SECTION, order: 950 },

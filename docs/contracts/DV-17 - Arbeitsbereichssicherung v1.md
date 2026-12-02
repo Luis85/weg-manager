@@ -30,4 +30,12 @@ Eine ausdrücklich gespeicherte Sicherung ist ein ZIP im Ordner `<Wurzelordner>/
 
 Die Vorschau zeigt Umfang und fehlende Originale. Weicht die Auswahl beim Speichern von der Vorschau ab oder ändert sich eine für die Auswahl maßgebliche Notiz beim Lesen, muss die Vorschau erneut geprüft werden. Die nummerierten Archivnamen trennen die Originalpfade von den Namen beim Entpacken.
 
-Das erste Inkrement erstellt die Sicherung. Die Wiederherstellung in einen leeren Arbeitsbereich folgt in PBI-30. Markdown-Dateien sind mit gängigen Archiv- und Markdown-Werkzeugen lesbar. Das Manifest ordnet die Originalpfade zu.
+Markdown-Dateien sind mit gängigen Archiv- und Markdown-Werkzeugen lesbar. Das Manifest ordnet die Originalpfade zu.
+
+Die ZIP-Einträge sind unkomprimiert. Die Originalpfade müssen sichtbar, relativ zum Vault und ohne plattformabhängige Namenskollisionen sein.
+
+## Wiederherstellung
+
+Im Ziel-Vault ist derselbe Arbeitsordner eingestellt. Das ZIP wird von außerhalb des Ziel-Vaults ausgewählt. Die Vorschau prüft die Archivstruktur, jeden Originalpfad sowie Bytezahl und SHA-256 aller Dateien. Sie zeigt das Sicherungsdatum, den Umfang und fehlende Originalverweise. Geschrieben wird erst nach Bestätigung.
+
+Alle Dateien werden mit ihren ursprünglichen Vault-Pfaden und Bytes angelegt, auch ausgelagerte Notizen und Originale. Vorhandene Dateien bleiben erhalten. Ein sichtbarer Bestand ist nur zulässig, wenn jede Datei dem exakten Pfad und Inhalt einer Datei derselben Sicherung entspricht. So kann eine unterbrochene Wiederherstellung nach einer neuen Vorschau fortgesetzt werden. Konfiguration und Papierkorb bleiben außen vor.

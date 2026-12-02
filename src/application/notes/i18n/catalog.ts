@@ -7,6 +7,7 @@ import type {
   UnindexedIssue,
   WriteRefusal,
 } from "../../../domain/notes";
+import type { WorkspaceRestoreReason } from "../errors";
 import type { KeyedIssue } from "../record-list";
 
 type Text = { readonly title: string; readonly detail: string };
@@ -90,6 +91,10 @@ export type NotesCatalog = {
     readonly invalidArchive: Text;
     readonly emptyBackup: Text;
     readonly changedBackup: Text;
+    readonly workspaceRestore: {
+      readonly title: string;
+      readonly detail: Readonly<Record<WorkspaceRestoreReason, string>>;
+    };
   };
   /** The action that opens a note in another Obsidian tab, and its accessible name. */
   readonly openNote: { readonly label: string; labelFor(name: string): string };
@@ -140,6 +145,24 @@ export type NotesCatalog = {
     readonly save: string;
     readonly saveIncomplete: string;
     readonly saved: string;
+  };
+  readonly restore: {
+    readonly title: string;
+    readonly chooseFile: string;
+    readonly targetHint: string;
+    readonly preview: string;
+    readonly reading: string;
+    readonly applying: string;
+    readonly root: string;
+    readonly createdOn: string;
+    readonly total: string;
+    readonly present: string;
+    readonly pending: string;
+    readonly missing: string;
+    readonly confirm: string;
+    readonly confirmIncomplete: string;
+    readonly apply: string;
+    done(count: number): string;
   };
   readonly dataIssues: {
     readonly title: string;

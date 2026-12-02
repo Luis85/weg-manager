@@ -11,6 +11,20 @@ export const notesEn: NotesCatalog = {
       title: "Backup selection changed",
       detail: "The files or an original reference changed. Check a fresh preview.",
     },
+    workspaceRestore: {
+      title: "Couldn't restore the backup",
+      detail: {
+        archive: "The backup could not be verified. Choose a readable ZIP backup from WEG Manager.",
+        root: "The destination vault's workspace folder differs from the backup. Use a vault configured with the same workspace folder.",
+        destination:
+          "The destination vault contains files or folders that conflict with this restore. Open an empty vault or choose the same backup to resume a restore you started.",
+        changed: "The destination changed after you reviewed it. Preview the backup again.",
+        unconfirmed:
+          "You haven't confirmed the preview. Review the backup and confirm the restore.",
+        interrupted:
+          "The restore was interrupted. Preview the same ZIP backup again before continuing with the remaining files.",
+      },
+    },
     invalidArchive: {
       title: "ZIP could not be created",
       detail:
@@ -126,6 +140,29 @@ export const notesEn: NotesCatalog = {
     save: "Save backup",
     saveIncomplete: "Save backup without missing originals",
     saved: "Backup saved",
+  },
+  restore: {
+    title: "Restore a backup",
+    chooseFile: "Choose ZIP backup",
+    targetHint:
+      "Select the ZIP file from outside the destination vault. Use an empty vault with the same workspace folder or resume the same interrupted restore. WEG Manager adds missing files at their original paths.",
+    preview: "Preview restore",
+    reading: "Checking the backup …",
+    applying: "Restoring files …",
+    root: "Workspace folder",
+    createdOn: "Backed up on",
+    total: "Files in the backup",
+    present: "Already present",
+    pending: "To restore",
+    missing: "Originals missing from the backup",
+    confirm: "I reviewed the preview and want to restore the files to their original paths.",
+    confirmIncomplete:
+      "I want to restore the available files with the missing originals listed above.",
+    apply: "Restore files",
+    done: (count) =>
+      count === 0
+        ? "All files from the backup are present."
+        : `${count} ${count === 1 ? "file" : "files"} restored.`,
   },
   dataIssues: {
     title: "Data issues",

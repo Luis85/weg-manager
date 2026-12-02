@@ -87,3 +87,12 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
   - Die Auswahl beruht auf den Originalbytes der Markdown-Notizen. Vor dem Schreiben prüft das Plugin die Auswahl erneut und vergleicht die Hashwerte der für Originalverweise maßgeblichen Notizen.
   - Für Kriterium 2 folgt die Wiederherstellung in einen leeren Arbeitsbereich. Die Sicherung verändert vorhandene Fachnotizen und Originale nicht. Für Kriterium 3 bleiben die gepackten Markdown-Dateien mit gewöhnlichen Archivwerkzeugen lesbar.
   - Tests prüfen ursprüngliche Dateien, fehlende Originale, verschobene Fachnotizen, veraltete Cache-Einträge, ähnlich benannte Ordner und Abbruch bei zwischenzeitlicher Änderung. Der DOM-Test deckt Vorschau und ausdrückliches Speichern ab.
+
+- 02.12.2026 · Annahmen für das Wiederherstellungs-Inkrement.
+  - Unter Einstellungen › Sicherung wird das lokale ZIP ausgewählt und vor der Bestätigung vollständig geprüft. Der Ziel-Vault ist für die Wiederherstellung leer. Der Arbeitsordner wird wie in der Sicherung eingestellt.
+  - Zur Wiederaufnahme dürfen bereits angelegte Dateien vorhanden sein, wenn Pfad und Prüfsumme passen. Vorhandene Dateien und Plugin-Einstellungen bleiben erhalten.
+
+- 02.12.2026 · Umsetzung der Wiederherstellung.
+  - Kriterium 2 ist umgesetzt. Die Vorschau zeigt Datum, Arbeitsordner, Dateianzahl und fehlende Originalverweise. Nach der Bestätigung werden Fachnotizen und Originale bytegenau an ihren ursprünglichen Vault-Pfaden angelegt. Eine neue Vorschau erkennt bereits vollständig wiederhergestellte Dateien ([[DV-17 - Arbeitsbereichssicherung v1]]).
+  - Der Ziel-Vault wird vor dem Schreiben direkt geprüft. Abweichende Inhalte und Pfadkollisionen sperren die Wiederherstellung. Eine Zusammenführung verschiedener Datenbestände liegt außerhalb dieses Schnitts. Zu Kriterium 3 bleiben Notizen und Originale gewöhnliche Vault-Dateien im jeweiligen Format.
+  - Unit-Tests prüfen die vollständige Archivprüfung, veränderte Zielbestände und die Wiederaufnahme nach einem Schreibfehler. DOM-Tests decken Dateiauswahl, Vorschau und Bestätigung ab. Ein Obsidian-E2E prüft den belegten Ziel-Vault und den bytegenauen Rücklauf einschließlich eines auflösbaren Originalverweises.

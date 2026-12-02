@@ -14,7 +14,7 @@ export {
   NoteWriteError,
   NoteWriteRefusedError,
 } from "./errors";
-export { zipArchive } from "./zip-archive";
+export { MAX_CLASSIC_ZIP_SIZE, zipArchive } from "./zip-archive";
 export { isInFolder, recordFolder } from "./folders";
 export type { IssueSentences, NotesCatalog, RecordTexts } from "./i18n/catalog";
 export { describeNoteIssue, describeRecordIssue, describeUnindexedIssue } from "./i18n/describe";
@@ -45,6 +45,7 @@ export {
   type NewNote,
   type Note,
   type OriginalBacklink,
+  type RestoreTarget,
 } from "./ports";
 export type { NotesServices } from "./services";
 export { noteIndexLayer } from "./index-live";
@@ -68,3 +69,8 @@ export { readCurrentNote } from "./current-note";
 export { sha256 } from "./sha256";
 export { readWorkspaceBackup, type WorkspaceBackupPreview } from "./workspace-backup-scope";
 export { saveWorkspaceBackup } from "./workspace-backup";
+export {
+  previewWorkspaceRestore,
+  restoreWorkspaceBackup,
+  type WorkspaceRestorePreview,
+} from "./workspace-restore";

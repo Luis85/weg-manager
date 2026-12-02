@@ -3,12 +3,15 @@ import {
   LocalFileRemoveError,
   LocalFiles,
   NoteNotFoundError,
+  NotePathTakenError,
   VaultFiles,
   sha256,
   type OriginalBacklink,
   type PickedFile,
+  type RestoreTarget,
 } from "../../../application/notes";
 import { planNewFile, vaultFolder } from "../../../application/notes/adapter";
+import { hasRestoreAlias, isSafeRestorePath, restorePathPrefixes } from "../../../domain/notes";
 import { normalizePath } from "./normalize-path";
 
 /** The folder a path lies in; `/` for the vault root. */
@@ -39,6 +42,18 @@ export const memoryVaultFiles = () => {
   const foldersIn = (folder: string) => siblingsOf(folder).filter((path) => !files.has(path));
   const plan = (folder: string, name: string, planned: readonly string[] = []) =>
     planNewFile(folder, name, normalizePath, siblingsOf, foldersIn, planned);
+  const restoreTarget = (path: string): RestoreTarget => {
+    if (!isSafeRestorePath(path) || normalizePath(path) !== path) return "blocked";
+    for (const prefix of restorePathPrefixes(path)) {
+      const entries = siblingsOf(parentOf(prefix));
+      if (hasRestoreAlias(entries, prefix)) return "blocked";
+      if (!entries.includes(prefix)) return "missing";
+      const file = files.has(prefix);
+      if (prefix === path) return file ? "file" : "blocked";
+      if (file) return "blocked";
+    }
+    return "blocked";
+  };
   const layer = Layer.succeed(VaultFiles)({
     folderPath: (folder) => Effect.sync(() => vaultFolder(normalizePath(folder), foldersIn)),
     listPaths: Effect.sync(() => [...files.keys()].toSorted()),
@@ -69,6 +84,19 @@ export const memoryVaultFiles = () => {
       Effect.map(plan(folder, name), ({ path }) => {
         files.set(path, bytes.slice());
         return path;
+      }),
+    restoreTarget: (path) => Effect.sync(() => restoreTarget(path)),
+    hasOnlyRestorePaths: (expected) =>
+      Effect.sync(() =>
+        [...files.keys()].every(
+          (path) => expected.has(path) || path.split("/").some((part) => part.startsWith(".")),
+        ),
+      ),
+    restoreFile: (path, bytes) =>
+      Effect.suspend(() => {
+        if (restoreTarget(path) !== "missing") return Effect.fail(new NotePathTakenError());
+        files.set(path, Uint8Array.from(bytes));
+        return Effect.void;
       }),
     resourceUrl: (path) =>
       Effect.sync(() =>

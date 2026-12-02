@@ -127,6 +127,7 @@ export class Vault
     Uses<
       Obsidian.Vault,
       | "getRoot"
+      | "configDir"
       | "getAbstractFileByPath"
       | "getFileByPath"
       | "getFolderByPath"
@@ -147,13 +148,32 @@ export class Vault
   failReads = false;
   failWrites = false;
   caseInsensitive = false;
+  configDir = ".obsidian";
   readonly root = new TFolder("/");
-  /**
-   * The one member of Obsidian's `DataAdapter` the double has: what `fileManager.trashFile` asks
-   * when the trash option is "system". It answers `true`; a test (or a fidelity scenario, as in
-   * Obsidian) replaces it with one that answers `false`, the system trash failing.
-   */
-  readonly adapter = { trashSystem: (_path: string): Promise<boolean> => Promise.resolve(true) };
+  /** The disk checks for exact restore paths and for the system trash. */
+  readonly adapter = {
+    trashSystem: (_path: string): Promise<boolean> => Promise.resolve(true),
+    list: (path: string): Promise<Obsidian.ListedFiles> => {
+      const folder = this.getFolderByPath(path === "" ? "/" : path);
+      if (folder === null) return Promise.reject(enoent(path));
+      const files = folder.children.filter(
+        (entry) => entry instanceof TFile && this.texts.has(entry),
+      );
+      const folders = folder.children.filter((entry) => entry instanceof TFolder);
+      return Promise.resolve({
+        files: files.map((entry) => entry.path),
+        folders: folders.map((entry) => entry.path),
+      });
+    },
+    stat: (path: string): Promise<Obsidian.Stat | null> => {
+      const entry = this.getAbstractFileByPath(path);
+      if (entry instanceof TFile && this.texts.has(entry))
+        return Promise.resolve({ ...entry.stat, type: "file" });
+      if (entry instanceof TFolder)
+        return Promise.resolve({ ctime: 0, mtime: 0, size: 0, type: "folder" });
+      return Promise.resolve(null);
+    },
+  };
   private readonly config = new Map<string, unknown>([["trashOption", "system"]]);
   /** Double-internal: the metadata cache indexes each file whose text changed. */
   indexer: (file: TFile) => void = () => undefined;

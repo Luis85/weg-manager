@@ -141,6 +141,9 @@ export class IdGenerator extends Context.Service<
 /** One live reference from a Markdown note, in its body or in a named property. */
 export type OriginalBacklink = { readonly notePath: string; readonly property?: string };
 
+/** An exact restore destination, checked before preview and again before creation. */
+export type RestoreTarget = "missing" | "file" | "blocked";
+
 /** Vault files and linked originals. Structured note edits go through `NoteStore`. */
 export class VaultFiles extends Context.Service<
   VaultFiles,
@@ -182,6 +185,15 @@ export class VaultFiles extends Context.Service<
       name: string,
       bytes: Uint8Array,
     ): Effect.Effect<string, InvalidNoteNameError | NotePathTakenError | NoteWriteError>;
+    /** Checks whether the exact file or its intended ancestors can be restored. */
+    restoreTarget(path: string): Effect.Effect<RestoreTarget, VaultReadError>;
+    /** Whether every live visible file already belongs to this restore's expected paths. */
+    hasOnlyRestorePaths(paths: ReadonlySet<string>): Effect.Effect<boolean, VaultReadError>;
+    /** Creates at the exact vault path, refusing any occupied or incompatible destination. */
+    restoreFile(
+      path: string,
+      bytes: Uint8Array,
+    ): Effect.Effect<void, NotePathTakenError | NoteWriteError>;
     /** An address the view can show the file with (an image), or none when it is not there. */
     resourceUrl(path: string): Effect.Effect<string | undefined>;
     /** Opens the file in a new Obsidian tab, as `NoteOpener` opens a note. */

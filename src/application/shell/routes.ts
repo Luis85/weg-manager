@@ -38,6 +38,9 @@ export const routesOf = <R extends RouteLike>(
  */
 export const SETTINGS = "settings";
 
+/** PBI-32: local help within the settings screen. */
+export const HELP_SECTION = "help";
+
 /** The settings screen on one of its sections. */
 export type SettingsRoute<S extends string = string> = {
   readonly name: typeof SETTINGS;

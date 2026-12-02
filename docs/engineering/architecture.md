@@ -447,6 +447,10 @@ WCAG 2.2 AA 2.4.3, 3.3.1 and 4.1.3, as the UX review in Obsidian 1.15.1 (22.11.2
 - Neither call fails: Obsidian swallows its own storage errors, and a lost value only costs a choice the user makes again. A caller decodes what it reads with its schema.
 - `deviceStoreInMemory()` (`src/infrastructure/memory/shell/`) serves the tests and the harness; like every in-memory adapter, nothing in `src/` imports it.
 
+The shell keeps weekly contextual hint dismissals in the same device store. A shared runtime service updates open surfaces when a step is dismissed or Help resets the preference. The hints appear beside intake, follow-up, decisions, sending and handover controls.
+
+The Help settings section describes the local workflow and links to the Data Issues and Backup sections. The diagnostics preview captures the sanitized report on request. The copy action writes that exact preview to the clipboard.
+
 ### Today
 
 `Today` (`src/application/shell/today.ts`, PBI-61, [ADR 0002](../adr/0002-architecture.md), amendment 2026-11-22) is the user's local calendar day, for values derived from it such as "overdue". It is a port of the shell, one field of `AppAdapters` (`today`), built after the logger, so it is part of `ShellServices`. No feature uses it yet.

@@ -100,3 +100,12 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 
 - 22.11.2026: Kriterium 1 (Einführung zum ersten Vorgang) und Kriterium 5 (Einführungstour) werden durch [[F-25 - Onboarding und Einführung]] konkretisiert, vor allem [[PBI-75 - Gemeinschaften im Einrichtungsassistenten anlegen]], [[PBI-76 - Nach der Einrichtung auf der Lage mit Ersten Schritten ankommen]] und [[PBI-77 - Beim ersten Benutzen eines Bereichs einen Hinweis erhalten]]. Hilfe, Offline-Betrieb, Diagnose und die Hinweise in der Wochenarbeit bleiben hier. Siehe [[K-19 - Onboarding über Einrichtungsassistent, Erste Schritte und Hinweise im Kontext]].
 - 22.11.2026: Kriterium 5 wird ohne Tour erfüllt. Statt einer Einführungstour erklären einzelne Hinweise beim ersten Benutzen die Bereiche; „Hinweise erneut zeigen“ ersetzt den Neustart der Tour ([[K-19 - Onboarding über Einrichtungsassistent, Erste Schritte und Hinweise im Kontext]]).
+
+- 02.12.2026 · Entscheidungen des Produktverantwortlichen.
+  - Einstellungen › Hilfe erklärt die erste Wochenroutine, Datenlücken, externen Versand, Sicherung und Wiederherstellung. Der lokale Diagnosebericht ist vor dem Kopieren prüfbar.
+  - Kurze Hinweise erscheinen direkt bei den Arbeitsschritten Eingang, Nachhalten, Entscheiden, Senden und Übergabe. Sie lassen sich einzeln oder gemeinsam ausblenden. Einstellungen › Hilfe setzt sie je Gerät und Vault zurück.
+
+- 02.12.2026 · Umsetzung der lokalen Hilfe und Wochenhinweise.
+  - Einstellungen › Hilfe deckt Kriterium 2 ab. Der Bereich verlinkt Datenprobleme und Sicherung direkt. Die Diagnosevorschau zeigt den lokalen, bereinigten Bericht und Kriterium 4 wird mit Kopieren genau dieser Fassung abgedeckt.
+  - Kriterium 6 liegt an den bestehenden Bedienelementen in Lage, Woche und Postausgang. Die Ausblendungen bleiben geräte- und vaultbezogen. Die Einrichtung und „Erste Schritte“ werden in [[F-25 - Onboarding und Einführung]] umgesetzt.
+  - DOM-Tests belegen einzelne und gemeinsame Ausblendung, Rücksetzen aus der Hilfe und Kopieren der unveränderten Diagnosevorschau. Der Obsidian-E2E prüft den Aufruf von Woche und Hilfe einschließlich Diagnosevorschau ohne Web-Anfrage.

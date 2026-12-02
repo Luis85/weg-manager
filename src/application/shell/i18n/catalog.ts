@@ -1,6 +1,7 @@
 import type { LogLevel, SettingsIssue, Weekday } from "../../../domain/shell";
 import type { ReadOnlySettingsError } from "../errors";
 import type { UserMessageAction } from "../user-messages";
+import type { WeekHintStep } from "../week-hints";
 
 /** The UI languages of the plugin. Obsidian's language picks one (ADR 0005). */
 export const LANGUAGES = ["de", "en"] as const;
@@ -30,6 +31,11 @@ type IssueTexts = {
  * language fails typecheck. Texts with parameters are functions.
  */
 export type ShellCatalog = {
+  readonly weekHints: {
+    readonly dismiss: string;
+    readonly dismissAll: string;
+    readonly steps: Readonly<Record<WeekHintStep, string>>;
+  };
   /** The UI language of this catalog; the shell owns the UI-language mechanism (ADR 0005). */
   readonly language: Language;
   readonly issues: IssueTexts;
@@ -50,6 +56,23 @@ export type ShellCatalog = {
   readonly defect: { readonly title: string; detail(incidentId: string): string };
   readonly settingsReset: { readonly title: string; detail(issues: string): string };
   readonly diagnosticsCopied: Text;
+  readonly help: {
+    readonly title: string;
+    readonly weeklyWork: {
+      readonly title: string;
+      readonly steps: readonly string[];
+    };
+    readonly send: Text;
+    readonly gaps: Text & { readonly open: string };
+    readonly backup: Text & { readonly restore: string; readonly open: string };
+    readonly hints: Text & { readonly reset: string; readonly restored: string };
+    readonly diagnostics: Text & {
+      readonly preview: string;
+      readonly previewLabel: string;
+      readonly copy: string;
+      readonly copied: string;
+    };
+  };
   readonly actions: Readonly<Record<UserMessageAction, string>>;
   readonly commands: {
     readonly openView: string;

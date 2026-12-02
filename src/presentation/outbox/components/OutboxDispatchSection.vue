@@ -10,7 +10,7 @@ import {
 } from "../../../application/outbox";
 import { dispatchType } from "../../../domain/outbox";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
-import { ErrorNotice, useMessages, useStream } from "../../shell";
+import { ErrorNotice, WeekHint, useMessages, useStream } from "../../shell";
 import type { DispatchIntent } from "../dispatch-intent";
 import DispatchCorrectionForm from "./DispatchCorrectionForm.vue";
 import DispatchPreviewForm from "./DispatchPreviewForm.vue";
@@ -22,6 +22,7 @@ const props = defineProps<{
 }>();
 const t = useMessages().outbox;
 const root = useTemplateRef<HTMLElement>("root");
+const heading = useTemplateRef<HTMLElement>("heading");
 const drafts = useStream(dispatchList, dispatchListChanges);
 const corrections = useStream(dispatchCorrectionList, dispatchCorrectionListChanges);
 const activeIntent = shallowRef<DispatchIntent>();
@@ -92,7 +93,10 @@ const related = (entry: Dispatch) =>
 
 <template>
   <section ref="root" class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.dispatch.section">
-    <h3 class="wm:text-base wm:font-semibold">{{ t.dispatch.section }}</h3>
+    <h3 ref="heading" tabindex="-1" class="wm:text-base wm:font-semibold">
+      {{ t.dispatch.section }}
+    </h3>
+    <WeekHint step="send" :focus-after-dismiss="heading" />
     <ErrorNotice v-if="failure" :message="failure" :handlers="{ retry }" />
     <p v-if="empty" class="wm:text-sm wm:text-muted">{{ t.dispatch.empty }}</p>
     <ul class="wm:flex wm:flex-col wm:gap-2">

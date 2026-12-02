@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from "vue";
 import type { Matter, Source } from "../../../application/matters";
 import type { OverviewData } from "../../../application/overview";
 import { OpenNoteButton } from "../../notes";
-import { useMessages } from "../../shell";
+import { WeekHint, useMessages } from "../../shell";
 import OverviewPortalReviews from "./OverviewPortalReviews.vue";
 
 const props = defineProps<{
@@ -52,6 +52,7 @@ const summary = computed(() => {
     data-testid="overview-coverage"
   >
     <h3 ref="heading" tabindex="-1" class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
+    <WeekHint step="intake" :focus-after-dismiss="heading" />
     <p v-if="summary" class="wm:text-sm" data-testid="overview-coverage-status">{{ summary }}</p>
     <OverviewPortalReviews
       :sources="coverage.unreviewedPortalSources"

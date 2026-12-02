@@ -71,6 +71,7 @@ const canWrite = computed(
       :message="message"
       :matters="matters"
       :community-name="communityName"
+      show-hint
     >
       <template #action>
         <UButton

@@ -3,6 +3,20 @@ import { PRODUCT_NAME, type ShellCatalog } from "./catalog";
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const shellDe: ShellCatalog = {
   language: "de",
+  weekHints: {
+    dismiss: "Verstanden",
+    dismissAll: "Keine Wochenhinweise",
+    steps: {
+      intake: "Prüfe neue Eingänge und ordne Quellen einem bestehenden oder neuen Vorgang zu.",
+      "follow-up":
+        "Prüfe fällige Zusagen und ihre Quellen. Halte den nächsten Schritt im Vorgang fest.",
+      decisions:
+        "Prüfe Optionen und Quellen, bevor du entscheidest. Nach der Bestätigung kannst du die Folgearbeit vorbereiten.",
+      send: "Prüfe die Fassungen und Anlagen. Versende extern und dokumentiere anschließend den tatsächlichen Versand.",
+      handoff:
+        "Halte bis zu drei Schwerpunkte für die nächste Woche fest. Sie erscheinen in der Lage.",
+    },
+  },
   issues: {
     "file.invalid": () => "Die Einstellungsdatei enthält keine gültigen Einstellungen.",
     "schema.newer": ({ version }) =>
@@ -61,6 +75,51 @@ export const shellDe: ShellCatalog = {
     title: "Diagnose kopiert",
     detail:
       "Hänge den Bericht an deine Meldung auf der GitHub-Seite des Plugins an. Er enthält keine Inhalte deiner Notizen.",
+  },
+  help: {
+    title: "Hilfe",
+    weeklyWork: {
+      title: "Deine erste Wochenarbeit",
+      steps: [
+        "Lege unter Einstellungen eine Gemeinschaft an. Erfasse unter Vorgänge den ersten Vorgang mit einem erwarteten Ergebnis und ordne ihm eine Quelle zu.",
+        "Öffne Woche. Prüfe Fristen, eigene To-dos und offene Zusagen. Öffne die Entscheidungskarten, prüfe die Quellen und bestätige deine Entscheidungen und die Folgearbeit.",
+        "Prüfe vorbereitete Nachrichten im Postausgang. Halte in der Übergabe bis zu drei Schwerpunkte für die nächste Woche fest.",
+      ],
+    },
+    send: {
+      title: "Nachrichten extern versenden",
+      detail:
+        "Prüfe Empfänger, Sprachfassungen und freigegebene Anlagen im Postausgang. Versende die Nachricht in deinem E-Mail-Programm. Dokumentiere den tatsächlichen Versand anschließend im Postausgang.",
+    },
+    gaps: {
+      title: "Datenlücken klären",
+      detail:
+        "Öffne die Hinweise an der betroffenen Akte, wenn ein Bezug oder Original fehlt. Unter Datenprobleme findest du Notizen, die das Plugin nicht lesen oder einem Typ zuordnen kann.",
+      open: "Datenprobleme öffnen",
+    },
+    backup: {
+      title: "Sicherung und Wiederherstellung",
+      detail:
+        "Prüfe unter Sicherung, welche Dateien und Originale in die ZIP-Datei aufgenommen werden und welche fehlen. Bewahre die ZIP-Datei getrennt vom Arbeits-Vault auf.",
+      restore:
+        "Stelle in einem leeren Vault mit demselben Arbeitsordner wieder her. Wähle die ZIP-Datei, prüfe die Vorschau und bestätige die Wiederherstellung.",
+      open: "Sicherung öffnen",
+    },
+    hints: {
+      title: "Hinweise zur Wochenarbeit",
+      detail: "Blende ausgeblendete Hinweise auf diesem Gerät wieder ein.",
+      reset: "Hinweise wieder anzeigen",
+      restored: "Hinweise werden wieder angezeigt.",
+    },
+    diagnostics: {
+      title: "Diagnose",
+      detail:
+        "Der Bericht enthält technische Angaben und bereinigte Protokolleinträge. Prüfe ihn vor dem Kopieren.",
+      preview: "Diagnosebericht anzeigen",
+      previewLabel: "Vorschau des Diagnoseberichts",
+      copy: "Geprüften Bericht kopieren",
+      copied: "Diagnosebericht kopiert.",
+    },
   },
   actions: {
     retry: "Erneut versuchen",

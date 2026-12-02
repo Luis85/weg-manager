@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { Matter } from "../../../application/matters";
 import type { UserMessage } from "../../../application/shell";
 import {
@@ -9,7 +9,7 @@ import {
   readLatestHandover,
   type ScopedHandover,
 } from "../../../application/week";
-import { ErrorNotice, useAppEvents, useMessages, useQuery, useStream } from "../../shell";
+import { ErrorNotice, WeekHint, useAppEvents, useMessages, useQuery, useStream } from "../../shell";
 import HandoverCard from "./HandoverCard.vue";
 
 const props = defineProps<{
@@ -19,10 +19,12 @@ const props = defineProps<{
   unavailable?: boolean;
   message?: UserMessage | undefined;
   emptyId?: string;
+  showHint?: boolean;
   matters: readonly Matter[];
   communityName: (id: string) => string;
 }>();
 const t = useMessages().week.handover;
+const heading = useTemplateRef<HTMLElement>("heading");
 const list = useStream(handoverList, handoverListChanges);
 const overall = shallowRef(false);
 const read = useQuery(readLatestHandover);
@@ -58,7 +60,7 @@ const showAll = computed(() => overall.value || props.scope === undefined);
 <template>
   <section class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.title">
     <div class="wm:flex wm:flex-wrap wm:items-center wm:justify-between wm:gap-2">
-      <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
+      <h3 ref="heading" tabindex="-1" class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
       <div class="wm:flex wm:flex-wrap wm:gap-2">
         <UButton
           v-if="scope !== undefined"
@@ -73,6 +75,7 @@ const showAll = computed(() => overall.value || props.scope === undefined);
         <slot name="action" />
       </div>
     </div>
+    <WeekHint v-if="showHint" step="handoff" :focus-after-dismiss="heading" />
     <p class="wm:text-xs wm:text-muted">{{ showAll ? t.overall : t.scoped }}</p>
     <ErrorNotice v-if="message" :message="message" />
     <p v-else-if="loading" role="status" class="wm:text-sm wm:text-muted">{{ t.loading }}</p>

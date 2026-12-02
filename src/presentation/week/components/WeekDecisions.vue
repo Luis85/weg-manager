@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { Matter, Source } from "../../../application/matters";
 import type { RecordList } from "../../../application/notes";
 import {
@@ -10,7 +10,7 @@ import type { CalendarDay } from "../../../domain/shell";
 import type { Candidate, Selection, SelectionReason } from "../../../domain/week";
 import { matterType } from "../../../domain/matters";
 import { cardKey, useRecordScreen } from "../../notes";
-import { ErrorNotice, useMessages, useQuery } from "../../shell";
+import { ErrorNotice, WeekHint, useMessages, useQuery } from "../../shell";
 import { useDecisionBatch } from "../use-decision-batch";
 import { useFollowUpBatch, type FollowUpApproval } from "../use-follow-up-batch";
 import DecisionBatch from "./DecisionBatch.vue";
@@ -39,6 +39,7 @@ const week = useMessages().week;
 const t = week.decisions;
 
 const root = shallowRef<HTMLElement>();
+const heading = useTemplateRef<HTMLElement>("heading");
 const preview = shallowRef<StoredDecisionCard>();
 const lookup = useQuery(findDecisionCard);
 const batch = useDecisionBatch();
@@ -201,11 +202,12 @@ const history = computed(() => {
     data-testid="week-decisions"
   >
     <div class="wm:flex wm:flex-wrap wm:items-baseline wm:justify-between wm:gap-2">
-      <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
+      <h3 ref="heading" tabindex="-1" class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
       <span class="wm:text-sm" data-testid="decisions-budget">
         {{ t.budget(selection.selected.length, selection.budget) }}
       </span>
     </div>
+    <WeekHint step="decisions" :focus-after-dismiss="heading" />
     <p class="wm:text-xs wm:text-muted">{{ t.hint }}</p>
     <ErrorNotice v-if="lookup.message.value" :message="lookup.message.value" />
     <DecisionBatch

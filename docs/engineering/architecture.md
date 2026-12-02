@@ -602,6 +602,16 @@ PBI-25 confirms up to three focus items and context from the Week view into a ne
 
 Overview anchors its activity to the local day of the latest matching confirmation. Entries recorded on that day have their own group because the matter history stores a recording day. Entries from later days appear after the handover. Before the first matching handover the window covers seven local calendar days. Week considers linked focus items in the active community scope within its shared regular decision budget. The explicit overall handover display changes the displayed card. Urgent cases keep their separate priority.
 
+### Period analysis
+
+PBI-36 adds the lazy `period-analysis` route from Overview. It reads the live history and scoped evidence of one community for an inclusive range of occurrence dates. The projection distinguishes acknowledgement, substantive reply, fulfilment and offer-to-resolution lead time. An unambiguous documented pair yields calendar days automatically. The board explicitly chooses an ambiguous pair or identifies documented offer and resolution milestones. The query checks both displayed events against the live dates, wording and sources. Completed pairs belong to the period of the end event. Open intervals are reported separately at the cutoff. The view derives its rows from [DV-03](../contracts/DV-03%20-%20Vorgang%20v1.md) and keeps choices in the current view.
+
+## Product feedback
+
+PBI-37 adds the `feedback` module. Its Help contribution opens the lazy `product-feedback` route. The record kit stores a local `weg-manager.product-feedback/v1` note without a community reference. The application appends a versioned reassessment against the current note. See [DV-19](../contracts/DV-19%20-%20Produktfeedback%20v1.md).
+
+The board starts the external copy from an empty draft. The preview and explicit approval bind the exact current text to its feedback record. The Clipboard port handles the confirmed copy action. The note can link to the independently submitted external report.
+
 ## Repository layout
 
 | Where | What |

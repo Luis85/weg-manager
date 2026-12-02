@@ -5,6 +5,8 @@ import { MANAGER, writeCommunityAndManager } from "../matters";
 import {
   ROOT,
   VIEW_TYPE,
+  captureClipboardWrites as copyCapture,
+  clipboardWrites as copied,
   installConsoleSpy,
   openFrameScreen,
   openView,
@@ -41,24 +43,6 @@ const originals = () =>
     },
     ORIGINAL,
     PNG,
-  );
-
-const copyCapture = () =>
-  browser.executeObsidian(() => {
-    const target = window as Window & { outboxCopies?: string[] };
-    target.outboxCopies = [];
-    Object.defineProperty(navigator.clipboard, "writeText", {
-      configurable: true,
-      value: (text: string) => {
-        target.outboxCopies?.push(text);
-        return Promise.resolve();
-      },
-    });
-  });
-
-const copied = () =>
-  browser.executeObsidian(
-    () => (window as Window & { outboxCopies?: string[] }).outboxCopies ?? [],
   );
 
 const ownerControl = (name: string) => browser.$(ROOT).$(`[data-testid="outbox-owner-${name}"]`);
@@ -150,11 +134,16 @@ const reviewOriginalForHandoff = async () => {
   await classify.click();
   await control("classification-kind").selectByAttribute("value", "information");
   await control("classification-save").click();
+  await expect(control("classification-kind")).not.toExist();
   const review = control("sharing-review");
+  await review.waitForDisplayed();
+  await review.scrollIntoView({ block: "center" });
   await review.waitForClickable();
-  await expect(review).not.toHaveAttribute("aria-disabled", "true");
   await review.click();
+  await control("sharing-confirm").waitForDisplayed();
   const openOriginal = control("classification-open-original");
+  await openOriginal.waitForDisplayed();
+  await openOriginal.scrollIntoView({ block: "center" });
   await openOriginal.waitForClickable();
   await expect(openOriginal).not.toHaveAttribute("aria-disabled", "true");
   const windowHandle = await browser.getWindowHandle();

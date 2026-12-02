@@ -380,6 +380,21 @@ A local ZIP of the raw files in the workspace, including managed records and the
 **Workspace restore** (German: Arbeitsbereich wiederherstellen):
 The confirmed restoration of a verified workspace backup into a fresh vault. Restored files keep their original vault paths and bytes. A repeated restore can continue from byte-identical files already present.
 
+**Period analysis** (German: Zeitraumauswertung):
+An internal analysis of dated events for one community through a chosen cutoff.
+
+**Event pair** (German: Ereignispaar):
+Two linked history events whose occurrence dates define a duration in calendar days.
+
+**Lead time** (German: Durchlaufzeit):
+The duration from the documented offer to the documented resolution.
+
+**Product feedback** (German: Produktfeedback):
+A locally recorded product observation, its expectation, impact and later reassessments.
+
+**Reassessment** (German: Erneute Beurteilung):
+A review of the same observation in a later product version.
+
 ## Not yet named
 
 The domain model follows the WCS data dictionary (K-20); its German terms and fields are in `docs/entities/00 - Fachliches Domänenmodell.md`. Verlaufseintrag, Eskalation, Entscheidungskarte, Übergabe, Prüfvermerk, Person und Rolle, Thema, Termin and the other entities in `docs/entities/` get their English term here when their slice is planned. The keys in the entity notes are proposals until then. Host and vault events keep the name event; they are not the domain's Verlaufseintrag.

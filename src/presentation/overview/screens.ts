@@ -4,6 +4,8 @@ import type { ModuleScreens } from "../shell";
 export const overviewScreens = {
   screens: {
     overview: () => import("./index").then(({ overviewScreen }) => overviewScreen),
+    "period-analysis": () =>
+      import("./components/PeriodAnalysisScreen.vue").then((screen) => screen.default),
   },
   sections: {},
   menu: [

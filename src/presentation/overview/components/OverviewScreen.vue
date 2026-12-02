@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
 import { useTemplateRef } from "vue";
+import { PERIOD_ANALYSIS } from "../../../application/overview";
 import { WEEK } from "../../../application/week";
 import { ErrorNotice, useNavigate } from "../../shell";
 import { HandoverPanel } from "../../week";
@@ -46,15 +47,26 @@ const dismiss = () => {
           {{ t.nextWeek(data.nextWeek) }}
         </p>
       </div>
-      <UButton
-        type="button"
-        color="neutral"
-        variant="outline"
-        size="sm"
-        :label="t.openWeek"
-        data-testid="overview-open-week"
-        @click="navigate(WEEK)"
-      />
+      <div class="wm:flex wm:flex-wrap wm:gap-2">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          :label="t.analysis.title"
+          data-testid="period-analysis-open"
+          @click="navigate(PERIOD_ANALYSIS)"
+        />
+        <UButton
+          type="button"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          :label="t.openWeek"
+          data-testid="overview-open-week"
+          @click="navigate(WEEK)"
+        />
+      </div>
     </header>
     <FirstSteps
       v-if="progress && !hidden"

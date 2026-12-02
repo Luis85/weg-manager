@@ -11,7 +11,7 @@ import {
 import { isCalendarDate, type NoteFields, type NoteType } from "../../domain/notes";
 import { quarterlyBounds, validQuarterlyPeriod } from "../../domain/outbox";
 import { reviewedSourceText } from "../matters";
-import { noteSnapshot, readCurrentNote, type NoteSnapshot } from "../notes";
+import { noteSnapshot, readCurrentRecord, type NoteSnapshot } from "../notes";
 import { today } from "../shell";
 import { indexed, requireLive } from "./live-records";
 import { invalidOutput } from "./output-preview";
@@ -36,13 +36,7 @@ const currentBody = <F extends NoteFields>(
   type: NoteType<F>,
   row: { readonly path: string; readonly id: string },
 ) =>
-  readCurrentNote(row.path).pipe(
-    Effect.map((note) => {
-      const current = type.decode(note);
-      return current.kind === "editable" && current.id === row.id
-        ? { ...current, body: note.body }
-        : undefined;
-    }),
+  readCurrentRecord(type, row).pipe(
     Effect.catchTag("NoteNotFoundError", () => Effect.succeed(undefined)),
   );
 

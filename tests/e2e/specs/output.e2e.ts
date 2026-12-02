@@ -4,7 +4,15 @@ import { describe, it } from "mocha";
 import { originalClassificationHistory } from "../../support/matters/classification";
 import { community, filesIn, fileText, writeNote } from "../communities";
 import { MANAGER, matterFixtureNote, writeCommunityAndManager } from "../matters";
-import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
+import {
+  ROOT,
+  captureClipboardWrites,
+  clipboardWrites,
+  installConsoleSpy,
+  openFrameScreen,
+  openView,
+  pluginProblems,
+} from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -89,23 +97,10 @@ const expectHandoffPackage = async (body: string) => {
   expect(files[original]).toEqual(Uint8Array.from(Buffer.from(PNG, "base64")));
 };
 
-const clipboardProbe = () =>
-  browser.executeObsidian(() => {
-    const target = window as Window & { outputCopies?: string[] };
-    target.outputCopies = [];
-    Object.defineProperty(navigator.clipboard, "writeText", {
-      configurable: true,
-      value: (text: string) => {
-        target.outputCopies?.push(text);
-        return Promise.resolve();
-      },
-    });
-  });
-
 describe("checking a recipient-specific output (PBI-28)", function () {
   it("opens from a matter and saves and copies only the reviewed text and chosen attachment", async function () {
     await installConsoleSpy();
-    await clipboardProbe();
+    await captureClipboardWrites();
     await prepareVault();
     await openView();
     await openFrameScreen(de.matters.route, "matters-screen");
@@ -140,12 +135,8 @@ describe("checking a recipient-specific output (PBI-28)", function () {
     await control("save").click();
     await control("copy").waitForDisplayed();
     await control("copy").click();
-    const copies = () =>
-      browser.executeObsidian(
-        () => (window as Window & { outputCopies?: string[] }).outputCopies ?? [],
-      );
-    await browser.waitUntil(async () => (await copies()).length === 1);
-    expect(await copies()).toEqual([body]);
+    await browser.waitUntil(async () => (await clipboardWrites()).length === 1);
+    expect(await clipboardWrites()).toEqual([body]);
     const [path] = await filesIn(FOLDER);
     if (path === undefined) throw new Error("Missing confirmed output note.");
     const stored = (await fileText(path)) ?? "";

@@ -19,15 +19,14 @@ Eine konkrete Beobachtung zur Produktnutzung mit erwarteter Wirkung und nachvoll
 | Feld | Schlüssel | Typ | Pflicht | Bedeutung und Regel |
 | --- | --- | --- | --- | --- |
 | Technische Identität | `id` | Text | P | `product-feedback-<uuid>` nach [[docs/adr/0007-vault-data-access.md\|ADR 0007]]. |
-| Schema | `schema` | Text | P | `weg-manager.product-feedback/v1` (vorgeschlagen). |
+| Schema | `schema` | Text | P | `weg-manager.product-feedback/v1` nach [[DV-19 - Produktfeedback v1]]. |
 | Betroffener Ablauf | `flow` | Text | P | Etwa Wochenarbeit, Lagecheck, Einrichtung. |
 | Beobachtung | `observation` | Text | P | Was geschah. |
 | Erwartung | `expectation` | Text | P | Was erwartet wurde. |
-| Auswirkung | `impact` | Text | O | Auswirkung auf die Arbeit. |
-| Externer Verweis | `external_ref` | Text | O | Prüfbarer Bericht oder Issue-Link. Ersetzt nicht Beobachtung und Erwartung. |
+| Auswirkung | `impact` | Text | P | Auswirkung auf die Arbeit. |
+| Externer Verweis | `external_ref` | URL | O | Verweis auf eine manuell eingereichte Meldung. |
 | Produktversion | `version` | Text | O | Bezug zur Version, in der beobachtet wurde. |
-| Erneute Beurteilung | `reassessment` | Text | O | Ergebnis nach einer späteren Verbesserung. |
-| Herkunft | `handover_id` | Text | O | Übergabe, aus deren Notiz das Feedback stammt ([[ENT-14 - Übergabe]]). |
+| Erneute Beurteilungen | `reassessments` | Liste | O | Je Eintrag eine spätere Produktversion und ihre Beurteilung. Neue Einträge werden angehängt. |
 
 **Abbildung auf das WCS:** Feedback an den Entwickler = Teil von `Übergabe.notiz`.
 
@@ -35,7 +34,7 @@ Eine konkrete Beobachtung zur Produktnutzung mit erwarteter Wirkung und nachvoll
 
 Der berichtende Pilot ist ein Akteur, kein neuer Kontakt einer WEG allein aufgrund seines Feedbacks. Eine Beobachtung kann sich auf konkrete Fachsituationen beziehen, muss aber ohne unnötige private Akteninhalte weitergegeben werden.
 
-[[ENT-14 - Übergabe]].
+Eine Beobachtung steht in einer eigenen Notiz ohne Gemeinschaftszuordnung. Die Übergabe bleibt ein möglicher fachlicher Anlass.
 
 ## Regeln und Lebenszyklus
 
@@ -46,7 +45,7 @@ Der berichtende Pilot ist ein Akteur, kein neuer Kontakt einer WEG allein aufgru
 
 ## Datenschutz
 
-Feedback verlässt den Vault. Es enthält keine Daten anderer Eigentümer, keine Bewertungen und keine Namen. Beispiele werden durch neutrale ersetzt.
+Die Beobachtung bleibt im Vault. Für die Weitergabe formuliert der Beirat eine gesonderte bereinigte Fassung und bestätigt ausdrücklich die Vorschau. Die Fassung enthält keine Daten anderer Eigentümer, Bewertungen oder Namen. Beispiele werden durch neutrale ersetzt.
 
 ## Abweichungen vom WCS
 
@@ -54,9 +53,8 @@ Das WCS kennt kein Feedbackobjekt. Die Note bleibt als unsere Ergänzung eigenst
 
 ## Offene Punkte
 
-- **O-ENT17-1:** Konkreter Feedbackkanal und Statusworkflow sind offen.
-- **O-ENT17-2:** Bleibt Feedback im MVP Freitext in der Übergabe (WCS-Form), bis dieses Objekt gebaut wird?
-- **O-ENT17-3:** Technische Speicherung und endgültiger Umfang bleiben offen.
+- **O-ENT17-1 (02.12.2026):** Bereinigter Kopiertext nach Prüfung, externe Meldung manuell im gewählten Kanal, Link nach erfolgter Meldung. Spätere Beurteilungen ergänzen die Notiz mit ihrer Produktversion.
+- **O-ENT17-2 und O-ENT17-3 (02.12.2026):** Eigene lokale Notiz über Hilfe › Produktfeedback. [[DV-19 - Produktfeedback v1]] beschreibt die Speicherung.
 
 ## Herkunft und Anforderungen
 

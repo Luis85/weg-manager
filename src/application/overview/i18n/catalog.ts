@@ -1,5 +1,8 @@
+import type { PeriodAnalysisCatalog } from "./analysis";
+
 export type OverviewCatalog = {
   readonly route: string;
+  readonly analysis: PeriodAnalysisCatalog;
   readonly loading: string;
   readonly retry: string;
   readonly allCommunities: string;

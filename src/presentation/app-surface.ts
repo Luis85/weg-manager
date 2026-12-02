@@ -8,6 +8,7 @@ import {
 } from "../application/routes";
 import { communitiesScreens } from "./communities/screens";
 import { contactsScreens } from "./contacts/screens";
+import { feedbackScreens } from "./feedback/screens";
 import { mattersScreens } from "./matters/screens";
 import { weekScreens } from "./week/screens";
 import { notesScreens } from "./notes/screens";
@@ -37,6 +38,7 @@ export const MODULE_SCREENS: { readonly [Name in AppModuleName]: ModuleScreens<N
   week: weekScreens,
   outbox: outboxScreens,
   overview: overviewScreens,
+  feedback: feedbackScreens,
 };
 
 /** The modules' screens in module order (`APP_MODULES`). */

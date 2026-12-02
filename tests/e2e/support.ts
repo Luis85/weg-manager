@@ -12,6 +12,26 @@ export const VIEW_TYPE = "weg-manager-view";
 export const ROOT = ".weg-manager-root";
 export const DATA_FILE = ".obsidian/plugins/weg-manager/data.json";
 
+export const captureClipboardWrites = () =>
+  browser.executeObsidian(() => {
+    const target = window as Window & { wegManagerClipboardWrites?: string[] };
+    const writes: string[] = [];
+    target.wegManagerClipboardWrites = writes;
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      configurable: true,
+      value: (text: string) => {
+        writes.push(text);
+        return Promise.resolve();
+      },
+    });
+  });
+
+export const clipboardWrites = () =>
+  browser.executeObsidian(
+    () =>
+      (window as Window & { wegManagerClipboardWrites?: string[] }).wegManagerClipboardWrites ?? [],
+  );
+
 type Captured = {
   readonly kind: string;
   readonly text: string;

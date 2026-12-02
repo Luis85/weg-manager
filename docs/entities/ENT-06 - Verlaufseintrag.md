@@ -46,6 +46,7 @@ Gehört zu genau einem Vorgang und erklärt dessen Verlauf. Der Verlauf zeigt zu
 - Anfrage, Empfangsbestätigung, sachliche Antwort, neuer Termin, Teillieferung und Erfüllung bleiben unterscheidbar ([[DF-06 - Reaktion und Pause]]).
 - Bei einer Terminannahme zeigt der Verlauf die bisherige und die akzeptierte Fassung. Bei Teillieferung bleibt der offene Rest sichtbar. Bei Erfüllung bleibt das bestätigte erwartete Ergebnis mit seinem Nachweis nachvollziehbar ([[DV-03 - Vorgang v1]]).
 - Das Importdatum ersetzt nie den Tag des Geschehens. Unbekannte Zeiten werden nicht erfunden.
+- In der Zeitraumauswertung bilden eindeutige belegte Geschehensdaten Ereignispaare. Bei mehreren Kandidaten bestätigt der Beirat ihre Zuordnung. Der sichtbare Quellenbezug bleibt am jeweiligen Ereignis. Siehe [[PBI-36 - Abgegrenzte Zeiträume auswerten]].
 - Entscheidung, Entwurf, Versand, Antwort und Erfüllung sind verschiedene Verlaufseinträge ([[DF-07 - Wahl, Entwurf und Versand]]).
 - Ein Eintrag wird nicht gelöscht. Eine Berichtigung ist ein neuer Eintrag mit Verweis auf den alten.
 - Der Beirat kann ausgewählten privaten Freitext aus einer manuell erfassten Anfrage oder Notiz entfernen. Kennung und übrige Eintragsdaten bleiben lesbar. Die Vorgangsnotiz hält die Aufbewahrungsentscheidung ohne den entfernten Text fest ([[PBI-27 - Unnötige private Inhalte entfernen]], [[DV-03 - Vorgang v1]]).

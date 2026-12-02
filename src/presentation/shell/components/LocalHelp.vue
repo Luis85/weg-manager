@@ -2,12 +2,13 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import { shallowRef } from "vue";
 import { SETTINGS, resetWeekHints } from "../../../application/shell";
-import { useNavigate } from "../navigation";
+import { useNavigate, useRouting } from "../navigation";
 import { useCommand, useMessages } from "../runtime/use-runtime";
 import HelpDiagnostics from "./HelpDiagnostics.vue";
 
 const t = useMessages().shell.help;
 const navigate = useNavigate();
+const { help } = useRouting();
 const { run: reset, pending } = useCommand(resetWeekHints);
 const resetDone = shallowRef(false);
 const showHints = async () => {
@@ -80,6 +81,7 @@ const showHints = async () => {
       </p>
     </section>
 
+    <component :is="section" v-for="(section, index) in help" :key="index" />
     <HelpDiagnostics />
   </div>
 </template>

@@ -44,6 +44,14 @@ const confirmRemoval = async () => {
 
 const sourceByBody = (body: string) => browser.$(ROOT).$(`p=${body}`).parentElement();
 
+const openRetention = async (body: string, target: "text" | "original") => {
+  const trigger = sourceByBody(body).$(`[data-testid="source-${target}-retention-open"]`);
+  await trigger.waitForDisplayed();
+  await trigger.waitForStable();
+  await trigger.waitForClickable();
+  await trigger.click();
+};
+
 /**
  * PBI-11: a mail with its text and an original picked outside the vault is captured for a matter
  * in real Obsidian; moved, the original leaves its folder once the copy is in the sources folder;
@@ -156,9 +164,7 @@ describe("sources", function () {
 
   it("blocks removal while another Markdown note embeds the original (PBI-27)", async function () {
     await writeNote(EXTERNAL_NOTE, `![[${RENAMED}]]\n`);
-    await sourceByBody("Anbei das Angebot.")
-      .$("[data-testid=source-original-retention-open]")
-      .click();
+    await openRetention("Anbei das Angebot.", "original");
     await expectRetentionReference(EXTERNAL_NOTE);
     await expect(retentionControl("blocked")).toBeDisplayed();
     expect(await inVault(RENAMED)).toBe(true);
@@ -176,7 +182,7 @@ describe("sources", function () {
 
   it("removes selected text and moves only the confirmed original to local trash (PBI-27)", async function () {
     const root = browser.$(ROOT);
-    await sourceByBody("Anbei das Angebot.").$("[data-testid=source-text-retention-open]").click();
+    await openRetention("Anbei das Angebot.", "text");
     await root.$("[data-testid=private-content-text]").waitForDisplayed();
     await browser.execute(() => {
       const area = document.querySelector<HTMLTextAreaElement>(
@@ -217,7 +223,8 @@ describe("sources", function () {
         RENAMED,
       ),
     );
-    await sourceByBody("Anbei Angebot.").$("[data-testid=source-original-retention-open]").click();
+    await sourceByBody("Anbei Angebot.").$("[data-testid=retention-audit]").waitForDisplayed();
+    await openRetention("Anbei Angebot.", "original");
     await expectRetentionReference("Lokale Information");
     await confirmRemoval();
     await browser.waitUntil(() => inVault(RENAMED).then((present) => !present));

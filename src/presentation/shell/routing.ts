@@ -62,6 +62,7 @@ export type ModuleScreens<Name extends AppModuleName> = {
   };
   readonly menu?: readonly MenuEntry<Route>[];
   readonly context?: ScreenLoader;
+  readonly help?: ScreenLoader;
 };
 
 /**
@@ -80,6 +81,8 @@ export type SurfaceDefinition<R extends RouteLike> = Routes<R> & {
   showNavigation?(route: R): boolean;
   /** Fills the frame's context area: the community switch in the plugin. */
   readonly context?: ScreenLoader;
+  /** Features that provide an action in the settings Help section. */
+  readonly help?: readonly ScreenLoader[];
   /**
    * The settings screen's sections by their id (the route's `section`), in the order its
    * navigation shows them. `src/presentation/app-surface.ts` types them by `SettingsSection`.

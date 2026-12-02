@@ -86,5 +86,6 @@ export const appSurface: SurfaceDefinition<Route> = {
   showNavigation: (route) => route.name !== SETUP.name,
   menu: parts.flatMap((part) => part.menu ?? []).toSorted((a, b) => a.order - b.order),
   ...(context === undefined ? {} : { context }),
+  help: parts.flatMap((part) => (part.help === undefined ? [] : [part.help])),
   sections: Object.fromEntries(SETTINGS_SECTIONS.map((id) => [id, sectionParts[id]])),
 };

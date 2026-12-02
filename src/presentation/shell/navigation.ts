@@ -32,6 +32,7 @@ type SurfaceRouting = {
   /** The settings screen's sections, each with its async components, created once per surface. */
   readonly sections: readonly SettingsSection[];
   readonly context: Component | undefined;
+  readonly help: readonly Component[];
 };
 
 /** One section of the settings screen, as `SettingsScreen` shows it. */
@@ -89,6 +90,7 @@ export const provideRouting = <R extends RouteLike>(
     },
     context:
       definition.context === undefined ? undefined : defineAsyncComponent(definition.context),
+    help: definition.help?.map((load) => defineAsyncComponent(load)) ?? [],
     sections: Object.entries(definition.sections ?? {}).map(([id, part]) => ({
       id,
       label: part.label,

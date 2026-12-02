@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { browser, expect } from "@wdio/globals";
 import { unzipSync } from "fflate";
 import { describe, it } from "mocha";
@@ -7,7 +7,8 @@ import { ROOT, installConsoleSpy, openView, pluginProblems } from "../support";
 import { de } from "../texts";
 
 const DESTINATION = "WEG Manager/Dokumentation/WEG-Manager-Dateivertraege.zip";
-const contracts = readdirSync(new URL("../../../docs/contracts/", import.meta.url))
+const DOCS = new URL("../../../docs/", import.meta.url);
+const contracts = readdirSync(new URL("contracts/", DOCS))
   .filter((name) => name.endsWith(".md"))
   .map((name) => `contracts/${name}`);
 
@@ -36,7 +37,13 @@ describe("local file contracts (PBI-41)", function () {
     const bytes = await savedBytes();
     if (bytes === null) throw new Error("Missing file contracts ZIP");
     const files = unzipSync(Uint8Array.from(bytes));
-    expect(Object.keys(files).toSorted()).toEqual(["Dateivertraege.md", ...contracts].toSorted());
+    const expected = Object.fromEntries<Uint8Array>([
+      ["Dateivertraege.md", Uint8Array.from(readFileSync(new URL("contracts-guide.md", DOCS)))],
+      ...contracts.map(
+        (path) => [path, Uint8Array.from(readFileSync(new URL(path, DOCS)))] as const,
+      ),
+    ]);
+    expect(files).toEqual(expected);
     expect(await pluginProblems()).toEqual([]);
   });
 });

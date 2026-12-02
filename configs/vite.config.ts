@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, mergeConfig, type Plugin } from "vite";
 import { bundledPackages } from "../scripts/bundled-packages.mjs";
 import { PACKAGES_FILE } from "../scripts/third-party-notices.mjs";
+import { compactFileContracts } from "./compact-file-contracts.ts";
 import { sharedConfig } from "./vite.shared.ts";
 
 /** Paths below resolve from the repository root, not from this folder. */
@@ -33,6 +34,7 @@ export default defineConfig(({ mode }) =>
     // Records which packages the production bundle holds, for THIRD-PARTY-NOTICES.txt.
     plugins: [
       copyManifest(),
+      ...(mode === "development" ? [] : [compactFileContracts(ROOT)]),
       bundledPackages({ outFile: `${ROOT}${PACKAGES_FILE}`, enabled: mode !== "development" }),
     ],
     build: {

@@ -453,6 +453,8 @@ The Help settings section describes the local workflow and links to the Data Iss
 
 The notes module contributes the file contract action to Help. It bundles the canonical Markdown contracts and the guide into a ZIP only when requested. It writes the ZIP through `VaultFiles` under the configured workspace folder. The file contracts describe the original note files and remain readable after extraction with a normal editor.
 
+The installable plugin stores the canonical Markdown imports in compressed form inside `main.js`. The lazy Help action expands them in memory. The ZIP entries reproduce the source bytes.
+
 The external editing E2E uses the WDIO worker's Node filesystem API on a synthetic test vault. It verifies the plugin's normal note loading, conflict reconciliation and current sharing evidence against files written by that separate process.
 
 The overview keeps the First Steps card's visibility per device and vault. Progress is derived from the vault's valid communities, matters and assigned active managers. Its actions open existing record forms through a one-time request in the surface's navigation. These requests are consumed after the destination is ready and never enter saved view state.

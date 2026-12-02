@@ -19,6 +19,8 @@ export const describeMattersError = (
   if (error._tag === "InvalidTodoError") return { severity: "warning", ...messages.todos.error };
   if (error._tag === "InvalidSourceError")
     return { severity: "warning", ...messages.sources.error };
+  if (error._tag === "SourceCaptureRecoveryError")
+    return { severity: "warning", ...messages.sources.recovery.errors[error.reason] };
   if (error._tag === "InvalidSourceClassificationError")
     return { severity: "warning", ...messages.sources.classification.errors[error.reason] };
   if (error._tag === "InvalidRetentionDecisionError")

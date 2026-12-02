@@ -512,6 +512,12 @@ Module `matters` (PBI-05, first cut of 26.11.2026): a matter as a note, found ag
 - **Reactions** (PBI-23): one matter form lets the board record an acknowledgement, reply, accepted date, partial delivery or confirmed fulfilment from Week and the matter history. The application rechecks the matter, the scope of the linked evidence and the body captured when the board selected that source before appending a history entry. Acceptance records the confirmed promise date and its acceptance day in the same note write. Confirmed fulfilment records the reviewed outcome, evidence and status change in the same write. See [DV-03](../contracts/DV-03%20-%20Vorgang%20v1.md).
 - **Presentation** (`src/presentation/matters/`): `MattersScreen.vue` (on `useRecordScreen`; it follows the communities, contacts, selection and `today` streams), `MatterFilters.vue`, `MatterCard.vue` (number with short code, facts, check mark from `today`, the history under it: `MatterHistory.vue` with `HistoryList.vue`, `HistoryEntryForm.vue` and `StatusChangeForm.vue` on `use-history.ts`), `MatterForm.vue` on `use-matter-form.ts` (a new matter starts open in the selected community; its number is shown as "given on save").
 
+### Source capture recovery
+
+PBI-31 retains a submitted source capture per matter in the plugin runtime. The application stores each written vault path and the completed source note before allowing interruption to take effect. Creating the note writes its body and links together. Continuing an interrupted capture starts at the last confirmed step.
+
+After the source is written, only outstanding external removals are retried. The command checks the source from live Markdown bytes, its current matter association and link, and both files. The desktop adapter confines its removals to external regular files with the reviewed bytes. An explicit end leaves all current files in place and releases the session state. The file contract is [DV-05](../contracts/DV-05%20-%20Quelle%20v1.md).
+
 ### Decision cards
 
 PBI-15 adds the `decision-card` note type to the week module's application manifest. `weg-manager.decision-card/v1` lives under `<rootFolder>/Entscheidungskarten/`. The file contract is [DV-07](../contracts/DV-07%20-%20Entscheidungskarte%20v1.md). Up to four option slots use flat fields with a label, optional detail and consequences. A recommendation can name a populated slot. Context evidence, recommendation evidence and the source of an existing resolution are separate typed references. The resolution draft is editable text.

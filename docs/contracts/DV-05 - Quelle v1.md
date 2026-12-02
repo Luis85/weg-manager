@@ -79,6 +79,14 @@ Beim bestätigten Entfernen eines Originals prüft das Plugin erkennbare Markdow
 - Den Inhalt einer Datei ändert das Plugin nie.
 - Ein Verweis, der auf keine Datei mehr führt, ist „Datei fehlt“; der Mensch repariert ihn in der Notiz.
 
+## Unterbrochene Erfassung
+
+Eine bereits abgesendete Quellenerfassung lässt sich innerhalb derselben Plugin-Sitzung fortsetzen. Bereits gespeicherte Kopien und die Quellnotiz werden weiterverwendet. Text, Kennung und Dateiverweise der Quellnotiz werden gemeinsam angelegt.
+
+Wenn nach dem Speichern der Quelle noch Originale außerhalb des Vaults liegen, werden sie einzeln angezeigt. Ein erneuter Versuch betrifft nur diese Dateien. Vor dem Entfernen prüft das Plugin erneut, ob Kopie und Original dieselben Bytes enthalten. Der Zwischenstand der Erfassung bleibt im Arbeitsspeicher.
+
+Der Beirat kann eine blockierte Erfassung ausdrücklich beenden. Dabei bleiben eine gespeicherte Quelle, bereits angelegte Kopien und noch außerhalb liegende Originale erhalten. Anschließend kann für denselben Vorgang eine weitere Quelle erfasst werden.
+
 ## Identität und Version
 
 - Die Identität ist allein `id`. Eine Quelle wird nie gelöscht.

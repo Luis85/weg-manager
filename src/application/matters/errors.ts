@@ -111,6 +111,11 @@ export class InvalidSourceError extends Schema.TaggedError<InvalidSourceError>()
   { issues: Schema.Array(SourceFieldIssue) },
 ) {}
 
+export class SourceCaptureRecoveryError extends Schema.TaggedError<SourceCaptureRecoveryError>()(
+  "SourceCaptureRecoveryError",
+  { reason: Schema.Literals(["pending", "missing", "changed-copy", "scope"]) },
+) {}
+
 export class InvalidSourceClassificationError extends Schema.TaggedError<InvalidSourceClassificationError>()(
   "InvalidSourceClassificationError",
   {
@@ -137,6 +142,7 @@ export type MattersError =
   | InvalidMergeError
   | InvalidTodoError
   | InvalidSourceError
+  | SourceCaptureRecoveryError
   | InvalidSourceClassificationError
   | InvalidRetentionDecisionError;
 
@@ -153,6 +159,7 @@ export const MATTERS_ERROR_TAG_KEYS = {
   InvalidMergeError: true,
   InvalidTodoError: true,
   InvalidSourceError: true,
+  SourceCaptureRecoveryError: true,
   InvalidSourceClassificationError: true,
   InvalidRetentionDecisionError: true,
 } satisfies Record<MattersError["_tag"], true>;

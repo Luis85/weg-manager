@@ -1,5 +1,5 @@
 import { Effect, Layer, Result } from "effect";
-import { Platform, normalizePath, type App, type TFile } from "obsidian";
+import { FileSystemAdapter, Platform, normalizePath, type App, type TFile } from "obsidian";
 import {
   LocalFileRemoveError,
   LocalFiles,
@@ -15,6 +15,7 @@ import {
   writeCommand,
 } from "../../../application/notes/adapter";
 import { VaultReadError } from "../../../application/shell";
+import { localOriginals } from "./local-originals";
 import { originalBacklinks } from "./original-backlinks";
 import { openInTab, vaultTree } from "./vault-tree";
 
@@ -112,9 +113,10 @@ export const vaultFilesLayer = (app: App): Layer.Layer<VaultFiles> => {
 };
 
 /** What the desktop app gives a plugin of Electron and Node, if anything. */
-type DesktopRequire = (module: "electron" | "fs") => unknown;
+type DesktopRequire = (module: "electron" | "fs" | "path") => unknown;
 type Electron = { readonly webUtils?: { getPathForFile(file: File): string } };
-type FileSystem = { readonly promises: { unlink(path: string): Promise<void> } };
+type FileSystem = Pick<typeof import("node:fs"), "promises">;
+type Paths = Parameters<typeof localOriginals>[2];
 
 /** The path of a picked `File` on the desktop: Electron's `webUtils`, else the legacy `path`. */
 const pathOf = (handle: unknown, load: DesktopRequire | undefined): string | undefined => {
@@ -128,20 +130,39 @@ const pathOf = (handle: unknown, load: DesktopRequire | undefined): string | und
  * The `LocalFiles` on Obsidian (PBI-11): only the desktop app can remove a picked file, through
  * Node's `fs`, and only one the system gives a path for; on mobile a move is not offered.
  */
-export const localFilesLayer: Layer.Layer<LocalFiles> = Layer.sync(LocalFiles)(() => {
-  const load = Platform.isDesktopApp
-    ? ((window as { require?: DesktopRequire }).require ?? undefined)
-    : undefined;
-  return {
-    movable: (file: PickedFile) => Effect.sync(() => pathOf(file.handle, load) !== undefined),
-    remove: (file: PickedFile) =>
-      Effect.tryPromise({
-        try: async () => {
+export const localFilesLayer = (app: App): Layer.Layer<LocalFiles> =>
+  Layer.sync(LocalFiles)(() => {
+    const load = Platform.isDesktopApp
+      ? (window as { require?: DesktopRequire }).require
+      : undefined;
+    const adapter = app.vault.adapter;
+    const originals =
+      load !== undefined && adapter instanceof FileSystemAdapter
+        ? localOriginals(
+            adapter.getBasePath(),
+            (load("fs") as FileSystem).promises,
+            load("path") as Paths,
+          )
+        : undefined;
+    return {
+      movable: (file: PickedFile) =>
+        Effect.promise(async () => {
           const path = pathOf(file.handle, load);
-          if (path === undefined || load === undefined) throw new Error("No path to remove.");
-          await (load("fs") as FileSystem).promises.unlink(path);
-        },
-        catch: (cause) => new LocalFileRemoveError({ cause }),
-      }),
-  };
-});
+          return (
+            originals !== undefined &&
+            path !== undefined &&
+            (await originals.movable(path).catch(() => false))
+          );
+        }),
+      remove: (file: PickedFile) =>
+        Effect.tryPromise({
+          try: async () => {
+            const path = pathOf(file.handle, load);
+            if (path === undefined || originals === undefined)
+              throw new Error("No path to remove.");
+            await originals.remove(path, file.bytes);
+          },
+          catch: (cause) => new LocalFileRemoveError({ cause }),
+        }),
+    };
+  });

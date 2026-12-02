@@ -45,7 +45,7 @@ export const testAdapters = (options: TestAdaptersOptions = {}) => {
   const clipboard = recordingClipboard();
   const logger = recordingSink();
   const notes = memoryNoteStore(parseYaml);
-  const files = memoryVaultFiles();
+  const files = memoryVaultFiles(notes.bytes);
   const localFiles = memoryLocalFiles();
   const today = memoryToday(options.today ?? TEST_TODAY);
   const adapters: AppAdapters = {

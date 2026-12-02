@@ -7,6 +7,42 @@ const oneLine = (label: string, max: number) =>
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const sourcesDe: SourcesCatalog = {
   classification: classificationDe,
+  recovery: {
+    title: "Unterbrochene Quellenerfassung",
+    savedTitle: "Quelle gespeichert",
+    saved: "Die Quellennotiz und ihre Kopien liegen im Vault.",
+    running: "Die Quellenerfassung läuft.",
+    waiting: "Die Eingaben stehen in dieser Plugin-Sitzung zur Wiederaufnahme bereit.",
+    originals: "Ausgewählte Originale",
+    copies: "Bereits im Vault",
+    remaining: "Originale, die noch außerhalb des Vaults liegen",
+    resume: "Erfassung fortsetzen",
+    retryMove: "Verbliebene Originale verschieben",
+    keepOutside: "Originale außerhalb belassen",
+    discard: "Erfassung verwerfen",
+    discardDetail:
+      "Der Zwischenstand dieser Erfassung wird verworfen. Bereits kopierte Dateien bleiben im Vault.",
+    errors: {
+      pending: {
+        title: "Quellenerfassung bereits begonnen",
+        detail: "Für diesen Vorgang gibt es einen Zwischenstand. Setze die Erfassung dort fort.",
+      },
+      missing: {
+        title: "Zwischenstand fehlt",
+        detail: "Für diesen Vorgang gibt es keine unterbrochene Erfassung. Prüfe seine Quellen.",
+      },
+      "changed-copy": {
+        title: "Quellennotiz oder Kopie im Vault geändert",
+        detail:
+          "Die gespeicherte Quelle, ein Dateiverweis oder eine Kopie fehlt oder hat sich geändert. Prüfe den Bestand in Obsidian.",
+      },
+      scope: {
+        title: "Quellenerfassung angehalten",
+        detail:
+          "Vorgang und Gemeinschaft lassen sich nicht mehr wie beim Start zuordnen. Prüfe den Vorgang in Obsidian.",
+      },
+    },
+  },
   kinds: {
     mail: "Mail",
     letter: "Brief",
@@ -52,6 +88,11 @@ export const sourcesDe: SourcesCatalog = {
     linkHint: "Eine Webadresse oder ein Pfad im Vault.",
     pick: "Originaldateien",
     pickHint: "Du kannst mehrere Dateien wählen, auch von außerhalb des Vaults.",
+    picking: "Originaldateien werden geprüft.",
+    fileReadError: {
+      title: "Originaldateien nicht gelesen",
+      detail: "Mindestens eine Datei ließ sich nicht lesen. Wähle die Originaldateien erneut aus.",
+    },
     copy: "In den Quellenordner kopieren",
     move: "In den Quellenordner verschieben",
     moveHint: "Das Original außerhalb wird entfernt, sobald die Kopie im Vault liegt.",

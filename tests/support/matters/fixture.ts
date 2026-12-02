@@ -1,4 +1,7 @@
 import { Layer } from "effect";
+import { parse as parseYaml } from "yaml";
+import { originalRetentionWritesLayer } from "../../../src/application/matters/private-content-decision";
+import { sourceCaptureSessionLayer } from "../../../src/application/matters/source-capture";
 import { communityType } from "../../../src/domain/communities";
 import { contactType } from "../../../src/domain/contacts";
 import { matterType, sourceType, todoType } from "../../../src/domain/matters";
@@ -62,6 +65,7 @@ export const todoNote = (n: number, title: string, extra: Record<string, unknown
  */
 export const mattersFixture = () => {
   const index = indexFixture({
+    parseYaml,
     types: [communityType, contactType, matterType, todoType, sourceType, decisionCardType],
   });
   index.memory.seed(
@@ -74,12 +78,20 @@ export const mattersFixture = () => {
   );
   const ids = sequentialIdGenerator();
   const today = memoryToday("2026-11-26");
-  const files = memoryVaultFiles();
+  const files = memoryVaultFiles(index.memory.bytes);
   const local = memoryLocalFiles();
   return {
     ...index,
     files,
     local,
-    layer: Layer.mergeAll(index.layer, ids.layer, today.layer, files.layer, local.layer),
+    layer: Layer.mergeAll(
+      index.layer,
+      ids.layer,
+      today.layer,
+      files.layer,
+      local.layer,
+      sourceCaptureSessionLayer,
+      originalRetentionWritesLayer,
+    ),
   };
 };

@@ -52,6 +52,8 @@ Kann als Original einer Quelle dienen und bewusst als Anlage einer Nachricht ode
 - Überholte Fassungen gehen ins Archiv, nicht in den Papierkorb.
 - Dokumentverwaltung begründet weder ein Rechnungsmodul noch eine vollständige Beschlusssammlung.
 
+Beim Fortsetzen einer Quellenerfassung verwendet das Plugin die bereits geschriebenen Kopien. Vor dem Entfernen eines noch außerhalb liegenden Originals prüft es dessen Inhalt und die gespeicherte Kopie erneut ([[PBI-31 - Konflikte ohne Datenverlust klären]], [[DV-05 - Quelle v1]]).
+
 ## Anlagen im Postausgang
 
 Für [[PBI-18 - Nachrichten je Gemeinschaft bündeln]] sind vorhandene Originale aus Quellen der enthaltenen Vorgänge derselben Gemeinschaft auswählbar. Jede Anlage wird in der Vorschau einzeln gewählt. Der Sammelentwurf hält die Auswahl als Anlagenliste fest, siehe [[DV-09 - Sammelentwurf v1]].

@@ -44,10 +44,13 @@ export const checkPins = ({ dist = nuxtUiDist(), pins = REPLACED } = {}) =>
       : [`${file} changed in @nuxt/ui (sha256 ${actual}); review it and update REPLACED`];
   });
 
+/** @param {string} id a Vite module id or a native path */
+const modulePath = (id) => (id.split("?")[0] ?? id).replaceAll("\\", "/");
+
 /** @returns {import("vite").Plugin} */
 export const noHeadPlugins = () => {
   const dist = nuxtUiDist();
-  const replaced = Object.keys(REPLACED).map((file) => join(dist, file));
+  const replaced = Object.keys(REPLACED).map((file) => modulePath(join(dist, file)));
   return {
     name: "weg-manager:no-head-plugins",
     enforce: "pre",
@@ -56,7 +59,7 @@ export const noHeadPlugins = () => {
       if (problems.length > 0) this.error(problems.join("\n"));
     },
     resolveId(id) {
-      const index = replaced.indexOf(id.split("?")[0] ?? id);
+      const index = replaced.indexOf(modulePath(id));
       return index === -1 ? null : `${NOOP_PREFIX}${index}`;
     },
     load(id) {

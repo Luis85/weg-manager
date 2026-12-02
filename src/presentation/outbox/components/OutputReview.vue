@@ -4,6 +4,7 @@ import type { Note } from "../../../application/notes";
 import type { OutputPreview } from "../../../application/outbox";
 import { OpenNoteButton } from "../../notes";
 import { useMessages } from "../../shell";
+import OutputPackageAction from "./OutputPackageAction.vue";
 
 defineProps<{
   preview: OutputPreview;
@@ -61,6 +62,12 @@ const t = useMessages().outbox.output;
           @click="emit('copy')"
         />
       </div>
+      <OutputPackageAction
+        :key="preview.id"
+        :output-id="preview.id"
+        :audience="preview.request.audience.kind"
+        :busy="busy"
+      />
     </template>
     <template v-else>
       <label class="wm:flex wm:items-start wm:gap-2 wm:text-sm">

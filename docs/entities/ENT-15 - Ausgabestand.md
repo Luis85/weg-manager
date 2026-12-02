@@ -58,6 +58,8 @@ PBI-19 bindet beide menschlichen Sprachprüfungen an denselben geprüften Stand 
 
 Bei der kontrollierten Entfernung nach [[PBI-27 - Unnötige private Inhalte entfernen]] zeigt das Plugin erkannte lokale Entwürfe und Belege mit Anlagenbezug. Bereinigte Anlagen erhalten dort einen neutralen Hinweis. Frühere Exporte, versandte Fassungen und Sicherungen brauchen eine eigene Prüfung.
 
+Das Übergabepaket speichert eine lesbare Kopie des aktuell bestätigten Stands und die einzeln gewählten Originale in einem ZIP. Das Paket bezeichnet eine interne Vertretungsübergabe ausdrücklich. Maßgeblich für Auswahl und Erzeugung ist [[DV-16 - Ausgabestand v1]].
+
 ## Abweichungen vom WCS
 
 Das WCS kennt keinen Ausgabestand. Die Note bleibt als unsere Ergänzung eigenständig, weil sie die Auswahl- und Prüfregeln für jede Weitergabe trägt.

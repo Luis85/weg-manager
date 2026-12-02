@@ -3,6 +3,11 @@ import type { NotesCatalog } from "./catalog";
 /** English, sentence case as in Obsidian: first the cause, then the action. */
 export const notesEn: NotesCatalog = {
   errors: {
+    invalidArchive: {
+      title: "ZIP could not be created",
+      detail:
+        "The selection contains unsupported paths or exceeds ZIP limits. Check the selected files.",
+    },
     notFound: {
       title: "Note not found",
       detail: "The note was moved or deleted. Check that it's still in the vault.",

@@ -131,6 +131,23 @@ describe("recipient-specific reviewed output (PBI-28)", () => {
     await screen.until(() => expect(screen.clipboard.writes()).toEqual([shown]));
     expect(screen.q("open-note")).toBeDefined();
 
+    expect(screen.q("output-package-path")).toBeUndefined();
+    expect(screen.q("output-package-save")).toBeDefined();
+    await screen.click(screen.q("output-package-save"));
+    await screen.until(() =>
+      expect(screen.text("output-package-path")).toMatch(/Ausgabepakete\/.+\.zip$/),
+    );
+
+    screen.files.seed(FIRST, Uint8Array.of(9));
+    await screen.click(screen.q("output-package-save"));
+    await screen.until(() =>
+      expect(screen.text("output-package-error")).toContain(
+        "Eine ausgewählte Anlage fehlt oder hat sich geändert",
+      ),
+    );
+    expect(screen.q("output-package-path")).toBeUndefined();
+    screen.files.seed(FIRST);
+
     screen.notes.seed(note.path, note.frontmatter, "Veränderte Fassung.");
     await screen.click(screen.q("output-copy"));
     await screen.until(() => expect(screen.q("output-reload")).toBeDefined());
@@ -141,6 +158,29 @@ describe("recipient-specific reviewed output (PBI-28)", () => {
     expect(
       screen.all("output-attachment-choice").every((row) => !(row as HTMLInputElement).checked),
     ).toBe(true);
+  });
+
+  it("packages a saved status from the same case after changing the editor selection", async () => {
+    const screen = await openOutput();
+    await chooseRecipient(screen, `deputy:${MANAGER}`);
+    await screen.click(screen.q("output-section-choice"));
+    await screen.click(screen.q("output-render-preview"));
+    await screen.until(() => expect(screen.q("output-confirm")).toBeDefined());
+    await screen.click(screen.q("output-confirm"));
+    await screen.click(screen.q("output-save"));
+    await screen.until(() => expect(screen.q("output-saved")).toBeDefined());
+
+    await chooseRecipient(screen, "owners");
+    expect(screen.q("output-preview")).toBeUndefined();
+    expect(screen.q("output-saved-outputs")).toBeDefined();
+    await screen.click(screen.q("output-saved-outputs"));
+    await screen.until(() => expect(screen.q("output-package-saved-save")).toBeDefined());
+    expect(screen.text("output-saved-output")).toContain("Interne Vertretung");
+    expect(screen.text("output-saved-output")).toContain("Vertretung · Verwaltung");
+    await screen.click(screen.q("output-package-saved-save"));
+    await screen.until(() =>
+      expect(screen.text("output-package-path")).toMatch(/Ausgabepakete\/.+\.zip$/),
+    );
   });
 
   it("discards a checked preview when the recipient changes", async () => {

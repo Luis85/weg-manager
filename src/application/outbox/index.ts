@@ -14,6 +14,7 @@ export {
 export { previewMessageBundle } from "./preview";
 export { previewOutput, type OutputPreview } from "./output-preview";
 export { copyReviewedOutput, saveReviewedOutput } from "./output-snapshots";
+export { exportHandoff, readHandoffChoices } from "./handoff";
 export { readOutputChoices, readOutputOptions } from "./output-scope";
 export type { MessageBundlePreview, OutboxCandidate } from "./types";
 export {

@@ -51,4 +51,17 @@ describe("noHeadPlugins", () => {
     expect(resolve("vue")).toBeNull();
     expect(load("vue")).toBeNull();
   });
+
+  it("replaces Vite module ids with either path separator", () => {
+    const resolve = noHeadPlugins().resolveId as (id: string) => string | null;
+    const dist = join(import.meta.dirname, "../../../node_modules/@nuxt/ui/dist");
+    for (const file of Object.keys(REPLACED)) {
+      const native = join(dist, file);
+      const slash = native.replaceAll("\\", "/");
+      const id = resolve(native);
+      expect(id).not.toBeNull();
+      expect(resolve(`${slash}?import`)).toBe(id);
+      expect(resolve(`${slash.replaceAll("/", "\\")}?import`)).toBe(id);
+    }
+  });
 });

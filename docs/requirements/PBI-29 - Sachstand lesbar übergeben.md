@@ -75,3 +75,11 @@ Fachlich prüfbarer Entwurf. Aufwand, technische Lösung und Umsetzungsfreigabe 
 ## Business Rules
 
 [[DF-11 - Sachstand und Bewertung]].
+
+## Kommentare
+
+- 01.12.2026 · Für die gebündelte Fortsetzung zugrunde gelegte Annahmen.
+  - Das lesbare Übergabepaket ist ein ZIP mit Markdown und den einzeln ausgewählten Originalen. Es entsteht auf ausdrückliche Aktion im lokalen Ordner `Ausgabepakete`. Die Vorschau unterscheidet Verwaltung, Eigentümerkreis und interne Vertretung.
+  - Ausgangspunkt ist ein gespeicherter Ausgabestand nach PBI-28. Der Beirat kann ihn später wieder öffnen. Die Paketaktion prüft den Empfängerkontext und die ausgewählten Inhalte gegen den aktuellen Vault-Stand.
+  - Fehlende oder veränderte ausgewählte Anlagen sperren das Paket mit einem sichtbaren Hinweis. Der Beirat kann eine neue Vorschau mit der verbleibenden Auswahl bestätigen. Eine vollständige Sicherung ist ein eigener Ablauf.
+- 01.12.2026 · Umsetzung. In der Vorgangsakte lässt sich aus einem geprüften Ausgabestand ein lesbares ZIP erzeugen. Im Paket stehen gewählte nächste Schritte und Quellen im geprüften Sachstand, gewählte Originale separat und der Empfängerkontext in der Anlagenübersicht. Eine interne Vertretungsübergabe ist dort als solche bezeichnet. Die Paketaktion prüft den noch gültigen Stand und seine Anlagen erneut. Unit- und DOM-Tests sowie `output.e2e.ts` prüfen Auswahl, Prüfsummen, lokale Datei und Lesbarkeit nach dem Entpacken.

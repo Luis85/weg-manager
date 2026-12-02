@@ -1,12 +1,14 @@
 import { Clock, Context, Effect, Equal, Layer, Result } from "effect";
-import { outputType } from "../../domain/outbox";
+import type { RecordValues } from "../../domain/notes";
+import { outputType, type OutputAudience, type OutputRequest } from "../../domain/outbox";
 import { withOriginalRetentionPermit } from "../matters";
-import { NoteStore, readCurrentNote, type Note } from "../notes";
+import { noteSnapshot, NoteStore, readCurrentNote, type Note } from "../notes";
 import { Clipboard } from "../shell";
 import {
   assertCurrentOutput,
   assertOutputId,
   invalidOutput,
+  outputContent,
   type OutputPreview,
 } from "./output-preview";
 import { appendOutboxSnapshot } from "./snapshot-write";
@@ -46,6 +48,35 @@ const storedPath = (id: string, pending: Map<string, Note>) =>
     return found?.path ?? pending.get(id)?.path;
   });
 
+const pendingPath = (id: string, path: string, pending: Map<string, Note>) =>
+  readCurrentNote(path).pipe(
+    Effect.map((note) => {
+      const current = outputType.decode(note);
+      return current.kind === "editable" && current.id === id ? [current] : [];
+    }),
+    Effect.catchTags({
+      NoteNotFoundError: () =>
+        Effect.sync(() => {
+          pending.delete(id);
+          return [];
+        }),
+      NoteUnreadableError: () => Effect.succeed([]),
+    }),
+  );
+
+/** Choices include completed writes while Obsidian's index is catching up. */
+export const readOutputRows = OutputWrites.use((pending) =>
+  Effect.gen(function* () {
+    const snapshot = yield* noteSnapshot(outputType);
+    if (snapshot.failure !== undefined) return yield* Effect.fail(snapshot.failure);
+    for (const id of snapshot.byId.keys()) pending.delete(id);
+    const recent = yield* Effect.forEach([...pending], ([id, note]) =>
+      pendingPath(id, note.path, pending),
+    );
+    return [...snapshot.byId.values(), ...recent.flat()];
+  }),
+);
+
 const readStoredOutput = (preview: OutputPreview, path: string) =>
   Effect.gen(function* () {
     const { body, ...actual } = yield* readCurrentNote(path).pipe(
@@ -60,6 +91,55 @@ const readStoredOutput = (preview: OutputPreview, path: string) =>
       return yield* Effect.fail(invalidOutput("stale"));
     return actual;
   });
+
+type SavedOutputValues = RecordValues<typeof outputType.fields>;
+
+const audienceOf = ({ audience, recipient_id }: SavedOutputValues): OutputAudience | undefined => {
+  if (audience === "owners") return { kind: "owners" };
+  return recipient_id === undefined ? undefined : { kind: audience, contactId: recipient_id };
+};
+
+const requestOf = (values: SavedOutputValues): OutputRequest | undefined => {
+  const audience = audienceOf(values);
+  if (audience === undefined) return undefined;
+  return {
+    anchorId: values.anchor_matter_id,
+    audience,
+    matterIds: values.matter_ids,
+    sectionIds: values.section_ids ?? [],
+    attachmentPaths: values.attachment_paths ?? [],
+  };
+};
+
+/** Load the reviewed basis from a stored record, retaining the day printed in that review. */
+export const readOutputForHandoff = (id: string) =>
+  OutputWrites.use((pending) =>
+    Effect.gen(function* () {
+      yield* assertOutputId(id);
+      const path = yield* storedPath(id, pending);
+      if (path === undefined) return yield* Effect.fail(invalidOutput("unreviewed"));
+      const actual = yield* readCurrentNote(path).pipe(
+        Effect.catchTag("NoteNotFoundError", () => Effect.fail(invalidOutput("stale"))),
+      );
+      const output = outputType.decode(actual);
+      if (output.kind !== "editable" || output.id !== id)
+        return yield* Effect.fail(invalidOutput("stale"));
+      if (actual.frontmatter["removed_attachment_count"] !== undefined)
+        return yield* Effect.fail(invalidOutput("attachment"));
+      const parsed = outputType.parse(output.values);
+      if (Result.isFailure(parsed)) return yield* Effect.fail(invalidOutput("stale"));
+      const request = requestOf(parsed.success);
+      if (request === undefined) return yield* Effect.fail(invalidOutput("stale"));
+      const current = yield* outputContent(request, parsed.success.as_of).pipe(
+        Effect.catchTag("InvalidOutputError", (error) =>
+          Effect.fail(error.reason === "attachment" ? error : invalidOutput("stale")),
+        ),
+      );
+      const preview = { ...current, id } satisfies OutputPreview;
+      yield* readStoredOutput(preview, path);
+      return preview;
+    }),
+  );
 
 /** A confirmed preview has one stable note ID, including during delayed indexing. */
 export const saveReviewedOutput = (preview: OutputPreview, confirmed: boolean) =>

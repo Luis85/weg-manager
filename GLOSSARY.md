@@ -290,6 +290,9 @@ The saved text and selected attachments reviewed for one recipient context, one 
 **Output section** (German: Ausgabeabschnitt):
 A factual field or source-text paragraph explicitly selected for a reviewed output.
 
+**Handoff package** (German: Übergabepaket):
+A ZIP containing the reviewed readable status text and its explicitly selected originals for one recipient context.
+
 **Private content removal** (German: Kontrollierte Entfernung privater Inhalte):
 The board’s explicit removal of selected private text or one linked original, with a preview of affected references and a minimal record of the decision.
 

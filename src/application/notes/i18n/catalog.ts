@@ -87,6 +87,7 @@ export type NotesCatalog = {
       readonly detail: Readonly<Record<WriteRefusal, string>>;
     };
     readonly indexRead: Text;
+    readonly invalidArchive: Text;
   };
   /** The action that opens a note in another Obsidian tab, and its accessible name. */
   readonly openNote: { readonly label: string; labelFor(name: string): string };

@@ -4,6 +4,7 @@ import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { readOutputChoices } from "../../../application/outbox";
 import { ErrorNotice, useMessages, useQuery, useRoute } from "../../shell";
 import OutputEditor from "./OutputEditor.vue";
+import OutputHandoffHistory from "./OutputHandoffHistory.vue";
 
 const t = useMessages().outbox.output;
 const route = useRoute();
@@ -30,6 +31,7 @@ watch(anchorId, load, { immediate: true });
       <ErrorNotice :message="choices.message.value" />
       <UButton type="button" color="neutral" variant="outline" :label="t.reload" @click="load" />
     </div>
+    <OutputHandoffHistory v-if="anchorId" :key="anchorId" :anchor-id="anchorId" />
     <OutputEditor
       v-if="anchorId && choices.value.value"
       :key="revision"

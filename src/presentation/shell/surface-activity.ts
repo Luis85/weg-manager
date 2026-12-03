@@ -1,2 +1,5 @@
-/** Reports whether a mounted surface is the active tab in the foreground window. */
-export type SurfaceActivity = (notify: (active: boolean) => void) => () => void;
+/** Reports tab activation and native pointer interaction in the owning window. */
+export type SurfaceActivity = (
+  notify: (active: boolean) => void,
+  markUsed: () => void,
+) => () => void;

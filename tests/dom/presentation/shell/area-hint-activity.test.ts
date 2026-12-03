@@ -29,8 +29,8 @@ const restored = defineComponent({
 
 it("records first meaningful use even before the activated hint has rendered", async () => {
   const test = testRuntime();
-  const primary = activity(true);
   const root = document.createElement("div");
+  const primary = activity(root, true);
   document.body.append(root);
   const close = mountApp(root, test.runtime, { surface, activity: primary.subscribe });
   try {
@@ -52,13 +52,15 @@ it("records first meaningful use even before the activated hint has rendered", a
 });
 const surface = { ...appSurface, screen: () => async () => restored };
 
-const activity = (initial: boolean) => {
+const activity = (root: HTMLElement, initial: boolean) => {
   let emit: ((active: boolean) => void) | undefined;
-  const subscribe: SurfaceActivity = (notify) => {
+  const subscribe: SurfaceActivity = (notify, markUsed) => {
     emit = notify;
     notify(initial);
+    root.addEventListener("click", markUsed, true);
     return () => {
       emit = undefined;
+      root.removeEventListener("click", markUsed, true);
     };
   };
   return { subscribe, activate: (active: boolean) => emit?.(active) };
@@ -73,10 +75,10 @@ const keyInFrame = (root: HTMLElement, key: string) =>
 
 it("waits for use on restored surfaces and transfers one hint without losing it", async () => {
   const test = testRuntime();
-  const first = activity(true);
-  const second = activity(false);
   const main = document.createElement("div");
   const popup = document.createElement("div");
+  const first = activity(main, true);
+  const second = activity(popup, false);
   document.body.append(main, popup);
   const closeMain = mountApp(main, test.runtime, { surface, activity: first.subscribe });
   const closePopup = mountApp(popup, test.runtime, { surface, activity: second.subscribe });

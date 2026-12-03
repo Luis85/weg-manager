@@ -100,7 +100,8 @@ export class ShellView<R extends RouteLike> extends ItemView {
     });
   }
 
-  private readonly activity: SurfaceActivity = (notify) => listenViewActivity(this, notify);
+  private readonly activity: SurfaceActivity = (notify, markUsed) =>
+    listenViewActivity(this, notify, markUsed);
 
   override async onClose(): Promise<void> {
     const close = this.close;

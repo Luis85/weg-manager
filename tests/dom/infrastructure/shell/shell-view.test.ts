@@ -169,6 +169,7 @@ describe("ShellView", () => {
     const leaf = app.workspace.getLeaf(true);
     const { runtime } = testRuntime();
     const seen: boolean[] = [];
+    const markUsed = vi.fn<() => void>();
     const focused = vi.spyOn(document, "hasFocus").mockReturnValue(true);
     const unregisterMigration = vi.fn<() => void>();
     const migration: { notify?: (owner: Window) => void } = {};
@@ -178,7 +179,7 @@ describe("ShellView", () => {
     vi.spyOn(popupDocument, "hasFocus").mockReturnValue(true);
     const view = new ShellView(asObsidianLeaf(leaf), runtime, new Set(), appSurface, async () => ({
       mountSurface: (_root, _runtime, { activity }) =>
-        activity?.((active) => seen.push(active)) ?? noop,
+        activity?.((active) => seen.push(active), markUsed) ?? noop,
     }));
     Object.defineProperty(view.contentEl, "onWindowMigrated", {
       value: (listener: (owner: Window) => void) => {
@@ -190,6 +191,8 @@ describe("ShellView", () => {
     view.load();
     await view.onOpen();
     expect(seen).toEqual([true]);
+    view.contentEl.dispatchEvent(new Event("click"));
+    expect(markUsed).toHaveBeenCalledOnce();
 
     const other = app.workspace.getLeaf("split");
     app.workspace.trigger("active-leaf-change", other);
@@ -215,6 +218,8 @@ describe("ShellView", () => {
     await view.onClose();
     expect(app.workspace.listenerCount("active-leaf-change")).toBe(0);
     expect(unregisterMigration).toHaveBeenCalledOnce();
+    view.contentEl.dispatchEvent(new Event("click"));
+    expect(markUsed).toHaveBeenCalledOnce();
     popup.dispatchEvent(new Event("blur"));
     expect(seen).toEqual([true, false, true, false, true, false, true]);
     view.unload();

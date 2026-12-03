@@ -5,6 +5,7 @@ import type { SurfaceActivity } from "../../../presentation/shell/host";
 export const listenViewActivity = (
   view: ItemView,
   notify: Parameters<SurfaceActivity>[0],
+  markUsed: () => void,
 ): (() => void) => {
   const lifetime = view.addChild(new Component());
   lifetime.load();
@@ -35,6 +36,9 @@ export const listenViewActivity = (
     watchWindow(window);
     refresh();
   };
+  // Native capture leaves Vue's event timestamp guard to the actual button handlers.
+  lifetime.registerDomEvent(view.contentEl, "pointerdown", markUsed, true);
+  lifetime.registerDomEvent(view.contentEl, "click", markUsed, true);
   lifetime.registerEvent(workspace.on("active-leaf-change", refresh));
   const unregisterMigration = view.contentEl.onWindowMigrated?.(migrated);
   if (unregisterMigration !== undefined) lifetime.register(unregisterMigration);

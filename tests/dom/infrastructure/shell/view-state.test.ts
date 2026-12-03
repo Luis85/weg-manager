@@ -142,6 +142,21 @@ describe("ShellView state", () => {
     expect(app.workspace.layoutSaves).toBe(saves + 1);
   });
 
+  it("navigates when a control is clicked in the same clock tick as its render", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+    try {
+      const { open } = workspace();
+      const { view } = await open();
+      button(view, "Second").click();
+      expect(view.getState()).toEqual({ route: { name: "second" } });
+      await eventually(() => expect(shown(view)).toBe("Second screen"));
+      button(view, "open item").click();
+      expect(view.getState()).toEqual({ route: { name: "item", id: "42" } });
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it("goes back and forward in its own history, and Obsidian keeps each route", async () => {
     const { app, open } = workspace();
     const { view } = await open();

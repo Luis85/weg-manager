@@ -61,8 +61,6 @@ const forward = () => {
     :lang="language"
     :inert="inert || undefined"
     data-testid="app-frame"
-    @pointerdown.capture="markUsed"
-    @click.capture="markUsed"
     @keydown="frameKeydown"
   >
     <div class="wm:flex wm:h-full wm:flex-col wm:@min-[860px]:flex-row">

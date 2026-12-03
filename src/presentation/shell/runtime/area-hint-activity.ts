@@ -31,7 +31,7 @@ export const provideAreaHintActivity = (
   const stop = activity?.((active) => {
     activeTab = active;
     update(active && usedRuntimes.has(runtime));
-  });
+  }, markUsed);
   if (activity === undefined) {
     usedRuntimes.add(runtime);
     update(true);

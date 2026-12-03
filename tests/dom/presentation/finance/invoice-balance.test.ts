@@ -57,6 +57,13 @@ const enter = async () => {
 };
 
 type Screen = Awaited<ReturnType<typeof enter>>;
+const revisionControl = (screen: Screen, version: string, id: string) =>
+  screen
+    .all("finance-posting")
+    .find((card) => card.dataset["postingVersion"] === version)
+    ?.querySelector<HTMLElement>(`[data-testid="${id}"]`) ?? undefined;
+const revisionBalance = (screen: Screen, version: string) =>
+  revisionControl(screen, version, "finance-balance")?.textContent.replace(/\s+/gu, " ").trim();
 const seedPostings = async (screen: Screen, amounts: readonly number[]) => {
   const ledger = await screen.runtime.runPromise(readInvoiceLedger(matterId(1)));
   const sourceProof = ledger.sources.find(({ value }) => value === sourceId)?.basis;
@@ -81,7 +88,7 @@ const fillInvoice = async (screen: Screen, payable: string) => {
   await screen.type("finance-posting-credited", "100");
   if (payable !== "") await screen.type("finance-posting-payable", payable);
   await screen.click(screen.q("finance-posting-save"));
-  await screen.until(() => expect(screen.q("finance-balance")).toBeDefined());
+  await screen.until(() => expect(screen.q("finance-posting-form")).toBeUndefined());
 };
 const pay = async (screen: Screen) => {
   await screen.click(screen.q("finance-add-payment"));
@@ -90,14 +97,14 @@ const pay = async (screen: Screen) => {
   await screen.type("finance-payment-date", "2026-12-02");
   await choose(screen.q("finance-payment-assignment"), "additional");
   await screen.click(screen.q("finance-payment-save"));
-  await screen.until(() => expect(screen.text("finance-balance")).toContain("250,00"));
+  await screen.until(() => expect(revisionBalance(screen, "Erstfassung")).toBe("Rest · 250,00 €"));
 };
 
 describe("documented balance in a matter (PBI-39)", () => {
   it("keeps the balance unresolved when the invoice gives no explicit payable", async () => {
     const screen = await enter();
     await fillInvoice(screen, "");
-    expect(screen.text("finance-balance")).toContain("Zu klären");
+    await screen.until(() => expect(revisionBalance(screen, "Erstfassung")).toBe("Zu klären"));
     expect(screen.text("finance-posting")).toContain("500,00");
     expect(screen.text("finance-posting")).toContain("100,00");
   });
@@ -105,7 +112,9 @@ describe("documented balance in a matter (PBI-39)", () => {
   it("reduces the stated payable once and requires assignment review for a new revision", async () => {
     const screen = await enter();
     await fillInvoice(screen, "400");
-    expect(screen.text("finance-balance")).toContain("400,00");
+    await screen.until(() =>
+      expect(revisionBalance(screen, "Erstfassung")).toBe("Rest · 400,00 €"),
+    );
     await pay(screen);
 
     await screen.click(screen.q("finance-revise-posting"));
@@ -115,12 +124,13 @@ describe("documented balance in a matter (PBI-39)", () => {
     await screen.type("finance-posting-version", "Korrektur");
     await screen.type("finance-posting-payable", "410");
     await screen.click(screen.q("finance-posting-save"));
-    await screen.until(() => expect(screen.all("finance-posting")).toHaveLength(2));
-    expect(screen.text("finance-balance")).toContain("Zu klären");
-    await screen.click(screen.q("finance-review-payment"));
+    await screen.until(() => expect(screen.q("finance-posting-form")).toBeUndefined());
+    await screen.until(() => expect(revisionBalance(screen, "Korrektur")).toBe("Zu klären"));
+    expect(screen.all("finance-posting")).toHaveLength(2);
+    await screen.click(revisionControl(screen, "Korrektur", "finance-review-payment"));
     await choose(screen.q("finance-review-assignment"), "included");
     await screen.click(screen.q("finance-review-save"));
-    await screen.until(() => expect(screen.text("finance-balance")).toContain("410,00"));
+    await screen.until(() => expect(revisionBalance(screen, "Korrektur")).toBe("Rest · 410,00 €"));
   });
 
   it("keeps both invoices unresolved for one collective movement and assigns its entire amount explicitly", async () => {
@@ -139,7 +149,7 @@ describe("documented balance in a matter (PBI-39)", () => {
     await screen.click(screen.q("finance-payment-save"));
     await screen.until(() => expect(screen.all("finance-shared")).toHaveLength(2));
     const balances = () => screen.all("finance-balance").map((node) => node.textContent);
-    expect(balances()).toEqual(["Zu klären", "Zu klären"]);
+    await screen.until(() => expect(balances()).toEqual(["Zu klären", "Zu klären"]));
     expect(
       new Set(screen.all("finance-movement").map((node) => node.dataset["movementId"])).size,
     ).toBe(1);
@@ -149,7 +159,9 @@ describe("documented balance in a matter (PBI-39)", () => {
     await screen.until(() =>
       expect(rowAction(1, "finance-balance")?.textContent).toContain("250,00"),
     );
-    expect(rowAction(2, "finance-balance")?.textContent).toContain("300,00");
+    await screen.until(() =>
+      expect(rowAction(2, "finance-balance")?.textContent).toContain("300,00"),
+    );
   });
 
   it("withdraws a previously calculated balance when only the posting body changes", async () => {
@@ -189,7 +201,9 @@ describe("documented balance in a matter (PBI-39)", () => {
     await screen.click(screen.q("finance-payment-save"));
     await screen.until(() => expect(screen.text("finance-movement")).toContain("Vorbereitet"));
     expect(screen.text("finance-movement")).toContain("Beleg vorhanden");
-    expect(screen.text("finance-balance")).toContain("100,00");
+    await screen.until(() =>
+      expect(revisionBalance(screen, "Erstfassung")).toBe("Rest · 100,00 €"),
+    );
     await screen.click(screen.q("finance-correct-payment"));
     await choose(screen.q("finance-payment-status"), "reported_paid");
     await screen.type("finance-payment-date", "2026-12-02");

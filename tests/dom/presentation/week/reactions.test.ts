@@ -2,6 +2,9 @@ import { afterEach, expect, it } from "vitest";
 import { openRoute } from "../../../support/communities/screen";
 import { AW, matterId, matterNote } from "../../../support/matters/fixture";
 import { choose, closeAll, vault } from "../../../support/matters/screen";
+import { preloadSurface } from "../../../support/preload";
+
+await preloadSurface({ name: "week" });
 
 afterEach(closeAll);
 

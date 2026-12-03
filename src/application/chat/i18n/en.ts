@@ -24,6 +24,46 @@ export const chatEn = {
       unknown: "The sign-in status remains unclear.",
     },
   },
+  pilot: {
+    title: "Windows pilot",
+    intro:
+      "This Windows pilot allows one test request. Claude receives the fixed question and the selected synthetic excerpts. The runtime starts in a separate, empty working folder.",
+    inspect: "Check the pilot runtime",
+    checking: "Checking the local runtime and sign-in…",
+    readiness: {
+      unchecked: "The pilot runtime has not been checked yet.",
+      eligible: "Subscription sign-in detected. Check billing separately.",
+      blocked: "The runtime or sign-in does not meet the pilot requirements.",
+    },
+    selection: "Include synthetic excerpts",
+    review: "Review the test request",
+    preview: "Exact test request",
+    evidence: "Checks before sending",
+    evidenceHint:
+      "Confirm what you checked in your Claude account and Windows test environment. The sign-in check identifies the login method.",
+    personalPlan: "I checked my personal Claude subscription for this test.",
+    creditsOff: "I checked that Usage Credits are disabled in Claude.",
+    isolatedEnvironment: "I checked the dedicated, isolated Windows test environment.",
+    launch: "Send one synthetic test request",
+    running: "Waiting for the pilot response…",
+    checkStopped: "Preflight stopped. Check the runtime again and review your approvals.",
+    result: "Pilot response",
+    retained:
+      "The reviewed request and response remain available as the basis for a later conversation.",
+    download: "Download pilot transcript as Markdown",
+    samplePrompt:
+      "What deadline and response are documented in the selected excerpts? Cite their reference numbers.",
+    samples: {
+      deadline: {
+        title: "Synthetic deadline",
+        text: "Reference S1: The response deadline is 15 January 2027.",
+      },
+      response: {
+        title: "Synthetic response",
+        text: "Reference S2: The manager acknowledged receipt. No date has been proposed.",
+      },
+    },
+  },
   chooseCommunity: "Choose a community in the navigation to prepare a question.",
   prompt: "Question",
   invalidPrompt: "Enter a question of up to 4,000 characters.",

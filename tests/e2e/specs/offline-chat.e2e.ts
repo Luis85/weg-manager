@@ -39,6 +39,7 @@ describe("offline chat preparation (PBI-47)", function () {
     await expect(control("chat-runtime")).toHaveText(expect.stringContaining("nicht verfügbar"));
     await expect(control("chat-runtime-check-button")).toBeEnabled();
     await expect(control("chat-runtime-check-result")).not.toExist();
+    await expect(control("chat-pilot")).not.toExist();
 
     await control("chat-prompt").setValue("Welche Angaben liegen vor?");
     await control("chat-context-choice").waitForClickable();

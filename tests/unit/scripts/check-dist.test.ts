@@ -55,6 +55,13 @@ describe("checkDist", () => {
     expect(violations({ "manifest.json": changed }).join()).toMatch(/manifest/);
   });
 
+  it("rejects mixed release output containing the private Windows chat pilot bundle", () => {
+    const js = `/*! weg-manager:private-windows-chat-pilot */\n${VALID_JS}`;
+    expect(violations({ "main.js": js })).toEqual([
+      "main.js: holds the private Windows chat pilot",
+    ]);
+  });
+
   it("reports test-only code in main.js, marked as the in-memory adapters mark it", () => {
     expect(MEMORY_MARKER).toBe(TEST_ONLY_MARKER);
     const js = `${VALID_JS}new Error("${MEMORY_MARKER}: write failed");`;

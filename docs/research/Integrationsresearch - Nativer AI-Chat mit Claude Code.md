@@ -84,6 +84,12 @@ Der Offline-Schnitt trennt die Vorschau und den Gesprächsstand von der Laufzeit
 
 Die Vorabprüfung ist im Desktop-Chat über **Laufzeitstatus prüfen** erreichbar. Der Adapter nutzt eine native Installation aus dem Suchpfad des Obsidian-Prozesses. Er startet ausschließlich `--version` und `auth status` in einem temporären Arbeitsordner außerhalb des Vaults. Er übernimmt nur die erkannte Version und einen Anmeldestatus, keine rohe Kommandoausgabe. Eine abweichende Anmeldekonfiguration, ein abgelaufener Login oder ein unbekanntes Antwortformat bleiben im Chat sichtbar. Die im Anbieterprofil gewählten Usage Credits und die Abrechnung eines echten Modellaufrufs bleiben gesondert zu prüfen. [CLI-Referenz](https://code.claude.com/docs/en/cli-reference) · [Anmeldepriorität](https://code.claude.com/docs/en/authentication#authentication-precedence)
 
+### Separater Windows-Prüfbau
+
+Der Prüfbau prüft die Signatur der installierten CLI und beschränkt den Test auf einen erkannten persönlichen Abo-Login mit einer unterstützten CLI-Version. Der fest vorgegebene Prozessstart verwendet einen leeren Arbeitsordner außerhalb des Vaults. Er beschränkt die CLI auf eine Textantwort, übergibt die synthetischen Auszüge über stdin und prüft das strukturierte Initialisierungsereignis. Die CLI-Handbücher beschreiben die verwendeten Schalter und die Behandlung von verwalteter Konfiguration. Der Prüfbau sperrt den Start bei erkannter verwalteter Konfiguration. [CLI-Referenz](https://code.claude.com/docs/en/cli-reference) · [Verwaltete Einstellungen](https://code.claude.com/docs/en/managed-settings)
+
+Die Eingabe und das Antwortformat sind mit simulierten Prozessen geprüft. Obsidian unter Windows zeigt die synthetische Vorschau bei gesperrtem Start. Die konkrete Modellprobe und ihre Zuordnung in der offiziellen Nutzungsanzeige stehen aus. Der Account-Inhaber bestätigt die richtige persönliche Anmeldung und deaktivierte Usage Credits vor dem gesondert freigegebenen Versuch. [Anleitung zu Usage Credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)
+
 ## Bezüge
 
 [[F-23 - Nativer AI-Chat]], [[PBI-47 - AI-Chat über die eigene Claude-Subscription nutzen]], [[K-17 - Nativer AI-Chat über das Nutzerabo]], [[ACT-11 - Offizielle Claude-Code-Laufzeit]], [[DF-27 - Abo-Nutzung ohne stillen Abrechnungswechsel]], [[DF-28 - Chatantwort und ausgeführte Fachaktion unterscheiden]].

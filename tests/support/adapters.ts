@@ -35,6 +35,8 @@ export type TestAdaptersOptions = {
   readonly chatRuntime?: AppAdapters["chatRuntime"];
   /** The result of checking local runtime metadata in chat tests. */
   readonly chatRuntimeProbe?: AppAdapters["chatRuntimeProbe"];
+  /** An explicit synthetic host for the separate Windows pilot. */
+  readonly chatPilotHost?: AppAdapters["chatPilotHost"];
 };
 
 /**
@@ -71,6 +73,7 @@ export const testAdapters = (options: TestAdaptersOptions = {}) => {
     ...(options.chatRuntimeProbe === undefined
       ? {}
       : { chatRuntimeProbe: options.chatRuntimeProbe }),
+    ...(options.chatPilotHost === undefined ? {} : { chatPilotHost: options.chatPilotHost }),
   };
   return { adapters, store, notifier, clipboard, logger, notes, files, localFiles, today };
 };

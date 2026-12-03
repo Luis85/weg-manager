@@ -18,6 +18,8 @@ export const BUDGETS = { "main.js": 1_650_000, "styles.css": 250 * 1024 };
  * so a `main.js` that bundled one of them holds it.
  */
 export const TEST_ONLY_MARKER = "weg-manager/test-only";
+/** Marks private builds that cannot be staged as releases. */
+export const WINDOWS_CHAT_PILOT_MARKER = "weg-manager:private-windows-chat-pilot";
 
 const HOST_EXTERNALS = [/^obsidian$/, /^electron$/, /^@codemirror\//, /^@lezer\//];
 const BUILTINS = new Set(builtinModules);
@@ -43,6 +45,8 @@ const checkJs = (js) => {
   }
   if (js.includes(TEST_ONLY_MARKER))
     found.push("main.js: holds test-only code (the in-memory adapters)");
+  if (js.includes(WINDOWS_CHAT_PILOT_MARKER))
+    found.push("main.js: holds the private Windows chat pilot");
   if (/(fetch\(\s*|\.open\(\s*["'`][A-Z]+["'`]\s*,\s*)["'`]https?:/i.test(js)) {
     found.push("main.js: network target in a string literal (no runtime network access)");
   }

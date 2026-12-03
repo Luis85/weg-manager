@@ -11,6 +11,8 @@ export class ChatError extends Schema.TaggedError<ChatError>()("ChatError", {
     "network",
     "save",
     "busy",
+    "pilot-approval",
+    "pilot-used",
   ]),
 }) {}
 
@@ -28,6 +30,9 @@ const en: Details = {
   network: "The runtime could not finish the answer. Check the connection before trying again.",
   save: "The conversation could not be saved. Check the selected community and try again.",
   busy: "The chat is answering another request. Try again once that answer is complete.",
+  "pilot-approval": "Confirm the pilot setup and approve this synthetic request before sending.",
+  "pilot-used":
+    "This plugin session has already started its pilot request. Review or save the response.",
 };
 
 const de: Details = {
@@ -42,6 +47,9 @@ const de: Details = {
     "Die Laufzeit konnte die Antwort nicht abschließen. Prüfe die Verbindung vor einem erneuten Versuch.",
   save: "Das Gespräch konnte nicht gespeichert werden. Prüfe die gewählte Gemeinschaft und versuche es erneut.",
   busy: "Der Chat beantwortet bereits einen Auftrag. Versuche es nach dieser Antwort erneut.",
+  "pilot-approval": "Bestätige die Einrichtung des Piloten und gib diese synthetische Probe frei.",
+  "pilot-used":
+    "Diese Plugin-Sitzung hat ihre Probe bereits gestartet. Prüfe oder speichere die Antwort.",
 };
 
 export const chatErrorsEn = { title: "Chat", details: en };

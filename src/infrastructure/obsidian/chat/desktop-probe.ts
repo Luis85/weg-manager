@@ -42,6 +42,10 @@ export type DesktopChatHost = {
   readonly now: () => number;
 };
 
+export type DesktopChatScope = { readonly executable: string; readonly cwd: string };
+type PreparedChatScope =
+  | { readonly state: "ready"; readonly scope: DesktopChatScope }
+  | { readonly state: "not-supported" | "not-found" | "failed" };
 type VaultPath = { readonly base: string; readonly resolved: string };
 const failed: ChatProbeReport = { state: "failed" };
 const notFound: ChatProbeReport = { state: "not-found" };
@@ -166,7 +170,7 @@ const neutralDirectory = async (
   return host.paths.relative(directory, actual) === "" ? actual : undefined;
 };
 
-const sameExecutable = (host: DesktopChatHost, executable: string): Promise<boolean> =>
+export const sameChatExecutable = (host: DesktopChatHost, executable: string): Promise<boolean> =>
   host.files
     .realpath(executable)
     .then((actual) => actual === executable && hasNativeHeader(host, actual))
@@ -178,7 +182,7 @@ const readAuth = async (
   cwd: string,
   signal: AbortSignal,
 ): Promise<ChatProbeAuth> => {
-  if (!(await sameExecutable(host, executable)) || signal.aborted) return "unknown";
+  if (!(await sameChatExecutable(host, executable)) || signal.aborted) return "unknown";
   const reply = await host.run(executable, "auth", cwd, signal);
   if (reply.state !== "completed" || signal.aborted) return "unknown";
   return classifyChatAuth(
@@ -195,7 +199,7 @@ const readStatus = async (
   cwd: string,
   signal: AbortSignal,
 ): Promise<ChatProbeReport> => {
-  if (!(await sameExecutable(host, executable)) || signal.aborted) return failed;
+  if (!(await sameChatExecutable(host, executable)) || signal.aborted) return failed;
   const versionReply = await host.run(executable, "version", cwd, signal);
   if (versionReply.state === "missing") return notFound;
   if (versionReply.state !== "completed" || versionReply.exitCode !== 0 || signal.aborted)
@@ -205,12 +209,12 @@ const readStatus = async (
   return { state: "found", version, auth: await readAuth(host, executable, cwd, signal) };
 };
 
-/** Selects a local CLI outside the vault and performs a one-off status check. */
-export const inspectDesktopChat = async (
+/** Resolve the executable and allocate an empty, canonical directory outside the vault. */
+export const prepareDesktopChat = async (
   vaultBase: string,
   host: DesktopChatHost,
   signal: AbortSignal,
-): Promise<ChatProbeReport> => {
+): Promise<PreparedChatScope> => {
   if (signal.aborted) return failed;
   if (!localAbsolute(host, vaultBase)) return notSupported;
   const resolvedVault = await host.files.realpath(vaultBase).catch(() => undefined);
@@ -221,9 +225,24 @@ export const inspectDesktopChat = async (
   if (executable === undefined) return notFound;
   const cwd = await neutralDirectory(host, vault).catch(() => undefined);
   if (cwd === undefined) return failed;
+  return { state: "ready", scope: { cwd, executable } };
+};
+
+export const releaseDesktopChat = (host: DesktopChatHost, scope: DesktopChatScope): Promise<void> =>
+  removeEmptyDirectory(host, scope.cwd);
+
+/** Selects a local CLI outside the vault and performs a one-off status check. */
+export const inspectDesktopChat = async (
+  vaultBase: string,
+  host: DesktopChatHost,
+  signal: AbortSignal,
+): Promise<ChatProbeReport> => {
+  const prepared = await prepareDesktopChat(vaultBase, host, signal);
+  if (prepared.state !== "ready") return prepared;
+  const { executable, cwd } = prepared.scope;
   try {
     return signal.aborted ? failed : await readStatus(host, executable, cwd, signal);
   } finally {
-    await removeEmptyDirectory(host, cwd);
+    await releaseDesktopChat(host, prepared.scope);
   }
 };

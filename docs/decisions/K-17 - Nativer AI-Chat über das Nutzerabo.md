@@ -26,6 +26,13 @@ Der Chat arbeitet mit einem bewusst freigegebenen Vault-/Gemeinschaftskontext un
 
 Gleiche Claude-Anmeldung garantiert nicht, dass Connectoren aus einer anderen Claude-Oberfläche in dieser Laufzeit verfügbar sind. Ein WEG-Manager-MCP-Server ist für den Dateikontext nicht erforderlich.
 
+## Stand 03.12.2026 · Entscheidungen des Produktverantwortlichen
+
+- Auf dem Offline-Chat baut ein begrenzter Windows-Desktop-Pilot mit der unveränderten, lokal installierten Claude-Code-Laufzeit und offizieller Anmeldung auf. Der konkrete Einbettungsweg wird vor einer öffentlichen Freigabe geprüft.
+- Vor der einen synthetischen Modellprobe werden das berechtigte persönliche Abo und der Status des Zusatzverbrauchs überprüft. Die Probe erfordert eine ausdrückliche Freigabe für genau diese Anfrage. Unklarer Abrechnungsweg lässt die Ausführung gesperrt.
+- Der Probe gehen nur ausgewählte, zuvor sichtbare synthetische Auszüge zu. Die Laufzeit arbeitet in einem leeren Arbeitsordner außerhalb des Vaults und liefert ausschließlich Text.
+- Nach Abbruch bleibt die Teilantwort sichtbar. Das Markdown-Speichern erfolgt ausdrücklich. Vor einer Fortsetzung werden die mitzusendenden Nachrichten wieder angezeigt. Der Pilot führt seine erste Anfrage als einzelne Laufzeitsitzung aus.
+
 ## Bezüge
 
 [[PBI-47 - AI-Chat über die eigene Claude-Subscription nutzen]], [[ACT-11 - Offizielle Claude-Code-Laufzeit]], [[ENT-22 - AI-Gespräch]], [[DF-27 - Abo-Nutzung ohne stillen Abrechnungswechsel]], [[DF-28 - Chatantwort und ausgeführte Fachaktion unterscheiden]], [[Integrationsresearch - Nativer AI-Chat mit Claude Code]].

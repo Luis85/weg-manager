@@ -36,7 +36,7 @@ const corrects = computed(() => [
 
 <template>
   <form
-    class="wm:flex wm:flex-col wm:gap-3 wm:rounded-md wm:border wm:border-default wm:p-3"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-3 wm:rounded-md wm:border wm:border-default wm:p-3 wm:@max-[480px]:[&_button]:min-h-[44px] wm:@max-[480px]:[&_button]:min-w-[44px] wm:@max-[480px]:[&_:is(input,select)]:min-h-[44px] wm:@max-[480px]:[&_:is(input,select)]:text-[16px]"
     novalidate
     data-testid="entry-form"
     @submit.prevent="form.handleSubmit()"

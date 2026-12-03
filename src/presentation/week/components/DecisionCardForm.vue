@@ -164,7 +164,7 @@ const statementFields = ["draft", "resolution_draft"] as const;
         :open="slot.open"
         class="wm:rounded-md wm:border wm:border-default wm:p-2"
       >
-        <summary class="wm:cursor-pointer wm:text-sm wm:font-medium">
+        <summary class="wm:cursor-pointer wm:text-sm wm:font-medium wm:wrap-anywhere">
           {{ current[slot.label] || t.option(slot.number) }}
         </summary>
         <div class="wm:mt-2 wm:flex wm:flex-col wm:gap-3">

@@ -32,7 +32,7 @@ const cannotReview = (language: Language) =>
     <p class="wm:text-sm wm:text-muted">{{ t.owner.reviewHint }}</p>
     <p v-if="!complete" class="wm:text-sm wm:text-warning">{{ t.owner.incomplete }}</p>
     <OwnerInformationDetails :content="preview.content" :busy="busy" @open="emit('open', $event)" />
-    <div class="wm:grid wm:grid-cols-1 wm:gap-2 wm:md:grid-cols-2">
+    <div class="wm:grid wm:grid-cols-1 wm:gap-2 wm:@min-[640px]:grid-cols-2">
       <OwnerLanguageReview
         v-for="language in languages"
         :key="language"

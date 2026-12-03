@@ -6,6 +6,7 @@ export const listenViewActivity = (
   view: ItemView,
   notify: Parameters<SurfaceActivity>[0],
   markUsed: () => void,
+  ownerChanged: Parameters<SurfaceActivity>[2],
 ): (() => void) => {
   const lifetime = view.addChild(new Component());
   lifetime.load();
@@ -34,6 +35,7 @@ export const listenViewActivity = (
   };
   const migrated = (window: Window | null) => {
     watchWindow(window);
+    ownerChanged(window);
     refresh();
   };
   // Native capture leaves Vue's event timestamp guard to the actual button handlers.

@@ -2,7 +2,14 @@ import { browser, expect } from "@wdio/globals";
 import { describe, it } from "mocha";
 import { community, fileText, writeNote } from "../communities";
 import { MANAGER, writeCommunityAndManager } from "../matters";
-import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
+import {
+  ROOT,
+  installConsoleSpy,
+  openFrameScreen,
+  openView,
+  pluginProblems,
+  sizePluginPane,
+} from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -99,6 +106,39 @@ describe("matters: history and status change", function () {
     expect(text).toMatch(
       /- \d{4}-\d{2}-\d{2} Neue Zusage \[kind:: new_date\] \[actor:: board\] \[previous:: none\]/,
     );
+  });
+
+  it("keeps a note in a short pane while away and records it only on Save (PBI-33)", async () => {
+    const root = browser.$(ROOT);
+    await sizePluginPane(320, 300);
+    const add = root.$("[data-testid=history-add]");
+    await add.scrollIntoView({ block: "center" });
+    expect(await add.getSize("height")).toBeGreaterThanOrEqual(44);
+    await add.click();
+
+    const note = "Rückmeldung für den nächsten Termin vorgemerkt.";
+    const input = root.$("[data-testid=entry-text]");
+    await input.waitForDisplayed();
+    expect(
+      Number.parseFloat((await input.getCSSProperty("font-size")).value ?? ""),
+    ).toBeGreaterThanOrEqual(16);
+    await input.setValue(note);
+    await browser.executeObsidian(({ app }) =>
+      app.workspace.getLeaf("tab").setViewState({ type: "empty", active: true }),
+    );
+    expect(await fileText(PATH)).not.toContain(note);
+    await openView();
+    await expect(input).toHaveValue(note);
+
+    const save = root.$("[data-testid=entry-save]");
+    await save.scrollIntoView({ block: "center" });
+    expect(await save.getSize("height")).toBeGreaterThanOrEqual(44);
+    await save.click();
+    await expect(root.$("[data-testid=entry-form]")).not.toExist();
+    const savedLines = ((await fileText(PATH)) ?? "").split("\n");
+    const entries = savedLines.filter((line) => line.includes(note));
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toContain("[kind:: note]");
   });
 
   it("logged no error or warning from the plugin and no uncaught error", async function () {

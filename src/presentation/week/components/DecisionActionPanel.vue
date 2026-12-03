@@ -90,7 +90,7 @@ const reopenCard = async () => {
 <template>
   <section
     ref="root"
-    class="wm:flex wm:flex-col wm:gap-3 wm:border-t wm:border-default wm:p-4 wm:sm:p-6"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-3 wm:border-t wm:border-default wm:p-4 wm:wrap-anywhere wm:sm:p-6"
     :aria-label="t.title"
     data-testid="decision-action-panel"
   >

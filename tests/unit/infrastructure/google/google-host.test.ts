@@ -43,8 +43,10 @@ const account = {
   expiresAt: 10_000,
 };
 
+class PilotTestPlugin extends Plugin {}
+
 const pilot = (clientId?: string, clientSecret?: string) => {
-  const { plugin } = createTestPlugin(Plugin);
+  const { plugin } = createTestPlugin(PilotTestPlugin);
   const entries = new Map<string, string | undefined>([
     [KEYS[0], clientId],
     [KEYS[1], clientSecret],

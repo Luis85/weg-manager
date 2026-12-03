@@ -16,6 +16,7 @@ import {
   type OutputAudience,
   type OutputRequest,
 } from "../../../domain/outbox";
+import { GoogleDriveAction } from "../../google";
 import { ErrorNotice, useCommand, useMessages, useQuery } from "../../shell";
 import OutputOptionsFields from "./OutputOptionsFields.vue";
 import OutputReview from "./OutputReview.vue";
@@ -210,6 +211,7 @@ const copy = async () => {
   if (result._tag === "failure") recover(result.error);
   copied.value = result._tag === "success";
 };
+const savedOutputId = computed(() => (saved.value === undefined ? undefined : preview.value?.id));
 </script>
 
 <template>
@@ -287,4 +289,5 @@ const copy = async () => {
       />
     </div>
   </form>
+  <GoogleDriveAction v-if="savedOutputId" :key="savedOutputId" :output-id="savedOutputId" />
 </template>

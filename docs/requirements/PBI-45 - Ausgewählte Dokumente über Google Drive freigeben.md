@@ -59,3 +59,8 @@ Autorisierung, zulässige Kontoarten, konkrete Berechtigungen, Fehler-/Ergebnisa
 ## Fachliche Abhängigkeiten
 
 [[PBI-43 - Google-Konto für ausgewählte Dienste verbinden]], [[PBI-28 - Empfängerbezogene Ausgabe prüfen]], [[PBI-29 - Sachstand lesbar übergeben]].
+
+## Kommentare
+
+- 03.12.2026 · Entscheidung des Produktverantwortlichen für den ersten Schnitt. Eine neue private Kopie der ausgewählten Dateien oder des geprüften Ausgabestands anlegen. Leserecht für benannte Empfänger bei überprüften Zielrechten. Der überprüfte Link wird separat bereitgestellt. Siehe [[DF-25 - Gezielte Dokumentfreigabe über externe Dienste]] und [[DV-24 - Google-Übertragungsversuch v1]].
+- 03.12.2026 · Umsetzung. Ein gespeicherter Ausgabestand liefert den ausdrücklich gewählten Sachstand und seine freigegebenen Originale. Der Pilot prüft vor der Übertragung den neu angelegten privaten Drive-Ordner, vor den Rechteänderungen den tatsächlichen Zugriff und vor der getrennten Linkbereitstellung den vollständigen Leserkreis. Unit- und DOM-Tests prüfen ein gescheitertes Ziel, geänderte Empfänger, Teilergebnisse und die Linkaktion. Der Diensttest verwendet synthetische Antworten.

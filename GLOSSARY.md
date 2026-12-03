@@ -416,6 +416,12 @@ A community account movement. A manual payment records the reported status, evid
 **Documented balance** (German: Dokumentierter Rechnungsrest):
 The stated payable amount less payments explicitly confirmed as additional and reported paid. An unresolved assignment leaves the balance unknown.
 
+**Google connection** (German: Google-Verbindung):
+The Google account authorised for selected services in one vault and plugin session.
+
+**Google transfer attempt** (German: Google-Übertragungsversuch):
+A reviewed external action with a local record of its transmission and known outcome.
+
 **Calendar snapshot** (German: Kalendermomentaufnahme):
 A local ICS export of one deliberately selected date from a matter or to-do. Its event identifier is stable for that record and date kind.
 

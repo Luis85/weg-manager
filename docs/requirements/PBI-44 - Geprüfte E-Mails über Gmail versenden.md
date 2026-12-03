@@ -58,3 +58,8 @@ Autorisierung, zulässige Kontoarten, konkrete Berechtigungen, Fehler-/Ergebnisa
 ## Fachliche Abhängigkeiten
 
 [[PBI-43 - Google-Konto für ausgewählte Dienste verbinden]], [[PBI-28 - Empfängerbezogene Ausgabe prüfen]], [[PBI-18 - Nachrichten je Gemeinschaft bündeln]], [[PBI-19 - Eigentümertexte zweisprachig prüfen]].
+
+## Kommentare
+
+- 03.12.2026 · Entscheidung des Produktverantwortlichen für den ersten Schnitt. Die Gmail-Sendeberechtigung genügt. Bei unklarem Ausgang prüft der Beirat „Gesendet“ im eingerichteten Konto und dokumentiert das Ergebnis. Jeder weitere Versand braucht eine neue Prüfung und Bestätigung. Siehe [[DF-24 - Bestätigter Dienstversand und unklarer Ausgang]] und [[DV-24 - Google-Übertragungsversuch v1]].
+- 03.12.2026 · Umsetzung. Der bestehende Versandentwurf liefert die geprüfte Fassung. Der Beirat prüft Konto, Gemeinschaft, Sprachauswahl, Empfänger, Betreff und ausgewählte Anlagen im Pilotformular. Die lokale Notiz dokumentiert den Versuch bereits vor dem Aufruf und enthält bei unklarem Ergebnis eine Gmail-Suchkennung. Unit- und DOM-Tests prüfen unter anderem die exakte Fassung, MIME-Anlagen und die manuelle Klärung ohne stillen Doppelversand.

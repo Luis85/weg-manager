@@ -27,7 +27,8 @@ export {
 } from "./message-bundles";
 export { previewMessageBundle } from "./preview";
 export { previewOutput, type OutputPreview } from "./output-preview";
-export { copyReviewedOutput, saveReviewedOutput } from "./output-snapshots";
+export { copyReviewedOutput, readOutputForHandoff, saveReviewedOutput } from "./output-snapshots";
+export { attachmentDisclosure } from "./attachments";
 export { exportHandoff, readHandoffChoices } from "./handoff";
 export { readOutputChoices, readOutputOptions } from "./output-scope";
 export type { MessageBundlePreview, OutboxCandidate } from "./types";
@@ -57,6 +58,7 @@ export {
 export {
   previewBundleDispatch,
   previewOwnerDispatch,
+  withDispatchSource,
   type DispatchPreview,
 } from "./dispatch-preview";
 export { recordDispatch } from "./dispatch-recording";

@@ -10,6 +10,9 @@ import {
   contactNote,
   matterNote,
 } from "../../../support/matters/fixture";
+import { preloadSurface } from "../../../support/preload";
+
+await preloadSurface({ name: "overview" }, { name: "contacts" }, { name: "matters" });
 
 afterEach(closeAll);
 

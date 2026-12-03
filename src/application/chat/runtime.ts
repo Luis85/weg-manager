@@ -1,10 +1,10 @@
 import { Clock, Context, Effect, Equal, Layer, Semaphore, Stream } from "effect";
-import { CHAT_MAX_ANSWER } from "../../domain/chat";
 import { withOriginalRetentionPermit } from "../matters";
 import { prepareChatPrompt } from "./context";
 import { chatError, type ChatError } from "./errors";
 import { ChatRuntimeProbe } from "./runtime-probe";
-import type { ChatIssue, ChatPreview, ChatTurn } from "./types";
+import { cancellation, readAnswer } from "./stream-answer";
+import type { ChatPreview, ChatTurn } from "./types";
 
 type RuntimeStatus = "unavailable" | "subscription";
 type Request = Pick<ChatPreview, "communityName" | "prompt" | "context"> & {
@@ -48,43 +48,6 @@ export const chatRuntimeLayer = Layer.effect(
 export const chatRuntimeStatus = ActiveChat.use(({ host }) => host.status);
 export const inspectChatRuntime = ActiveChat.use(({ probe }) => probe.inspect);
 
-const cancellation = (signal: AbortSignal) =>
-  Effect.callback<"cancelled">((resume) => {
-    const stop = () => resume(Effect.succeed("cancelled"));
-    if (signal.aborted) {
-      stop();
-      return;
-    }
-    signal.addEventListener("abort", stop, { once: true });
-    return Effect.sync(() => signal.removeEventListener("abort", stop));
-  });
-
-const issueOf = ({ reason }: ChatError): ChatIssue =>
-  reason === "limit" || reason === "unavailable" ? reason : "network";
-
-const readAnswer = (
-  stream: Stream.Stream<string, ChatError>,
-  signal: AbortSignal,
-  onDelta: (answer: string) => void,
-) =>
-  Effect.gen(function* () {
-    let answer = "";
-    const receive = Stream.runForEach(stream, (chunk) =>
-      Effect.suspend(() => {
-        const remaining = CHAT_MAX_ANSWER - answer.length;
-        answer += chunk.slice(0, remaining);
-        onDelta(answer);
-        return chunk.length > remaining ? Effect.fail(chatError("limit")) : Effect.void;
-      }),
-    );
-    const result = yield* Effect.result(
-      Effect.raceFirst(Effect.as(receive, "completed" as const), cancellation(signal)),
-    );
-    return result._tag === "Failure"
-      ? { status: "failed" as const, answer, issue: issueOf(result.failure) }
-      : { status: result.success, answer };
-  });
-
 export const runChat = (
   shown: ChatPreview,
   signal: AbortSignal,
@@ -121,7 +84,9 @@ export const runChat = (
             answer,
           })),
         };
-        const response = yield* readAnswer(host.stream(request), signal, onDelta);
+        const response = yield* readAnswer(host.stream(request), signal, (answer) =>
+          Effect.sync(() => onDelta(answer)),
+        );
         return { ...base, ...response } satisfies ChatTurn;
       });
       const acquired = yield* lock.withPermitsIfAvailable(1)(run);

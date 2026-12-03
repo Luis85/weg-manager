@@ -2,7 +2,7 @@ import type { Layer } from "effect";
 import type { Plugin } from "obsidian";
 import type { AppServices } from "../../application/app-services";
 import { appServicesLayer, type AppServicesOptions } from "../../application/app-services-layer";
-import { chatRuntimeProbeLayer } from "./chat";
+import { chatRuntimeProbeLayer, windowsChatPilotHostLayer } from "./chat";
 import { notesAdapters } from "./notes";
 import { shellAdapters } from "./shell";
 
@@ -19,6 +19,9 @@ export const appLayer = (plugin: Plugin, options: AppLayerOptions): Layer.Layer<
       ...shellAdapters(plugin),
       ...notesAdapters(plugin),
       chatRuntimeProbe: chatRuntimeProbeLayer(plugin),
+      ...(import.meta.env.MODE === "windows-chat-pilot"
+        ? { chatPilotHost: windowsChatPilotHostLayer(plugin) }
+        : {}),
     },
     options,
   );

@@ -28,6 +28,46 @@ export const chatDe: typeof chatEn = {
       unknown: "Der Anmeldestatus bleibt unklar.",
     },
   },
+  pilot: {
+    title: "Windows-Pilot",
+    intro:
+      "Dieser Windows-Pilot erlaubt eine Testanfrage. Claude erhält die feste Frage und die gewählten synthetischen Auszüge. Die Laufzeit startet in einem separaten, leeren Arbeitsordner.",
+    inspect: "Laufzeit für den Pilot prüfen",
+    checking: "Lokale Laufzeit und Anmeldung werden geprüft …",
+    readiness: {
+      unchecked: "Die Laufzeit für den Pilot ist ungeprüft.",
+      eligible: "Abo-Anmeldung erkannt. Prüfe die Abrechnung separat.",
+      blocked: "Die Laufzeit oder Anmeldung erfüllt die Voraussetzungen für den Pilot nicht.",
+    },
+    selection: "Synthetische Auszüge einbeziehen",
+    review: "Testauftrag prüfen",
+    preview: "Vollständiger Testauftrag",
+    evidence: "Prüfungen vor dem Senden",
+    evidenceHint:
+      "Bestätige die Prüfungen im Claude-Konto und in der Windows-Testumgebung. Die Anmeldeprüfung ermittelt die Login-Methode.",
+    personalPlan: "Ich habe mein persönliches Claude-Abo für diesen Test geprüft.",
+    creditsOff: "Ich habe in Claude geprüft, dass Usage Credits deaktiviert sind.",
+    isolatedEnvironment: "Ich habe die separate, isolierte Windows-Testumgebung geprüft.",
+    launch: "Eine synthetische Testanfrage senden",
+    running: "Warte auf die Antwort auf den Testauftrag …",
+    checkStopped: "Vorprüfung abgebrochen. Prüfe die Laufzeit und deine Angaben erneut.",
+    result: "Antwort auf den Testauftrag",
+    retained:
+      "Der geprüfte Auftrag und die Antwort bleiben als Grundlage für eine spätere Fortsetzung verfügbar.",
+    download: "Testgespräch als Markdown herunterladen",
+    samplePrompt:
+      "Welche Frist und welche Rückmeldung sind in den gewählten Auszügen dokumentiert? Nenne die Belegkennungen.",
+    samples: {
+      deadline: {
+        title: "Synthetische Frist",
+        text: "Beleg S1: Die Rückmeldefrist endet am 15. Januar 2027.",
+      },
+      response: {
+        title: "Synthetische Rückmeldung",
+        text: "Beleg S2: Die Verwaltung hat den Eingang bestätigt. Ein Termin wurde noch nicht vorgeschlagen.",
+      },
+    },
+  },
   chooseCommunity: "Wähle in der Navigation eine Gemeinschaft, um eine Frage vorzubereiten.",
   prompt: "Frage",
   invalidPrompt: "Gib eine Frage mit bis zu 4.000 Zeichen ein.",

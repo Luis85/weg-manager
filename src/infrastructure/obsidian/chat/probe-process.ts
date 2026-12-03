@@ -2,7 +2,7 @@ import type { ChildProcessByStdio, SpawnOptionsWithStdioTuple } from "node:child
 import type { Readable } from "node:stream";
 
 type ProbeCommand = "version" | "auth";
-type ProbeReply =
+export type ProbeReply =
   | { readonly state: "completed"; readonly exitCode: number | null; readonly stdout: string }
   | { readonly state: "missing" | "failed" };
 
@@ -11,6 +11,7 @@ export type ChatCliRun = (
   command: ProbeCommand,
   cwd: string,
   signal: AbortSignal,
+  environment?: NodeJS.ProcessEnv,
 ) => Promise<ProbeReply>;
 
 export type SpawnChatCli = (
@@ -18,7 +19,7 @@ export type SpawnChatCli = (
   args: readonly string[],
   options: SpawnOptionsWithStdioTuple<"ignore", "pipe", "ignore">,
 ) => ChildProcessByStdio<null, Readable, null>;
-type Schedule = (callback: () => void, delay: number) => () => void;
+export type ChatProcessSchedule = (callback: () => void, delay: number) => () => void;
 
 const probeArguments: Readonly<Record<ProbeCommand, readonly string[]>> = {
   version: ["--version"],
@@ -34,10 +35,11 @@ const errorReply = (error: unknown): ProbeReply =>
     ? { state: "missing" }
     : failed;
 
-const readBoundedReply = (
+export const readChatProbeReply = (
   child: ChildProcessByStdio<null, Readable, null>,
   signal: AbortSignal,
-  schedule: Schedule,
+  schedule: ChatProcessSchedule,
+  timeout = TIMEOUT_MILLIS,
 ): Promise<ProbeReply> =>
   new Promise((resolve) => {
     let active = true;
@@ -83,7 +85,7 @@ const readBoundedReply = (
         stopping ? failed : { state: "completed", exitCode, stdout: stdout + decoder.decode() },
       ),
     );
-    let cancelTimer = schedule(stop, TIMEOUT_MILLIS);
+    let cancelTimer = schedule(stop, timeout);
     child.stdout.once("error", stop);
     child.stdout.on("data", receive);
     signal.addEventListener("abort", stop, { once: true });
@@ -92,13 +94,14 @@ const readBoundedReply = (
 
 /** Runs only the two status commands. The CLI inherits the actual desktop environment. */
 export const fixedChatCli =
-  (spawn: SpawnChatCli, schedule: Schedule): ChatCliRun =>
-  (executable, command, cwd, signal) => {
+  (spawn: SpawnChatCli, schedule: ChatProcessSchedule): ChatCliRun =>
+  (executable, command, cwd, signal, environment) => {
     if (signal.aborted) return Promise.resolve(failed);
     try {
-      return readBoundedReply(
+      return readChatProbeReply(
         spawn(executable, probeArguments[command], {
           cwd,
+          ...(environment === undefined ? {} : { env: environment }),
           shell: false,
           windowsHide: true,
           stdio: ["ignore", "pipe", "ignore"],

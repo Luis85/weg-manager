@@ -238,6 +238,14 @@ Run `npm run build:mobile-pilot` to stage the plugin in `reports/mobile-pilot/we
 
 `npm run test:e2e:mobile-pilot` builds and runs the pilot in Obsidian desktop's mobile emulation at 390 × 844 CSS pixels. Use `xvfb-run -a` on headless Linux. The scenario starts in the overview, confirms a portal update, and opens the selected matter and its original. It keeps an open history note across a tab change, saves it explicitly, confirms a weekly choice, prepares the draft, reviews its recipient-specific bundle, and confirms the handover. A restart verifies the saved state. Desktop Obsidian tests cover the action targets and reflow at 320 and 390 CSS pixels. A DOM test exercises keyboard-driven changes of the visual viewport with a sheet open. Device acceptance includes the native keyboard, backgrounding and reopening the app, and timings on the reference handset (O-02).
 
+## Private Windows chat pilot (PBI-47)
+
+Run `npm run build:windows-chat-pilot` to build the explicitly marked pilot into `reports/windows-chat-pilot/weg-manager/`. Use a separate synthetic test vault when installing it locally. The standard build for distribution uses the root manifest and the offline chat adapter.
+
+On Windows, `npm run test:e2e:windows-chat-pilot` builds the pilot and runs Obsidian with a fresh synthetic test vault. The spec opens the chat from Help and reviews the exact synthetic excerpt while the live action is locked. Unit and DOM tests exercise preflight, one-shot consent, cancellation, and partial answers using injected responses.
+
+For a separately authorized live trial, use the official locally installed CLI and an isolated Windows test environment with an eligible personal plan. Confirm the Usage Credits setting with the account holder in Claude Settings → Usage and check the exact synthetic request before sending. Record the observed login mode, usage and result without recording account identifiers or credentials. The app keeps the CLI check and the operator's billing confirmation distinct. See the [provider's Usage Credits instructions](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) and the [integration notes](../research/Integrationsresearch%20-%20Nativer%20AI-Chat%20mit%20Claude%20Code.md).
+
 ## Manual checks in Obsidian
 
 The e2e suite covers lifecycle, settings, theme, pop-out, language, vault access and navigation. What still needs a person, in a personal vault with the pre-release (0.2.0, installed through BRAT; see [releasing.md](releasing.md)). The owner checks items 3 and 5 with 0.2.0 on Windows (own theme in light and dark, Obsidian's zoom, the root folder in another case); items 2 and 4 have no tester yet (PBI-66):

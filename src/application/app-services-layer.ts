@@ -1,8 +1,10 @@
 import { Layer } from "effect";
 import type { AppServices } from "./app-services";
 import {
+  offlineChatPilotHost,
   offlineChatRuntime,
   unsupportedChatRuntimeProbe,
+  type ChatPilotHost,
   type ChatRuntime,
   type ChatRuntimeProbe,
 } from "./chat";
@@ -68,6 +70,7 @@ export type AppAdapters = {
   /** The installed host stays offline until an eligible runtime adapter is verified. */
   readonly chatRuntime?: Layer.Layer<ChatRuntime>;
   readonly chatRuntimeProbe?: Layer.Layer<ChatRuntimeProbe>;
+  readonly chatPilotHost?: Layer.Layer<ChatPilotHost>;
   /**
    * Publishes the host's events. Built last, so every service that subscribes to the event bus
    * while it is built (the note index) sees `LayoutReady` and `VaultReady`, which the adapter may
@@ -120,6 +123,7 @@ export const appServicesLayer = (
         adapters.localFiles,
         adapters.chatRuntime ?? offlineChatRuntime,
         adapters.chatRuntimeProbe ?? unsupportedChatRuntimeProbe,
+        adapters.chatPilotHost ?? offlineChatPilotHost,
       ).pipe(Layer.provideMerge(shell)),
     ),
   );

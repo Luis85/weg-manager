@@ -626,6 +626,12 @@ The chat's explicit desktop runtime check uses a separate read-only port. The Ob
 
 An explicit save writes a Markdown snapshot through `NoteStore` under `<rootFolder>/KI-Gespräche/` ([DV-25](../contracts/DV-25%20-%20KI-Gespr%C3%A4ch%20v1.md)). Native inference, billing verification and the public integration path remain a separate proof. The chat proposes wording while factual edits use the existing record views.
 
+### Private Windows chat pilot
+
+The dedicated `windows-chat-pilot` build adds a second port for a synthetic, text-only request. The application reconstructs the exact reviewed excerpts from the catalog. It requires the operator's account and environment confirmations and reserves one dispatch per plugin load. A cancellation or failed check before dispatch releases the reservation. An open chat view and a view reopened after navigation read the same in-memory receipt, which keeps partial text after cancellation. Explicit download writes the reviewed request and response as literal Markdown text.
+
+The Windows adapter checks the executable, an empty working directory outside the vault, and the login and policy environment. A fixed process invocation sends the reviewed text on standard input and reads bounded text events from standard output. The signed executable and the supported login are preflight evidence. The account holder verifies the Usage Credits setting. The default build uses the offline port and packages from `dist/`. The private bundle carries a marker that the release checker rejects.
+
 ## Product feedback
 
 PBI-37 adds the `feedback` module. Its Help contribution opens the lazy `product-feedback` route. The record kit stores a local `weg-manager.product-feedback/v1` note without a community reference. The application appends a versioned reassessment against the current note. See [DV-19](../contracts/DV-19%20-%20Produktfeedback%20v1.md).

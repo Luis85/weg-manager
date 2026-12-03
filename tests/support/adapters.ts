@@ -33,6 +33,8 @@ export type TestAdaptersOptions = {
   readonly today?: CalendarDay;
   /** An explicit synthetic chat runtime for chat tests. */
   readonly chatRuntime?: AppAdapters["chatRuntime"];
+  /** The result of checking local runtime metadata in chat tests. */
+  readonly chatRuntimeProbe?: AppAdapters["chatRuntimeProbe"];
 };
 
 /**
@@ -66,6 +68,9 @@ export const testAdapters = (options: TestAdaptersOptions = {}) => {
     localFiles: localFiles.layer,
     hostEvents: options.hostEvents ?? Layer.empty,
     ...(options.chatRuntime === undefined ? {} : { chatRuntime: options.chatRuntime }),
+    ...(options.chatRuntimeProbe === undefined
+      ? {}
+      : { chatRuntimeProbe: options.chatRuntimeProbe }),
   };
   return { adapters, store, notifier, clipboard, logger, notes, files, localFiles, today };
 };

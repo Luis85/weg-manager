@@ -154,6 +154,7 @@
         "allow": [
           "adapters/shell",
           "adapters/notes",
+          "adapters/chat",
           "infrastructure",
           "application",
           "application/notes-adapter",

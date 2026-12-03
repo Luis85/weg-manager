@@ -15,6 +15,8 @@ Bei Limit, fehlender Anmeldung oder fehlender Berechtigung bleibt der Nutzerauft
 
 Offizielle Anmeldung und Runtime-Geheimnisse werden nicht in ein eigenes Plugin-Login oder in Fachnotizen kopiert. Die Integration ändert keine vorhandenen Anmeldeoptionen der offiziellen Laufzeit. Das Plugin muss seinen konkreten Abo-Betriebsweg vor Freigabe nachweisen, nicht nur das Vorhandensein eines bezahlten Kontos.
 
+Die lokale Laufzeitprüfung zeigt eine aus dem offiziellen CLI-Status abgeleitete Anmeldeart. Die Anzeige trennt sie von der Abrechnung eines konkreten Modellaufrufs und von der Einstellung für Usage Credits.
+
 ## Abnahmeanker
 
 Ein Nutzer hat ein Claude-Abo, die ausgewählte Laufzeit verwendet jedoch eine API-Konfiguration. Die Oberfläche zeigt dies und startet nicht still einen als Abo-Nutzung beworbenen kostenpflichtigen API-Auftrag. Bei erreichtem Abolimit bleibt die Eingabe erhalten; kein automatischer Abrechnungswechsel.

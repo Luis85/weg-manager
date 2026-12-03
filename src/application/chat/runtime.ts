@@ -3,6 +3,7 @@ import { CHAT_MAX_ANSWER } from "../../domain/chat";
 import { withOriginalRetentionPermit } from "../matters";
 import { prepareChatPrompt } from "./context";
 import { chatError, type ChatError } from "./errors";
+import { ChatRuntimeProbe } from "./runtime-probe";
 import type { ChatIssue, ChatPreview, ChatTurn } from "./types";
 
 type RuntimeStatus = "unavailable" | "subscription";
@@ -28,6 +29,7 @@ class ActiveChat extends Context.Service<
   ActiveChat,
   {
     readonly host: ChatRuntime["Service"];
+    readonly probe: ChatRuntimeProbe["Service"];
     readonly lock: Semaphore.Semaphore;
   }
 >()("weg-manager/application/ActiveChat") {}
@@ -35,11 +37,16 @@ class ActiveChat extends Context.Service<
 export const chatRuntimeLayer = Layer.effect(
   ActiveChat,
   Effect.gen(function* () {
-    return { host: yield* ChatRuntime, lock: yield* Semaphore.make(1) };
+    return {
+      host: yield* ChatRuntime,
+      probe: yield* ChatRuntimeProbe,
+      lock: yield* Semaphore.make(1),
+    };
   }),
 );
 
 export const chatRuntimeStatus = ActiveChat.use(({ host }) => host.status);
+export const inspectChatRuntime = ActiveChat.use(({ probe }) => probe.inspect);
 
 const cancellation = (signal: AbortSignal) =>
   Effect.callback<"cancelled">((resume) => {

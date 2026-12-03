@@ -618,6 +618,8 @@ PBI-36 adds the lazy `period-analysis` route from Overview. It reads the live hi
 
 The `chat` module opens a native chat screen from Help. It previews a prompt, the conversation history being carried forward and exact excerpts from selected notes of one community. The application rebuilds the preview from live notes before dispatch. One active turn per vault streams text through a runtime port. Stopping a turn preserves its partial text. The installable host reports the runtime as unavailable. Tests supply a synthetic stream through the same port.
 
+The chat's explicit desktop runtime check uses a separate read-only port. The Obsidian adapter finds a native executable on the process PATH outside the vault and invokes only `--version` and `auth status` in a temporary directory, with bounded output and execution time. The application returns the detected version and a categorical login status. A subscription login is diagnostic evidence. Billing eligibility and runtime dispatch are separate.
+
 An explicit save writes a Markdown snapshot through `NoteStore` under `<rootFolder>/KI-Gespräche/` ([DV-25](../contracts/DV-25%20-%20KI-Gespr%C3%A4ch%20v1.md)). Native inference, billing verification and the public integration path remain a separate proof. The chat proposes wording while factual edits use the existing record views.
 
 ## Product feedback

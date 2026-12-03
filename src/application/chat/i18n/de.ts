@@ -7,6 +7,27 @@ export const chatDe: typeof chatEn = {
   unavailable:
     "Die Chat-Laufzeit ist nicht verfügbar. Du kannst einen Entwurf mit Kontextvorschau vorbereiten.",
   subscription: "Die Abo-Laufzeit ist verfügbar.",
+  runtimeCheck: {
+    title: "Laufzeitstatus",
+    check: "Claude Code lokal prüfen",
+    pending: "Laufzeitstatus wird gelesen …",
+    version: (version) => `Version ${version}`,
+    billing: "Die Abrechnung bleibt ungeprüft.",
+    states: {
+      "not-supported": "Die Laufzeitprüfung ist hier nicht verfügbar.",
+      "not-found":
+        "Keine lokale Laufzeit gefunden. Prüfe die Installation und ob Obsidian sie erreichen kann.",
+      failed:
+        "Der Laufzeitstatus konnte nicht gelesen werden. Prüfe die Installation und versuche es erneut.",
+    },
+    auth: {
+      "subscription-login": "Abo-Anmeldung erkannt.",
+      "signed-out": "Keine Anmeldung erkannt. Melde dich in Claude Code an.",
+      "different-login": "Andere Anmeldung oder Zugangskonfiguration erkannt.",
+      expired: "Die gemeldete Anmeldung ist abgelaufen. Melde dich in Claude Code erneut an.",
+      unknown: "Der Anmeldestatus bleibt unklar.",
+    },
+  },
   chooseCommunity: "Wähle in der Navigation eine Gemeinschaft, um eine Frage vorzubereiten.",
   prompt: "Frage",
   invalidPrompt: "Gib eine Frage mit bis zu 4.000 Zeichen ein.",

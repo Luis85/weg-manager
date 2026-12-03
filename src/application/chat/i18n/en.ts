@@ -4,6 +4,26 @@ export const chatEn = {
   open: "Open AI chat",
   unavailable: "The chat runtime is unavailable. You can prepare a draft and review its context.",
   subscription: "The subscription runtime is available.",
+  runtimeCheck: {
+    title: "Runtime status",
+    check: "Check local Claude Code",
+    pending: "Reading runtime status…",
+    version: (version: string) => `Version ${version}`,
+    billing: "Billing remains unverified.",
+    states: {
+      "not-supported": "The runtime check is unavailable in this environment.",
+      "not-found":
+        "No local runtime found. Check the installation and make it available to Obsidian.",
+      failed: "The runtime status could not be read. Check the installation and try again.",
+    },
+    auth: {
+      "subscription-login": "Subscription sign-in detected.",
+      "signed-out": "No sign-in detected. Sign in through Claude Code.",
+      "different-login": "A different sign-in or credential configuration was detected.",
+      expired: "The reported sign-in has expired. Sign in again through Claude Code.",
+      unknown: "The sign-in status remains unclear.",
+    },
+  },
   chooseCommunity: "Choose a community in the navigation to prepare a question.",
   prompt: "Question",
   invalidPrompt: "Enter a question of up to 4,000 characters.",

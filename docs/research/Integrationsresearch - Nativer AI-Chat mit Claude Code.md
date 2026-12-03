@@ -82,6 +82,8 @@ Der empfohlene erste Testlauf verwendet einen synthetischen Textauszug aus einem
 
 Der Offline-Schnitt trennt die Vorschau und den Gesprächsstand von der Laufzeit. Die erneute Prüfung der Quellen verwendet dieselbe Sperre wie die lokale Einstufung. Vor einer Live-Anbindung muss der Adapter den überprüften Kontext bis zum Start der Übertragung binden und den Abbruch bei bereits angelaufener Übertragung nachvollziehbar darstellen.
 
+Die Vorabprüfung ist im Desktop-Chat über **Laufzeitstatus prüfen** erreichbar. Der Adapter nutzt eine native Installation aus dem Suchpfad des Obsidian-Prozesses. Er startet ausschließlich `--version` und `auth status` in einem temporären Arbeitsordner außerhalb des Vaults. Er übernimmt nur die erkannte Version und einen Anmeldestatus, keine rohe Kommandoausgabe. Eine abweichende Anmeldekonfiguration, ein abgelaufener Login oder ein unbekanntes Antwortformat bleiben im Chat sichtbar. Die im Anbieterprofil gewählten Usage Credits und die Abrechnung eines echten Modellaufrufs bleiben gesondert zu prüfen. [CLI-Referenz](https://code.claude.com/docs/en/cli-reference) · [Anmeldepriorität](https://code.claude.com/docs/en/authentication#authentication-precedence)
+
 ## Bezüge
 
 [[F-23 - Nativer AI-Chat]], [[PBI-47 - AI-Chat über die eigene Claude-Subscription nutzen]], [[K-17 - Nativer AI-Chat über das Nutzerabo]], [[ACT-11 - Offizielle Claude-Code-Laufzeit]], [[DF-27 - Abo-Nutzung ohne stillen Abrechnungswechsel]], [[DF-28 - Chatantwort und ausgeführte Fachaktion unterscheiden]].

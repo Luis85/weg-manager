@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
 import { computed } from "vue";
-import type { Matter } from "../../../application/matters";
+import { MATTERS, type Matter } from "../../../application/matters";
 import type { OverviewData } from "../../../application/overview";
 import { effectiveMatterUrgency } from "../../../domain/matters";
-import { OpenNoteButton } from "../../notes";
-import { useMessages } from "../../shell";
+import { OpenNoteButton, cardKey } from "../../notes";
+import { useMessages, useNavigate } from "../../shell";
 
 const props = defineProps<{
   matter: Matter;
@@ -14,9 +14,16 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ edit: [event: MouseEvent] }>();
 const catalog = useMessages();
+const navigate = useNavigate();
 const t = catalog.overview;
 const title = computed(() => props.matter.values.outcome ?? props.matter.fileName);
 const values = computed(() => props.matter.values);
+const target = computed(() => {
+  const { id } = props.matter;
+  return id === undefined || cardKey(props.matter) !== `id:${id}`
+    ? undefined
+    : { ...MATTERS, matterId: id };
+});
 const mode = computed(() => effectiveMatterUrgency(values.value));
 const urgent = computed(() => mode.value === "urgent");
 const manual = computed(() => {
@@ -83,6 +90,17 @@ const datesShown = computed(() => {
       </p>
     </div>
     <div class="wm:flex wm:flex-wrap wm:gap-2">
+      <UButton
+        v-if="target"
+        type="button"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        :label="t.matters.open"
+        :aria-label="t.matters.openFor(title)"
+        data-testid="overview-open-matter"
+        @click="navigate(target)"
+      />
       <OpenNoteButton :path="matter.path" :name="title" />
       <UButton
         v-if="matter.editable"

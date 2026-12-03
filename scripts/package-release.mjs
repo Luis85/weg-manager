@@ -1,5 +1,5 @@
 // @ts-check
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CSS_PREFIX, checkDist } from "./check-dist.mjs";
 import { NOTICES_FILE } from "./third-party-notices.mjs";
@@ -52,14 +52,26 @@ export const packageRelease = ({ distDir, outDir, rootDir, tag }) => {
   return { folder, notices, version: manifest.version };
 };
 
+/** Prepare an installable copy for a test vault, leaving the production manifest intact.
+ * @param {Omit<Parameters<typeof packageRelease>[0], "tag">} options
+ */
+export const stageMobilePilot = (options) => {
+  const staged = packageRelease(options);
+  const path = join(staged.folder, "manifest.json");
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  writeFileSync(path, `${JSON.stringify({ ...manifest, isDesktopOnly: false }, null, 2)}\n`);
+  return staged;
+};
+
 if (isCli(import.meta.url)) {
   const index = process.argv.indexOf("--tag");
   const tag = index === -1 ? undefined : process.argv[index + 1];
-  const { folder, notices, version } = packageRelease({
-    distDir: "dist",
-    outDir: "release",
-    rootDir: ".",
-    tag,
-  });
-  console.log(`release ✓ ${version} staged in ${folder}, notices in ${notices}`);
+  const inputs = { distDir: "dist", rootDir: "." };
+  const mobile = process.argv.includes("--mobile-pilot");
+  const { folder, notices, version } = mobile
+    ? stageMobilePilot({ ...inputs, outDir: "reports/mobile-pilot" })
+    : packageRelease({ ...inputs, outDir: "release", tag });
+  console.log(
+    `${mobile ? "mobile pilot" : "release"} ✓ ${version} staged in ${folder}, notices in ${notices}`,
+  );
 }

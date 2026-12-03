@@ -18,7 +18,7 @@ const versions = await parseObsidianVersions(env["OBSIDIAN_VERSIONS"] ?? "latest
 // CI keys its download cache on this line (.github/workflows/ci.yml).
 if (env["CI"]) process.stdout.write(`obsidian-cache-key: ${JSON.stringify(versions)}\n`);
 
-export const config: WebdriverIO.Config = {
+export const config = {
   rootDir,
   runner: "local",
   framework: "mocha",
@@ -47,4 +47,4 @@ export const config: WebdriverIO.Config = {
   outputDir: resolve(rootDir, "reports/e2e"),
   cacheDir,
   injectGlobals: false,
-};
+} satisfies WebdriverIO.Config;

@@ -30,6 +30,8 @@ export const overviewEn: OverviewCatalog = {
     title: "Urgency and dates",
     empty:
       "Nothing is due here yet. Matters appear here when they have a date or you mark them as urgent.",
+    open: "Open matter file",
+    openFor: (matter) => `Open matter file: ${matter}`,
     other: (count) => `Other open matters (${count})`,
     due: "Due date",
     follow_up: "Follow-up",

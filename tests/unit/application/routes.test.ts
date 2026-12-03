@@ -56,6 +56,15 @@ describe("appRoutes", () => {
     },
   );
 
+  it("restores the matters list or its valid matter anchor", () => {
+    const list = { name: "matters" };
+    const uuid = "00000000-0000-4000-8000-000000000001";
+    const anchored = { ...list, matterId: `matter-${uuid}` };
+    expect(appRoutes.decode(list)).toEqual(list);
+    expect(appRoutes.decode(anchored)).toEqual(anchored);
+    expect(appRoutes.decode({ ...list, matterId: `contact-${uuid}` })).toBe(appRoutes.start);
+  });
+
   it.each(["matter", "todo"])("restores a calendar export for a %s", (type) => {
     const uuid = "00000000-0000-4000-8000-000000000001";
     const route = { name: "calendar-export", recordId: `${type}-${uuid}` };

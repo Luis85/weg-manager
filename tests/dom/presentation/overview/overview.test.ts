@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import { de } from "../../../../src/application/messages";
 import { HISTORY_HEADING } from "../../../../src/domain/matters";
 import { openRoute } from "../../../support/communities/screen";
@@ -126,5 +127,55 @@ describe("the urgency overview (PBI-24)", () => {
     expect(row(screen, 5)).toBeUndefined();
     expect(screen.q("overview-portal-gap")).toBeUndefined();
     expect(screen.q("overview-activity")).toBeUndefined();
+  });
+});
+
+it("opens the selected matter's sources from the overview and restores its action on Back (PBI-33)", async () => {
+  const screen = await enterOverview();
+  const action = () => row(screen, 5)?.querySelector('[data-testid="overview-open-matter"]');
+  expect(action()?.getAttribute("aria-label")).toContain("Beleuchtung prüfen");
+  await screen.click(action() ?? undefined);
+
+  await screen.until(() => {
+    expect(screen.all("matter-name").map(({ textContent }) => textContent)).toEqual([
+      "Beleuchtung prüfen",
+    ]);
+    expect(screen.text("matter-sources")).toContain("Portalrückmeldung");
+    expect(document.activeElement).toBe(screen.q("matter-name"));
+  });
+
+  await screen.click(screen.button(de.shell.frame.back));
+  await screen.until(() => {
+    expect(action()).toBeDefined();
+    expect(document.activeElement).toBe(action());
+  });
+
+  const garage = screen.all("community-option").find((button) => button.dataset["optionId"] === TG);
+  garage?.focus();
+  await screen.click(garage);
+  await screen.until(() => {
+    expect(screen.text("overview-scope")).toBe("Tiefgarage");
+    expect(row(screen, 7)).toBeDefined();
+    expect(document.activeElement).toBe(garage);
+  });
+});
+
+it("keeps focus on a community selected while the overview reloads after Back", async () => {
+  const screen = await enterOverview();
+  await screen.click(
+    row(screen, 5)?.querySelector('[data-testid="overview-open-matter"]') ?? undefined,
+  );
+  await screen.until(() => expect(screen.q("matter-name")).toBeDefined());
+
+  screen.button(de.shell.frame.back)?.click();
+  await nextTick();
+  expect(screen.q("overview-screen")).toBeDefined();
+  expect(screen.q("overview-next-week")).toBeUndefined();
+  const garage = screen.all("community-option").find((button) => button.dataset["optionId"] === TG);
+  garage?.focus();
+  await screen.click(garage);
+  await screen.until(() => {
+    expect(row(screen, 7)).toBeDefined();
+    expect(document.activeElement).toBe(garage);
   });
 });

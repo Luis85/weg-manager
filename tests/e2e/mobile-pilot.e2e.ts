@@ -83,7 +83,7 @@ describe("mobile pilot (PBI-33)", () => {
     expect(await browser.execute(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     const content = root.$("[data-testid=app-frame] > div > section");
     expect(
-      Number.parseFloat((await content.getCSSProperty("padding-bottom")).value),
+      Number.parseFloat((await content.getCSSProperty("padding-bottom")).value ?? ""),
     ).toBeGreaterThanOrEqual(140);
     await openFrameScreen(de.overview.route, "overview-screen", root);
     const matter = root.$(`[data-testid=overview-matter][data-matter-id="${MATTER}"]`);

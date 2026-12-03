@@ -112,7 +112,8 @@
           "domain/overview",
           "domain/feedback",
           "domain/finance",
-          "domain/calendar"
+          "domain/calendar",
+          "domain/google"
         ]
       },
       {
@@ -130,6 +131,7 @@
           "application/feedback",
           "application/finance",
           "application/calendar",
+          "application/google",
           "application-module",
           "application-composition"
         ]
@@ -152,6 +154,7 @@
         "allow": [
           "adapters/shell",
           "adapters/notes",
+          "adapters/google",
           "infrastructure",
           "application",
           "application/notes-adapter",
@@ -182,6 +185,7 @@
           "presentation/feedback",
           "presentation/finance",
           "presentation/calendar",
+          "presentation/google",
           "application",
           "application-composition",
           "application-describe-error",

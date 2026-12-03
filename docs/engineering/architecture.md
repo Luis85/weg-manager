@@ -471,7 +471,7 @@ The overview keeps the First Steps card's visibility per device and vault. Progr
 
 ### CSS ownership
 
-- `dist/styles.css` is scoped under `.weg-manager-root` by `scripts/scope-css.mjs`. It has no Tailwind preflight, no surviving `@layer`, and prefixed `@keyframes` and `@property` names. `check:dist` verifies all of this, and the size budgets (`main.js` 1.5 MB, `styles.css` 250 KB).
+- `dist/styles.css` is scoped under `.weg-manager-root` by `scripts/scope-css.mjs`. It has no Tailwind preflight, no surviving `@layer`, and prefixed `@keyframes` and `@property` names. `check:dist` verifies all of this, and the size budgets (`main.js` 1,650,000 bytes, `styles.css` 250 KiB). See [ADR 0009](../adr/0009-google-desktop-pilot.md).
 - Mounting adds nothing to `document.head`. Nuxt UI's runtime `colors` and `head` plugins are replaced by sha256-pinned no-ops (`scripts/no-head-plugins.mjs`); the colour roles live in `src/styles/bridge.css`.
 - Tailwind scans only `src/presentation` and an explicit list of Nuxt UI component themes, `NUXT_UI_THEMES` and `NUXT_UI_COMPONENTS` in `configs/tailwind-entry.ts`. A newly used Nuxt UI component has to be added there. The file writes the Tailwind entry (`@source`, `@theme`) into `node_modules/.weg-manager/tailwind.css` when the Vite config loads, as Nuxt UI writes `node_modules/.nuxt-ui/ui.css`, and `src/styles/app.css` imports it; so no checked-in stylesheet holds a Tailwind at-rule, which Obsidian's plugin review reports as unknown (`tests/unit/scripts/tailwind-entry.test.ts`).
 - **Base reset** (`src/styles/bridge.css`). Obsidian's element rules reach every element on the page. Inside the root, `ol`/`ul`, headings, `p`, `fieldset` and `legend` start from zero and buttons drop Obsidian's chrome (`button:not(svg)`, which weighs (0,1,2) once scoped: above Obsidian's button rules, below every utility). Do not raise these selectors: a utility has to keep winning.
@@ -629,6 +629,12 @@ Manual bank movements record payment status, evidence status and explicit assign
 ## Calendar snapshots
 
 PBI-40 opens a calendar preview from the matter history and the to-do card. The `calendar` module reads the selected date and its scope from the existing record. The preview uses a neutral label and an optional user-entered title addition. The export validates the reviewed fields against the live record and writes one local ICS file through `VaultFiles`. A stable opaque identifier binds the record and date kind. A previous local export for another day calls for a manual check in the destination calendar. See [DV-23](../contracts/DV-23%20-%20Kalendermomentaufnahme%20v1.md).
+
+## Google desktop pilot
+
+PBI-43 to PBI-45 add the optional Google connection. One plugin runtime holds one session token for its vault. The Desktop adapter opens Google's system-browser consent with a loopback redirect and PKCE. It reads the pilot client configuration from Obsidian Secrets. The application receives only the granted service selection and the verified identity for its preview. Disconnecting clears the local connection.
+
+Gmail starts from an approved dispatch source and Drive from a saved output. The application rechecks the exact recipients, source, account and file bytes before reserving an attempt through `NoteStore`. Gmail uses the send scope and stores a manual search reference for ambiguous results. Drive creates private copies in the connected account's My Drive and separately verifies named read access. The attempt records provider outcomes and allows a separate explicit copy of a verified Drive link. See [DV-24](../contracts/DV-24%20-%20Google-%C3%9Cbertragungsversuch%20v1.md).
 
 ## Repository layout
 

@@ -17,6 +17,8 @@ Bei Timeout oder Verbindungsabbruch nach möglicher Übergabe wird nicht blind e
 
 ## Abnahmeanker
 
+Im Desktop-Pilot genügt die Gmail-Sendeberechtigung. Bei unklarem Ausgang prüft der Beirat im verbundenen Konto „Gesendet“ anhand der sichtbaren Nachrichtenkennung und hält fest, ob er die Nachricht gefunden hat. Bis zur Klärung bleibt ein weiterer Versand aus dieser Quelle gesperrt. Eine neue Sendung braucht eine neue Vorschau und Bestätigung. Siehe [[DV-24 - Google-Übertragungsversuch v1]].
+
 Der Nutzer bestätigt Nachricht A; Gmail bestätigt den Auftrag. Nur A erhält den belegten Ergebnisstand, andere Entwürfe bleiben offen. Bei Nachricht B bricht die Verbindung nach Übergabe ab: Anzeige Ausgang unklar, kein automatischer zweiter Versand und kein behaupteter Empfang. Eine nach Bestätigung geänderte Anlage benötigt erneute Prüfung.
 
 ## Herkunft und Abgrenzung

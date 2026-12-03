@@ -41,3 +41,9 @@ Direkte Integrationsanforderung vom 15.11.2026, festgehalten in [[K-15 - Google-
 ## Refinementgrenze
 
 Autorisierung, zulässige Kontoarten, konkrete Berechtigungen, Fehler-/Ergebnisabgleich und technische Plattformintegration vor Umsetzung klären. Die Dienstverbindung ist technische Konfiguration, noch keine der vorhandenen Fachentitäten. Bei Bedarf eine eigene Konfigurationsbeschreibung ergänzen; keine Tokens als Fachentität behandeln.
+
+## Kommentare
+
+- 03.12.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt. Desktop-Pilot mit freigegebenen Testkonten. Öffentliche Freischaltung folgt nach der Prüfung mit Google und gegebenenfalls dem Workspace-Admin.
+- Pro Vault ist ein Konto aktiv. Vor der Anmeldung sind Gmail, Drive oder beide Dienste wählbar. Nach einem Kontowechsel werden vorbereitete Übertragungen neu geprüft. Siehe [[K-15 - Google-Dienste für Versand und Dokumentfreigabe anbinden]] und [[DV-24 - Google-Übertragungsversuch v1]].
+- 03.12.2026 · Umsetzung. Der Postausgang führt zur Verbindung, zu den tatsächlich gewährten Diensten, zum Trennen und zum Übertragungsverlauf. Anmeldung und Ablauf laufen über offizielle Desktop-Endpunkte. Unit-Tests nutzen lokale Loopback- und HTTPS-Doubles. DOM-Tests prüfen die Dienstauswahl und der Obsidian-E2E prüft den Einstieg im Vault ohne Pilotkonfiguration. Die Abnahme mit einem freigegebenen Google-Testkonto steht aus.

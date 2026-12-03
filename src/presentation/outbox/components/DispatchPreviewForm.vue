@@ -7,6 +7,7 @@ import {
   previewOwnerDispatch,
   type DispatchPreview,
 } from "../../../application/outbox";
+import { GoogleGmailAction } from "../../google";
 import { ErrorNotice, useMessages, useQuery } from "../../shell";
 import type { DispatchIntent } from "../dispatch-intent";
 import OutboxDispatchForm from "./OutboxDispatchForm.vue";
@@ -39,6 +40,12 @@ onMounted(async () => {
 
 <template>
   <div ref="root" class="wm:min-h-full">
+    <GoogleGmailAction
+      v-if="preview"
+      :dispatch="preview"
+      :community="community"
+      class="wm:px-4 wm:pt-4 wm:sm:px-6"
+    />
     <OutboxDispatchForm
       v-if="preview"
       :preview="preview"

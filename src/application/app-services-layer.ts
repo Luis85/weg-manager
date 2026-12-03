@@ -1,5 +1,6 @@
 import { Layer } from "effect";
 import type { AppServices } from "./app-services";
+import { unavailableGoogleHost, type GoogleHost } from "./google";
 import { messagesLayer } from "./messages";
 import { servicesLayerOf } from "./module";
 import { APP_MODULES } from "./modules";
@@ -59,6 +60,8 @@ export type AppAdapters = {
   /** The vault's files that are no notes, and the picked files outside the vault (PBI-11). */
   readonly vaultFiles: Layer.Layer<VaultFiles>;
   readonly localFiles: Layer.Layer<LocalFiles>;
+  /** Desktop pilot; other hosts intentionally have no external account or network. */
+  readonly googleHost?: Layer.Layer<GoogleHost>;
   /**
    * Publishes the host's events. Built last, so every service that subscribes to the event bus
    * while it is built (the note index) sees `LayoutReady` and `VaultReady`, which the adapter may
@@ -109,6 +112,7 @@ export const appServicesLayer = (
         adapters.noteOpener,
         adapters.vaultFiles,
         adapters.localFiles,
+        adapters.googleHost ?? unavailableGoogleHost,
       ).pipe(Layer.provideMerge(shell)),
     ),
   );

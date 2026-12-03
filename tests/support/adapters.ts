@@ -29,6 +29,8 @@ export type TestAdaptersOptions = {
   readonly device?: Readonly<Record<string, DeviceValue>>;
   /** The host event adapter; none by default, so a test publishes `VaultReady` itself. */
   readonly hostEvents?: AppAdapters["hostEvents"];
+  /** Optional per-test fake for Google, with the pilot unavailable by default. */
+  readonly googleHost?: AppAdapters["googleHost"];
   /** The local day `Today` starts on; `TEST_TODAY` by default. */
   readonly today?: CalendarDay;
 };
@@ -63,6 +65,7 @@ export const testAdapters = (options: TestAdaptersOptions = {}) => {
     vaultFiles: files.layer,
     localFiles: localFiles.layer,
     hostEvents: options.hostEvents ?? Layer.empty,
+    ...(options.googleHost === undefined ? {} : { googleHost: options.googleHost }),
   };
   return { adapters, store, notifier, clipboard, logger, notes, files, localFiles, today };
 };

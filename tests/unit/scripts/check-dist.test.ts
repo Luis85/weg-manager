@@ -113,7 +113,7 @@ describe("checkDist", () => {
     expect(found).toMatch(/styles\.css.*budget/);
   });
 
-  it("keeps the budgets at 1.5 MB and 250 KB", () => {
-    expect(BUDGETS).toEqual({ "main.js": 1.5 * 1024 * 1024, "styles.css": 250 * 1024 });
+  it("keeps the budgets at the limits in ADR 0009", () => {
+    expect(BUDGETS).toEqual({ "main.js": 1_650_000, "styles.css": 250 * 1024 });
   });
 });

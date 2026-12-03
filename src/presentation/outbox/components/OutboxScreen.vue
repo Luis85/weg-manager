@@ -3,6 +3,7 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import { computed, shallowRef, useTemplateRef } from "vue";
 import { communityList, communityListChanges } from "../../../application/communities";
 import { contactList, contactListChanges, shownName } from "../../../application/contacts";
+import { GOOGLE } from "../../../application/google";
 import {
   AGENDA,
   QUARTERLY,
@@ -24,7 +25,7 @@ import OutboxDispatchSection from "./OutboxDispatchSection.vue";
 import OutboxOwnerInformation from "./OutboxOwnerInformation.vue";
 import OutboxSuggestions from "./OutboxSuggestions.vue";
 
-const t = useMessages().outbox;
+const { outbox: t, google } = useMessages();
 const navigate = useNavigate();
 const root = useTemplateRef<HTMLElement>("root");
 const candidates = useStream(outboxCandidates, outboxCandidatesChanges);
@@ -67,6 +68,9 @@ const recipient = (bundle: MessageBundle) => {
       </UButton>
       <UButton variant="outline" data-testid="agenda-open" @click="navigate(AGENDA)">
         {{ t.agenda.title }}
+      </UButton>
+      <UButton variant="outline" data-testid="google-open" @click="navigate(GOOGLE)">
+        {{ google.title }}
       </UButton>
     </div>
     <ErrorNotice v-if="failure" :message="failure" :handlers="{ retry }" />

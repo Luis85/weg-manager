@@ -2,6 +2,7 @@ import type { Layer } from "effect";
 import type { Plugin } from "obsidian";
 import type { AppServices } from "../../application/app-services";
 import { appServicesLayer, type AppServicesOptions } from "../../application/app-services-layer";
+import { googleHostLayer } from "./google";
 import { notesAdapters } from "./notes";
 import { shellAdapters } from "./shell";
 
@@ -13,4 +14,11 @@ export type AppLayerOptions = Omit<AppServicesOptions, "noteTypes">;
  * indexes the note types of every feature (`appNoteTypes`).
  */
 export const appLayer = (plugin: Plugin, options: AppLayerOptions): Layer.Layer<AppServices> =>
-  appServicesLayer({ ...shellAdapters(plugin), ...notesAdapters(plugin) }, options);
+  appServicesLayer(
+    {
+      ...shellAdapters(plugin),
+      ...notesAdapters(plugin),
+      googleHost: googleHostLayer(plugin),
+    },
+    options,
+  );

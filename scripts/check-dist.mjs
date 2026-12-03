@@ -11,7 +11,7 @@ export const EXPECTED_FILES = ["main.js", "manifest.json", "styles.css"];
 export const CSS_PREFIX = "wm";
 
 /** Size budgets in bytes; raising one needs an ADR. */
-export const BUDGETS = { "main.js": 1.5 * 1024 * 1024, "styles.css": 250 * 1024 };
+export const BUDGETS = { "main.js": 1_650_000, "styles.css": 250 * 1024 };
 
 /**
  * Every failure the in-memory adapters (`src/infrastructure/memory/`) make up carries this text,
@@ -44,7 +44,7 @@ const checkJs = (js) => {
   if (js.includes(TEST_ONLY_MARKER))
     found.push("main.js: holds test-only code (the in-memory adapters)");
   if (/(fetch\(\s*|\.open\(\s*["'`][A-Z]+["'`]\s*,\s*)["'`]https?:/i.test(js)) {
-    found.push("main.js: network target in a string literal (no runtime network access)");
+    found.push("main.js: network target in a generic browser request");
   }
   return found;
 };
@@ -86,7 +86,7 @@ const checkCss = (css, { id, prefix }) => {
 
 /**
  * Build-output invariants: exactly three files, manifest equal to the root one, a CommonJS default
- * export, everything but host externals bundled, no network targets, no test-only code, scoped
+ * export, everything but host externals bundled, no generic literal browser requests, no test-only code, scoped
  * CSS, size budgets.
  * @param {string} dir
  * @param {object} rootManifest

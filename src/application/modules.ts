@@ -3,6 +3,7 @@ import { communitiesModule } from "./communities";
 import { contactsModule } from "./contacts";
 import { feedbackModule } from "./feedback";
 import { financeModule } from "./finance";
+import { googleModule } from "./google";
 import { mattersModule } from "./matters";
 import { notesModule } from "./notes";
 import { outboxModule } from "./outbox";
@@ -31,6 +32,7 @@ export const APP_MODULES = [
   feedbackModule,
   financeModule,
   calendarModule,
+  googleModule,
 ] as const;
 
 /** The manifest of any module of the plugin. */

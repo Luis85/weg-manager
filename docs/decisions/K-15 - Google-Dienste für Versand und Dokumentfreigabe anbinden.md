@@ -26,4 +26,10 @@ Im späteren Integrationsablauf kann der Nutzer den tatsächlichen Versand aus d
 
 ## Noch zu konkretisieren
 
-Unterstützte Kontoarten und Workspace-Richtlinien, Autorisierung je Desktop/Mobile, minimale Dienstberechtigungen, sichere Tokenablage, technische Grenzen von Anhängen/Dateien, Freigaberechte und Behandlung unklarer externer Ergebnisse. Eine vollständige Postfach-/Drive-/Sheets-Synchronisation wird nicht aus dem Versandwunsch abgeleitet.
+Für die öffentliche Freischaltung bleiben Googles App-Prüfung, gegebenenfalls die Workspace-Adminfreigabe sowie der eigene Anmeldeweg auf Mobilgeräten offen.
+
+## Kommentare
+
+- 03.12.2026 · Entscheidungen des Produktverantwortlichen für den ersten Schnitt. Der Desktop-Pilot nutzt freigegebene Testkonten. Pro Vault gibt es ein aktives Konto. Vor der Anmeldung wählt der Beirat Gmail, Drive oder beide Dienste. Ein Wechsel verlangt eine neue Prüfung vorbereiteter Aktionen.
+- Für Gmail genügt die Sendeberechtigung. Bei unklarem Ausgang prüft der Beirat „Gesendet“ und dokumentiert das Ergebnis. Ein weiterer Versand braucht eine neue Bestätigung.
+- Drive legt eine private Kopie ausgewählter Dateien oder eines geprüften Ausgabestands an. Benannte Empfänger erhalten nach Prüfung der Zielrechte Leserecht. Die Linkbereitstellung ist ein eigener Schritt.

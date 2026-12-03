@@ -2,6 +2,7 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import { shallowRef, useId } from "vue";
 import { readHandoffChoices } from "../../../application/outbox";
+import { GoogleDriveAction } from "../../google";
 import { ErrorNotice, useMessages, useQuery } from "../../shell";
 import OutputPackageAction from "./OutputPackageAction.vue";
 
@@ -48,6 +49,7 @@ const toggle = () => {
             <p class="wm:text-sm wm:text-muted">{{ row.recipientLabel }} · {{ row.asOf }}</p>
           </div>
           <OutputPackageAction :output-id="row.id" :audience="row.audience" from-history />
+          <GoogleDriveAction :output-id="row.id" />
         </li>
       </ul>
       <p v-else-if="rows" class="wm:text-sm wm:text-muted">{{ t.empty }}</p>

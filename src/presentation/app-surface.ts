@@ -11,6 +11,7 @@ import { communitiesScreens } from "./communities/screens";
 import { contactsScreens } from "./contacts/screens";
 import { feedbackScreens } from "./feedback/screens";
 import { financeScreens } from "./finance/screens";
+import { googleScreens } from "./google/screens";
 import { mattersScreens } from "./matters/screens";
 import { weekScreens } from "./week/screens";
 import { notesScreens } from "./notes/screens";
@@ -43,6 +44,7 @@ export const MODULE_SCREENS: { readonly [Name in AppModuleName]: ModuleScreens<N
   feedback: feedbackScreens,
   finance: financeScreens,
   calendar: calendarScreens,
+  google: googleScreens,
 };
 
 /** The modules' screens in module order (`APP_MODULES`). */

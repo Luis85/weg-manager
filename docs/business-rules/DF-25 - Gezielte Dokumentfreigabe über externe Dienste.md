@@ -19,6 +19,8 @@ Lokale Markdown-/Frontmatter-Notizen und Originale bleiben maßgeblich. Externe 
 
 ## Abnahmeanker
 
+Der Desktop-Pilot legt neue private Kopien im eigenen Drive des verbundenen Kontos an. Der Beirat wählt die genauen Dateien beziehungsweise den geprüften Ausgabestand und nennt die Empfänger. Das Plugin prüft die tatsächlichen Zielrechte, verwendet benannte Lesezugriffe und stellt einen überprüften Link getrennt zum Kopieren bereit. Siehe [[DV-24 - Google-Übertragungsversuch v1]].
+
 Ein geprüfter Sachstand wird für einen benannten Empfänger mit Leserecht bereitgestellt; ein vertrauliches Original bleibt ungewählt und wird nicht hochgeladen. Ein vorhandenes Ziel mit weitergehender Freigabe wird erkannt und nicht als eingeschränkt ausgegeben. Gelingt Upload, aber nicht Freigabe, zeigt das System diese beiden Ergebnisse getrennt.
 
 ## Bezüge

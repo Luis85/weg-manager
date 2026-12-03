@@ -67,7 +67,9 @@ describe("the matters screen", () => {
     expect(lamp?.querySelector("[data-testid=matter-facts]")?.textContent).toContain(
       `offen · Zusage Verwaltung · Beleuchtung · ${t.screen.due("2026-11-20")}`,
     );
-    expect(lamp?.textContent).toContain(t.screen.responsible("Verwaltung"));
+    await screen.until(() =>
+      expect(lamp?.textContent).toContain(t.screen.responsible("Verwaltung")),
+    );
   });
 
   it("searches and filters by topic, status, community and responsible (criterion 3)", async () => {

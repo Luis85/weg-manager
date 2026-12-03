@@ -240,6 +240,7 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
         size="sm"
         color="neutral"
         variant="outline"
+        class="wm:@max-[480px]:min-h-[44px] wm:@max-[480px]:min-w-[44px]"
         :icon="action.icon"
         :label="action.label"
         :data-testid="action.id"

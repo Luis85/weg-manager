@@ -59,7 +59,11 @@ const recipient = (bundle: MessageBundle) => {
 </script>
 
 <template>
-  <div ref="root" class="wm:flex wm:flex-col wm:gap-4" data-testid="outbox-screen">
+  <div
+    ref="root"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-4 wm:wrap-anywhere wm:@max-[480px]:[&_button]:min-h-[44px] wm:@max-[480px]:[&_button]:min-w-[44px]"
+    data-testid="outbox-screen"
+  >
     <h2 class="wm:text-lg wm:font-semibold">{{ t.route }}</h2>
     <div class="wm:flex wm:flex-wrap wm:gap-2">
       <UButton variant="outline" data-testid="quarterly-open" @click="navigate(QUARTERLY)">

@@ -70,9 +70,10 @@ const t = useMessages().outbox.output;
       />
     </template>
     <template v-else>
-      <label class="wm:flex wm:items-start wm:gap-2 wm:text-sm">
+      <label class="wm:flex wm:items-start wm:gap-2 wm:text-sm wm:@max-[480px]:min-h-[44px]">
         <input
           type="checkbox"
+          class="wm:shrink-0"
           :checked="confirmed"
           :disabled="busy"
           data-testid="output-confirm"

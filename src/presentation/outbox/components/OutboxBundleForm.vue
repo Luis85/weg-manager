@@ -117,7 +117,7 @@ const save = async () => {
 <template>
   <form
     ref="root"
-    class="wm:flex wm:min-h-full wm:flex-col"
+    class="wm:flex wm:min-h-full wm:min-w-0 wm:flex-col wm:wrap-anywhere"
     novalidate
     data-testid="outbox-bundle-form"
     @submit.prevent="submit"

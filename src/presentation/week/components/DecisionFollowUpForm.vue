@@ -77,7 +77,7 @@ const messageIssue = ({ value }: { value: string }) => {
 <template>
   <form
     ref="root"
-    class="wm:flex wm:flex-col wm:items-start wm:gap-3"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:items-start wm:gap-3 wm:wrap-anywhere"
     data-testid="decision-follow-up-form"
     @submit.prevent="submit"
   >
@@ -93,7 +93,7 @@ const messageIssue = ({ value }: { value: string }) => {
         </dd>
       </div>
     </dl>
-    <label class="wm:flex wm:items-center wm:gap-2 wm:text-sm">
+    <label class="wm:flex wm:items-center wm:gap-2 wm:text-sm wm:@max-[448px]/sheet:min-h-[44px]">
       <input
         type="checkbox"
         :checked="enabled"

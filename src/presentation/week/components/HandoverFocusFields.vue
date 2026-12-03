@@ -42,7 +42,7 @@ const chooseMatter = (matterId: string) => {
 
 <template>
   <fieldset
-    class="wm:flex wm:flex-col wm:gap-2 wm:border-l-2 wm:border-default wm:pl-3"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-2 wm:border-l-2 wm:border-default wm:pl-3"
     data-testid="handover-form-focus"
   >
     <legend class="wm:mb-1 wm:text-sm wm:font-semibold">{{ t.focus(number) }}</legend>

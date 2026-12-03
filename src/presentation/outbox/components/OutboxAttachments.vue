@@ -35,9 +35,12 @@ const openOriginal = (path: string) => {
       class="wm:flex wm:flex-wrap wm:items-center wm:justify-between wm:gap-2"
     >
       <div class="wm:flex wm:min-w-0 wm:flex-col wm:gap-1">
-        <label class="wm:flex wm:min-w-0 wm:items-center wm:gap-2 wm:text-sm">
+        <label
+          class="wm:flex wm:min-w-0 wm:items-center wm:gap-2 wm:text-sm wm:@max-[448px]/sheet:min-h-[44px]"
+        >
           <input
             type="checkbox"
+            class="wm:shrink-0"
             :checked="selected.includes(item.path)"
             :value="item.path"
             :data-testid="testId ?? 'outbox-attachment-choice'"

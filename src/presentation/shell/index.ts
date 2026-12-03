@@ -6,6 +6,7 @@ export { default as NotFoundState } from "./components/NotFoundState.vue";
 export { default as SettingsScreen } from "./components/SettingsScreen.vue";
 export { default as WeekHint } from "./components/WeekHint.vue";
 export { mountSurface } from "./mount";
+export { useSurfaceWindow } from "./surface-activity";
 export {
   useHistory,
   useNavigate,

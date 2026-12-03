@@ -13,6 +13,7 @@ export const provideAreaHintActivity = (
   app: App,
   runtime: AppRuntime,
   activity: SurfaceActivity | undefined,
+  ownerChanged: Parameters<SurfaceActivity>[2],
 ): (() => void) => {
   const surface = Symbol();
   const update = (active: boolean): void => {
@@ -28,10 +29,14 @@ export const provideAreaHintActivity = (
     update(true);
   };
   app.provide(areaHintSurfaceKey, { id: surface, markUsed });
-  const stop = activity?.((active) => {
-    activeTab = active;
-    update(active && usedRuntimes.has(runtime));
-  }, markUsed);
+  const stop = activity?.(
+    (active) => {
+      activeTab = active;
+      update(active && usedRuntimes.has(runtime));
+    },
+    markUsed,
+    ownerChanged,
+  );
   if (activity === undefined) {
     usedRuntimes.add(runtime);
     update(true);

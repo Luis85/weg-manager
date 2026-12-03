@@ -21,7 +21,7 @@ const noAttachments = computed(() =>
 
 <template>
   <section
-    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-2"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-2 wm:wrap-anywhere"
     :aria-label="t.preview"
     data-testid="outbox-bundle-preview"
   >

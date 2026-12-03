@@ -134,4 +134,16 @@ describe("mobile week (PBI-33)", () => {
     await expect(control("last-handover")).toHaveText(expect.stringContaining(FOCUS));
     expect(await horizontalOverflow("last-handover")).toBe(0);
   });
+
+  it("keeps the weekly note readable and saves it at 390 CSS pixels", async () => {
+    await openNarrowWeek(390);
+    await touchAction("briefing-edit");
+    const text = control("briefing-text");
+    await text.waitForDisplayed();
+    const size = (await text.getCSSProperty("font-size")).value;
+    expect(Number.parseFloat(size ?? "")).toBeGreaterThanOrEqual(16);
+    await text.setValue(CONTEXT);
+    await touchAction("briefing-save");
+    await expect(control("briefing-saved")).toHaveText(expect.stringContaining(CONTEXT));
+  });
 });

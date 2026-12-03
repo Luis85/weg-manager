@@ -119,6 +119,7 @@ describe("matters: history and status change", function () {
     const note = "Rückmeldung für den nächsten Termin vorgemerkt.";
     const input = root.$("[data-testid=entry-text]");
     await input.waitForDisplayed();
+    await root.$("[data-testid=entry-kind]").selectByAttribute("value", "note");
     expect(
       Number.parseFloat((await input.getCSSProperty("font-size")).value ?? ""),
     ).toBeGreaterThanOrEqual(16);

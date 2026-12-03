@@ -92,7 +92,7 @@ const edit = () => {
               :model-value="field.state.value"
               :rows="8"
               class="wm:w-full"
-              :ui="{ base: 'wm:@max-[480px]:text-base' }"
+              :ui="{ base: 'wm:@max-[480px]:text-[16px]' }"
               data-testid="briefing-text"
               @update:model-value="(next: string) => field.handleChange(next)"
             />

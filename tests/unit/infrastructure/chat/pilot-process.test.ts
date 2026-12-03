@@ -110,7 +110,8 @@ describe("local Windows chat pilot process", () => {
       disableClaudeAiConnectors: true,
       disableSkillShellExecution: true,
     });
-    expect(child.stdin.read()?.toString()).toBe(request.prompt);
+    const written: unknown = child.stdin.read();
+    expect(written).toEqual(Buffer.from(request.prompt));
     emit(initialized);
     const frame = Buffer.from(`${JSON.stringify(delta("ä"))}\n`);
     const split = frame.indexOf(195) + 1;

@@ -74,9 +74,9 @@ describe("Windows chat pilot", () => {
       expect(screen.text("chat-pilot-result")).toContain("Synthetische Antwort"),
     );
     expect(requests).toHaveLength(1);
-    expect(requests[0]?.context).toEqual([
-      { id: "deadline", text: expect.stringContaining("Beleg S1") },
-    ]);
+    expect(requests[0]?.context).toHaveLength(1);
+    expect(requests[0]?.context[0]?.id).toBe("deadline");
+    expect(requests[0]?.context[0]?.text).toContain("Beleg S1");
     expect(screen.q("chat-pilot-launch")).toBeUndefined();
     const download = screen.q("chat-pilot-download");
     expect(download?.getAttribute("download")).toBe("weg-manager-ki-test.md");

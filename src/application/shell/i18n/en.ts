@@ -3,6 +3,20 @@ import { PRODUCT_NAME, type ShellCatalog } from "./catalog";
 /** English, sentence case as in Obsidian: first the cause, then the action. */
 export const shellEn: ShellCatalog = {
   language: "en",
+  areaHints: {
+    week: {
+      title: "Weekly overview",
+      detail: "Review this week's deadlines, to-dos and open decisions here.",
+    },
+    capture: {
+      title: "Text and originals",
+      detail: "Record the source's content and attach the original files as needed.",
+    },
+    matter: {
+      title: "Matter history",
+      detail: "Review earlier entries and record the next step on this matter.",
+    },
+  },
   weekHints: {
     dismiss: "Got it",
     dismissAll: "Hide weekly hints",
@@ -103,10 +117,9 @@ export const shellEn: ShellCatalog = {
       open: "Open backup",
     },
     hints: {
-      title: "Weekly work hints",
-      detail: "Show dismissed weekly work hints again on this device.",
-      reset: "Show hints again",
-      restored: "Hints are shown again.",
+      title: "Contextual hints",
+      detail: "Reset area and weekly work hints for this vault on this device.",
+      restored: "The hints have been reset.",
     },
     diagnostics: {
       title: "Diagnostics",
@@ -126,6 +139,7 @@ export const shellEn: ShellCatalog = {
   commands: {
     openView: "Open view",
     copyDiagnostics: "Copy diagnostics",
+    resetHints: "Show hints again",
   },
   settingsTab: {
     logLevel: {

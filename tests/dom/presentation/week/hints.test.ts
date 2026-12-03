@@ -21,7 +21,13 @@ afterEach(closeAll);
 describe("weekly hints (PBI-32)", () => {
   it("dismisses a single context, suppresses all hints on this device and shows them after reset", async () => {
     const screen = await openRoute({ name: "week" }, "week-screen");
-    expect(hint(screen, "decisions")).toBeDefined();
+    await screen.until(() => expect(screen.q("area-hint-week")).toBeDefined());
+    expect(hint(screen, "decisions")).toBeUndefined();
+    expect(hint(screen, "follow-up")).toBeUndefined();
+    expect(hint(screen, "handoff")).toBeUndefined();
+    expect(screen.q("briefing-edit")).toBeDefined();
+    await screen.click(screen.q("area-hint-dismiss"));
+    await screen.until(() => expect(hint(screen, "decisions")).toBeDefined());
     expect(hint(screen, "follow-up")).toBeDefined();
     expect(hint(screen, "handoff")).toBeDefined();
 
@@ -43,6 +49,9 @@ describe("weekly hints (PBI-32)", () => {
     await screen.click(screen.q("help-reset-hints"));
     await screen.until(() => expect(screen.q("help-hints-status")).toBeDefined());
     await screen.click(screen.button(de.week.route));
+    await screen.until(() => expect(screen.q("area-hint-week")).toBeDefined());
+    expect(hint(screen, "decisions")).toBeUndefined();
+    await screen.click(screen.q("area-hint-dismiss"));
     await screen.until(() => expect(hint(screen, "decisions")).toBeDefined());
     expect(hint(screen, "handoff")).toBeDefined();
     expect(
@@ -55,8 +64,13 @@ describe("weekly hints (PBI-32)", () => {
     const screen = await openRoute({ name: "week" }, "week-screen", {
       device: { "week-hints": ["decisions", "unknown", 1] },
     });
+    await screen.until(() => expect(screen.q("area-hint-week")).toBeDefined());
+    await screen.click(screen.q("briefing-edit"));
+    await screen.until(() => expect(screen.q("area-hint-week")).toBeUndefined());
+    expect(screen.q("briefing-form")).toBeDefined();
     expect(hint(screen, "decisions")).toBeUndefined();
     expect(hint(screen, "follow-up")).toBeDefined();
     expect(hint(screen, "handoff")).toBeDefined();
+    expect(screen.store.saved()).toEqual([]);
   });
 });

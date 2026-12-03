@@ -28,6 +28,8 @@ export type OverviewCatalog = {
   readonly matters: {
     readonly title: string;
     readonly empty: string;
+    readonly open: string;
+    openFor(matter: string): string;
     other(count: number): string;
     readonly due: string;
     readonly follow_up: string;

@@ -9,7 +9,7 @@ import {
   escalationDecisionListChanges,
 } from "../../../application/outbox";
 import { useHistoryList } from "../use-history";
-import { useMessages, useNavigate, useStream } from "../../shell";
+import { AreaHint, useMessages, useNavigate, useStream, type AreaHintHandle } from "../../shell";
 import type { ReactionKind } from "../../../domain/matters";
 import type { RetentionIntent, RetentionTarget } from "../private-content";
 import type { ReactionIntent } from "../reaction-intent";
@@ -98,6 +98,7 @@ const reaction = shallowRef<ReactionIntent>();
 const retention = shallowRef<RetentionIntent>();
 const notice = shallowRef<{ text: string; id?: string }>();
 const heading = useTemplateRef<HTMLElement>("heading");
+const areaHint = useTemplateRef<AreaHintHandle>("areaHint");
 watch(capture, async (current, previous) => {
   if (current !== undefined || previous === undefined) return;
   const fallback = heading.value;
@@ -116,6 +117,10 @@ watch(
   () => void reload(),
 );
 type Form = "entry" | "status" | "due" | "source" | "split" | "merge";
+const startForm = (form: Form) => {
+  areaHint.value?.markUsed();
+  open.value = form;
+};
 /** Whether the matter is closed by a split or a merge: it is then only history. */
 const closed = () =>
   props.matter.values.split_into_ids !== undefined ||
@@ -177,6 +182,7 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
     data-testid="matter-history"
   >
     <h4 ref="heading" tabindex="-1" class="wm:text-sm wm:font-semibold">{{ t.title }}</h4>
+    <AreaHint ref="areaHint" area="matter" :focus-after-dismiss="heading" />
     <p v-if="historyLoading" role="status" class="wm:text-sm wm:text-muted">
       {{ t.loading }}
     </p>
@@ -234,10 +240,11 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
         size="sm"
         color="neutral"
         variant="outline"
+        class="wm:@max-[480px]:min-h-[44px] wm:@max-[480px]:min-w-[44px]"
         :icon="action.icon"
         :label="action.label"
         :data-testid="action.id"
-        @click="open = action.form"
+        @click="startForm(action.form)"
       />
     </div>
     <component

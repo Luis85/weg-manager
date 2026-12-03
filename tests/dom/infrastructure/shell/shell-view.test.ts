@@ -1,11 +1,12 @@
 import { flushPromises } from "@vue/test-utils";
+import { Window as HappyWindow } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appSurface } from "../../../../src/presentation/app-surface";
 import { SCOPE_CLASS } from "../../../../src/presentation/shell/scope";
 import { testRuntime } from "../../../support/runtime";
 import { eventually } from "../../../support/wait";
 import { preloadSurface } from "../../../support/preload";
-import { asObsidianLeaf, viewOf } from "../../../support/obsidian/real";
+import { asDoubleView, asObsidianLeaf, viewOf } from "../../../support/obsidian/real";
 
 vi.mock("obsidian", () => import("@test/obsidian"));
 
@@ -28,6 +29,8 @@ const loaded = async () => {
 };
 
 const noop = (): void => undefined;
+const makeViewport = (height: number, offsetTop: number) =>
+  Object.assign(new EventTarget(), { height, offsetTop, scale: 1 });
 /** A leaf of a fresh workspace, typed as the real one `ShellView` expects. */
 const newLeaf = () => asObsidianLeaf(new App().workspace.getLeaf(true));
 
@@ -162,6 +165,120 @@ describe("ShellView", () => {
     await view.onClose();
     expect(surfaces.size).toBe(0);
     await runtime.dispose();
+  });
+
+  it("reports the active tab and window to the surface and unsubscribes on close", async () => {
+    const app = new App();
+    const leaf = app.workspace.getLeaf(true);
+    const { runtime } = testRuntime();
+    const seen: boolean[] = [];
+    const markUsed = vi.fn<() => void>();
+    const focused = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    const unregisterMigration = vi.fn<() => void>();
+    const migration: { notify?: (owner: Window) => void } = {};
+    const popup = new EventTarget() as unknown as Window;
+    const popupDocument = document.implementation.createHTMLDocument();
+    Object.defineProperty(popupDocument, "defaultView", { value: popup });
+    vi.spyOn(popupDocument, "hasFocus").mockReturnValue(true);
+    const view = new ShellView(asObsidianLeaf(leaf), runtime, new Set(), appSurface, async () => ({
+      mountSurface: (_root, _runtime, { activity }) =>
+        activity?.((active) => seen.push(active), markUsed, noop) ?? noop,
+    }));
+    Object.defineProperty(view.contentEl, "onWindowMigrated", {
+      value: (listener: (owner: Window) => void) => {
+        migration.notify = listener;
+        return unregisterMigration;
+      },
+    });
+    leaf.view = asDoubleView(view);
+    view.load();
+    await view.onOpen();
+    expect(seen).toEqual([true]);
+    view.contentEl.dispatchEvent(new Event("click"));
+    expect(markUsed).toHaveBeenCalledOnce();
+
+    const other = app.workspace.getLeaf("split");
+    app.workspace.trigger("active-leaf-change", other);
+    app.workspace.setActiveLeaf(leaf);
+    app.workspace.trigger("active-leaf-change", leaf);
+    expect(seen).toEqual([true, false, true]);
+
+    focused.mockReturnValue(false);
+    window.dispatchEvent(new Event("blur"));
+    focused.mockReturnValue(true);
+    window.dispatchEvent(new Event("focus"));
+    expect(seen).toEqual([true, false, true, false, true]);
+
+    popupDocument.adoptNode(view.contentEl);
+    expect(migration.notify).toBeDefined();
+    migration.notify?.(popup);
+    window.dispatchEvent(new Event("blur"));
+    expect(seen).toEqual([true, false, true, false, true]);
+    popup.dispatchEvent(new Event("blur"));
+    popup.dispatchEvent(new Event("focus"));
+    expect(seen).toEqual([true, false, true, false, true, false, true]);
+
+    await view.onClose();
+    expect(app.workspace.listenerCount("active-leaf-change")).toBe(0);
+    expect(unregisterMigration).toHaveBeenCalledOnce();
+    view.contentEl.dispatchEvent(new Event("click"));
+    expect(markUsed).toHaveBeenCalledOnce();
+    popup.dispatchEvent(new Event("blur"));
+    expect(seen).toEqual([true, false, true, false, true, false, true]);
+    view.unload();
+    await runtime.dispose();
+  });
+
+  it("moves an open sheet's keyboard viewport listeners with the view", async () => {
+    const first = makeViewport(300, 24);
+    vi.stubGlobal("visualViewport", first);
+    const popup = new HappyWindow({ height: 600 });
+    const second = makeViewport(280, 46);
+    Object.defineProperty(popup, "visualViewport", { value: second });
+    const stopFirst = vi.spyOn(first, "removeEventListener");
+    const stopSecond = vi.spyOn(second, "removeEventListener");
+    const { runtime, vaultReady } = testRuntime();
+    const view = new ShellView(newLeaf(), runtime, new Set(), appSurface);
+    const migration: { notify?: (owner: Window) => void } = {};
+    Object.defineProperty(view.contentEl, "onWindowMigrated", {
+      value: (listener: (owner: Window) => void) => {
+        migration.notify = listener;
+        return noop;
+      },
+    });
+    view.load();
+    document.body.append(view.contentEl);
+
+    try {
+      await view.onOpen();
+      await vaultReady();
+      const add = () => view.contentEl.querySelector<HTMLElement>("[data-testid=community-add]");
+      await eventually(() => expect(add()).not.toBeNull());
+      add()?.click();
+      const dialog = () => view.contentEl.querySelector<HTMLElement>("[role=dialog]");
+      await eventually(() => expect(dialog()?.style.top).toBe("24px"));
+
+      (popup.document as unknown as Document).body.append(view.contentEl);
+      migration.notify?.(popup as unknown as Window);
+      await eventually(() => expect(dialog()?.style.top).toBe("46px"));
+      expect(stopFirst.mock.calls.map(([event]) => event)).toEqual(["resize", "scroll"]);
+      first.offsetTop = 90;
+      first.dispatchEvent(new Event("scroll"));
+      await settle();
+      expect(dialog()?.style.top).toBe("46px");
+      second.offsetTop = 54;
+      second.dispatchEvent(new Event("scroll"));
+      await eventually(() => expect(dialog()?.style.top).toBe("54px"));
+
+      await view.onClose();
+      expect(stopSecond.mock.calls.map(([event]) => event)).toEqual(["resize", "scroll"]);
+    } finally {
+      await view.onClose();
+      view.unload();
+      await runtime.dispose();
+      await popup.happyDOM.close();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("does not mount when it closes while the surface is still loading", async () => {

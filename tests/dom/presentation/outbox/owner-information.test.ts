@@ -3,6 +3,9 @@ import { NoteStore } from "../../../../src/application/notes";
 import { openRoute } from "../../../support/communities/screen";
 import { AW, matterId, matterNote } from "../../../support/matters/fixture";
 import { TG, choose, closeAll, vault } from "../../../support/matters/screen";
+import { preloadSurface } from "../../../support/preload";
+
+await preloadSurface({ name: "outbox" });
 
 afterEach(closeAll);
 
@@ -172,9 +175,19 @@ describe("reviewing bilingual owner information (PBI-19)", () => {
     await screen.until(() => expect(screen.text("outbox-owner-review-status-de")).toBe("Geprüft"));
     expect(screen.q("outbox-dispatch")).toBeUndefined();
     await screen.click(screen.q("outbox-owner-review-en"));
-    await screen.until(() => expect(screen.q("outbox-dispatch")).toBeDefined());
 
-    await screen.click(screen.q("outbox-dispatch"));
+    const dispatchTrigger = () =>
+      screen
+        .q("outbox-owner-draft")
+        ?.querySelector<HTMLButtonElement>('[data-testid="outbox-dispatch"]') ?? undefined;
+    await screen.until(() => {
+      const button = dispatchTrigger();
+      expect(screen.text("outbox-owner-review-status-en")).toBe("Geprüft");
+      expect(button?.disabled).toBe(false);
+      expect(button?.getAttribute("aria-disabled")).toBeNull();
+      expect(button?.closest('[inert], [aria-hidden="true"]')).toBeNull();
+    });
+    await screen.click(dispatchTrigger());
     await screen.until(() => expect(screen.q("outbox-dispatch-form")).toBeDefined());
     await choose(screen.q("outbox-dispatch-channel"), "portal");
     await choose(screen.q("outbox-dispatch-language"), "en");

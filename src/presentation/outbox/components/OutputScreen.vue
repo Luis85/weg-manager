@@ -22,7 +22,10 @@ watch(anchorId, load, { immediate: true });
 </script>
 
 <template>
-  <section class="wm:flex wm:flex-col wm:gap-4" data-testid="output-screen">
+  <section
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-4 wm:wrap-anywhere wm:@max-[480px]:[&_button]:min-h-[44px] wm:@max-[480px]:[&_button]:min-w-[44px]"
+    data-testid="output-screen"
+  >
     <h2 ref="heading" tabindex="-1" class="wm:text-lg wm:font-semibold">{{ t.open }}</h2>
     <p v-if="choices.pending.value" role="status" class="wm:text-sm wm:text-muted">
       {{ t.loading }}

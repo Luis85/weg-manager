@@ -22,14 +22,19 @@ const toggle = (id: string, event: Event) => {
 
 <template>
   <fieldset
-    class="wm:flex wm:flex-col wm:gap-2"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-2"
     :aria-invalid="error ? 'true' : undefined"
     :aria-describedby="error ? errorId : undefined"
   >
     <legend class="wm:text-sm wm:font-semibold">{{ label }}</legend>
-    <label v-for="item in items" :key="item.id" class="wm:flex wm:items-center wm:gap-2 wm:text-sm">
+    <label
+      v-for="item in items"
+      :key="item.id"
+      class="wm:flex wm:items-center wm:gap-2 wm:text-sm wm:@max-[480px]:min-h-[44px]"
+    >
       <input
         type="checkbox"
+        class="wm:shrink-0"
         :value="item.id"
         :checked="selected.includes(item.id)"
         :disabled="item.id === locked"

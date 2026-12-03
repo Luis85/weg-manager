@@ -11,6 +11,7 @@ import {
   asObsidianWorkspace,
   viewOf,
 } from "../../../support/obsidian/real";
+import { eventually } from "../../../support/wait";
 
 vi.mock("obsidian", () => import("@test/obsidian"));
 
@@ -141,24 +142,37 @@ describe("ShellView state", () => {
     expect(app.workspace.layoutSaves).toBe(saves + 1);
   });
 
+  it("navigates when a control is clicked in the same clock tick as its render", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+    try {
+      const { open } = workspace();
+      const { view } = await open();
+      button(view, "Second").click();
+      expect(view.getState()).toEqual({ route: { name: "second" } });
+      await eventually(() => expect(shown(view)).toBe("Second screen"));
+      button(view, "open item").click();
+      expect(view.getState()).toEqual({ route: { name: "item", id: "42" } });
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it("goes back and forward in its own history, and Obsidian keeps each route", async () => {
     const { app, open } = workspace();
     const { view } = await open();
     button(view, "Second").click();
-    await settle();
+    await eventually(() => expect(shown(view)).toBe("Second screen"));
     button(view, "open item").click();
-    await settle();
+    await eventually(() => expect(routeShown(view)).toBe('{"name":"item","id":"42"}'));
     const saves = app.workspace.layoutSaves;
     control(view, "Zurück").click();
-    await settle();
+    await eventually(() => expect(shown(view)).toBe("Second screen"));
     expect(view.getState()).toEqual({ route: { name: "second" } });
     control(view, "Zurück").click();
-    await settle();
-    expect(shown(view)).toBe("First screen");
+    await eventually(() => expect(shown(view)).toBe("First screen"));
     expect(view.getState()).toEqual({ route: { name: "first" } });
     control(view, "Vorwärts").click();
-    await settle();
-    expect(shown(view)).toBe("Second screen");
+    await eventually(() => expect(shown(view)).toBe("Second screen"));
     expect(app.workspace.layoutSaves).toBe(saves + 3);
     expect([canGo(view, "Zurück"), canGo(view, "Vorwärts")]).toEqual([true, true]);
   });

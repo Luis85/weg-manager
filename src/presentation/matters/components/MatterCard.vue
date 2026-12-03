@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
-import { computed, shallowRef } from "vue";
+import { computed, onMounted, shallowRef, useTemplateRef } from "vue";
 import { describeMatterIssue, shownName, type Matter } from "../../../application/matters";
 import { UNKNOWN_SOURCE, checkMark, promiseAge, shownNumber } from "../../../domain/matters";
 import { OpenNoteButton } from "../../notes";
@@ -25,6 +25,7 @@ const props = defineProps<{
   matters: readonly Matter[];
   /** The shown number of each matter by id ("AW 041"), for the lineage line. */
   numbers: ReadonlyMap<string, string>;
+  expandOnOpen?: boolean;
 }>();
 const emit = defineEmits<{ edit: [] }>();
 
@@ -105,7 +106,11 @@ const hints = computed(() =>
   ].filter((hint) => hint.text !== ""),
 );
 /** Whether the history shows under the card. */
-const historyOpen = shallowRef(false);
+const historyOpen = shallowRef(props.expandOnOpen ?? false);
+const heading = useTemplateRef<HTMLElement>("heading");
+onMounted(() => {
+  if (props.expandOnOpen) heading.value?.focus();
+});
 const issues = computed(() =>
   props.matter.issues.map((issue) => describeMatterIssue(issue, catalog)),
 );
@@ -124,6 +129,7 @@ const issues = computed(() =>
     </span>
     <div class="wm:flex wm:min-w-40 wm:flex-1 wm:flex-col wm:gap-1">
       <h3
+        ref="heading"
         class="wm:text-base wm:font-semibold wm:wrap-break-word wm:hyphens-auto"
         tabindex="-1"
         data-focus="name"

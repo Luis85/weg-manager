@@ -25,6 +25,23 @@ const escalationSection = () => browser.$(ROOT).$("[data-testid=week-escalation]
 const escalationCard = () => escalationSection().$("[data-testid=escalation-case]");
 const field = (name: string) => escalationCard().$(`[data-testid="escalation-${name}"]`);
 
+const clickReady = async (control: ReturnType<typeof field>) => {
+  await control.waitForDisplayed();
+  await control.scrollIntoView({ block: "center" });
+  await control.waitForStable();
+  await expect(control).not.toHaveAttribute("aria-disabled", "true");
+  await control.waitForClickable();
+  await control.click();
+};
+
+const checkSources = async () => {
+  // The earlier reply date still yields a waiting assessment until the new assignment reaches the view.
+  await expect(field("assessment")).not.toExist();
+  const check = field("check-sources");
+  await clickReady(check);
+  await expect(check).toBeSelected();
+};
+
 const expectReviewOnly = async (matterBefore: string | null, receiptBefore: string | null) => {
   expect(await fileText(RECEIPT_PATH)).toBe(receiptBefore);
   expect(await fileText(MATTER_PATH)).toBe(matterBefore);
@@ -97,10 +114,10 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await openFrameScreen(de.week.route, "week-screen");
 
     const assign = async (until: string) => {
-      await field("assign").click();
+      await clickReady(field("assign"));
       await field("stage").selectByAttribute("value", "request_reply");
       await field("response-due").setValue(until);
-      await field("assign-save").click();
+      await clickReady(field("assign-save"));
       await expect(field("assign-save")).not.toExist();
     };
 
@@ -122,7 +139,7 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await assign(yesterday);
     await expect(field("check-sources")).toBeDisplayed();
     await expect(field("proposal")).not.toExist();
-    await field("check-sources").click();
+    await checkSources();
     await field("proposal").waitForDisplayed();
     await expect(field("proposal")).toHaveText(expect.stringContaining("Förmlich nachfassen"));
     const saved = await fileText(path);
@@ -134,7 +151,7 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     if (source === null) throw new Error("escalation source note is missing");
     await writeNote(SOURCE_PATH, `${source}\nEingangsvermerk ergänzt.\n`);
     await expect(field("proposal")).not.toExist();
-    await field("check-sources").click();
+    await checkSources();
     await expect(field("proposal")).toBeDisplayed();
 
     await openFrameScreen(de.matters.route, "matters-screen");
@@ -155,10 +172,11 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     const originalSource = await fileText(SOURCE_PATH);
     if (originalSource === null) throw new Error("escalation source note is missing");
 
-    await field("check-sources").click();
-    await field("select-approval").waitForDisplayed();
-    await field("select-approval").click();
-    await escalationSection().$("[data-testid=escalation-approve-group]").click();
+    await checkSources();
+    const selectApproval = field("select-approval");
+    await clickReady(selectApproval);
+    await expect(selectApproval).toBeSelected();
+    await clickReady(escalationSection().$("[data-testid=escalation-approve-group]"));
     await field("approval").waitForDisplayed();
 
     const [approvalPath] = await filesIn(DECISIONS);
@@ -176,11 +194,11 @@ describe("reviewing an escalation in the week (PBI-21)", function () {
     await expect(field("approval-stale")).toBeDisplayed();
     await expect(field("select-approval")).not.toExist();
 
-    await field("pause").click();
+    await clickReady(field("pause"));
     const resumeOn = offsetDay(today, 7);
     await expect(field("resume-on")).toHaveValue(resumeOn);
     await field("pause-reason").setValue("Weitere Unterlagen prüfen.");
-    await field("pause-save").click();
+    await clickReady(field("pause-save"));
     await field("paused").waitForDisplayed();
     await expect(field("paused")).toHaveText(expect.stringContaining(resumeOn));
     await expect(field("critical")).toHaveText(expect.stringContaining(dueOn));

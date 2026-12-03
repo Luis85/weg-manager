@@ -1,12 +1,50 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { de } from "../../../../src/application/messages";
 import { NoteStore } from "../../../../src/application/notes";
-import { AW, FOLDER, MANAGER, matterNote } from "../../../support/matters/fixture";
+import { openRoute } from "../../../support/communities/screen";
+import { AW, FOLDER, MANAGER, matterId, matterNote } from "../../../support/matters/fixture";
 import { TG, choose, closeAll, openMatters as open, vault } from "../../../support/matters/screen";
 
 afterEach(closeAll);
 
 const t = de.matters;
+
+describe("opening one matter by its route", () => {
+  it("reopens and focuses the same matter on Back from the to-do segment", async () => {
+    const screen = await openRoute({ name: "matters", matterId: matterId(1) }, "matters-screen", {
+      seed: vault(
+        ["A.md", matterNote(1, { outcome: "Beleuchtung prüfen" })],
+        ["B.md", matterNote(2, { outcome: "Schließanlage prüfen" })],
+      ),
+    });
+    const expectFocusedMatter = () => {
+      expect(screen.all("matter-name").map(({ textContent }) => textContent)).toEqual([
+        "Beleuchtung prüfen",
+      ]);
+      expect(screen.q("matter-history")).toBeDefined();
+      expect(document.activeElement).toBe(screen.q("matter-name"));
+    };
+    await screen.until(expectFocusedMatter);
+    await screen.click(screen.button(t.route));
+    await screen.until(() => {
+      expect(screen.all("matter-name")).toHaveLength(2);
+      expect(screen.q("matter-history")).toBeUndefined();
+    });
+    await screen.click(screen.q("segment-todos"));
+    expect(screen.q("segment-todos")?.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.q("matter-name")).toBeUndefined();
+    await screen.click(screen.button(de.shell.frame.back));
+    await screen.until(expectFocusedMatter);
+  });
+
+  it("does not substitute another matter when the target is gone", async () => {
+    const screen = await openRoute({ name: "matters", matterId: matterId(1) }, "matters-screen", {
+      seed: vault(["B.md", matterNote(2, { outcome: "Schließanlage prüfen" })]),
+    });
+    await screen.until(() => expect(screen.text("not-found")).toContain(de.shell.notFound.title));
+    expect(screen.q("matter-name")).toBeUndefined();
+  });
+});
 
 describe("the matters screen", () => {
   it("lists matters newest number first with the short code, facts and the check mark", async () => {
@@ -29,7 +67,9 @@ describe("the matters screen", () => {
     expect(lamp?.querySelector("[data-testid=matter-facts]")?.textContent).toContain(
       `offen · Zusage Verwaltung · Beleuchtung · ${t.screen.due("2026-11-20")}`,
     );
-    expect(lamp?.textContent).toContain(t.screen.responsible("Verwaltung"));
+    await screen.until(() =>
+      expect(lamp?.textContent).toContain(t.screen.responsible("Verwaltung")),
+    );
   });
 
   it("searches and filters by topic, status, community and responsible (criterion 3)", async () => {

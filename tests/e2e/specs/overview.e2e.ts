@@ -8,7 +8,14 @@ import {
   offsetDay,
   writeCommunityAndManager,
 } from "../matters";
-import { ROOT, installConsoleSpy, openFrameScreen, openView, pluginProblems } from "../support";
+import {
+  ROOT,
+  installConsoleSpy,
+  openFrameScreen,
+  openView,
+  pluginProblems,
+  sizePluginPane,
+} from "../support";
 import { de } from "../texts";
 
 const AW = community(1, { name: "Ahornweg", short_code: "AW" });
@@ -16,6 +23,7 @@ const MATTER = "matter-00000000-0000-4000-8000-000000000001";
 const SOURCE = "source-00000000-0000-4000-8000-000000000003";
 const MATTER_PATH = "WEG Manager/Vorgänge/Treppenhaus.md";
 const SOURCE_PATH = "WEG Manager/Quellen/Nachricht im Portal.md";
+const LONG_SUBJECT = "HeizkostenabrechnungPrüfprotokollRückfrage".repeat(2);
 
 const nextMonday = (day: string) =>
   offsetDay(day, (8 - new Date(`${day}T12:00:00Z`).getUTCDay()) % 7);
@@ -23,7 +31,7 @@ const nextMonday = (day: string) =>
 const recorded = (day: string, text: string) =>
   `- ? ${text} [kind:: note] [actor:: board] [recorded:: ${day}] [id:: ${day.replaceAll("-", "")}]`;
 
-const seedOverview = async (day: string, dueOn: string) => {
+const seedOverview = async (day: string, dueOn: string, subject = "Nachricht im Portal") => {
   await writeCommunityAndManager(AW);
   const recent = recorded(offsetDay(day, -2), "Neue Rückmeldung im Verlauf.");
   const old = recorded(offsetDay(day, -7), "Älterer Eintrag außerhalb des Zeitfensters.");
@@ -50,7 +58,7 @@ const seedOverview = async (day: string, dueOn: string) => {
       SOURCE_PATH,
       `${matterFixtureNote("source", {
         id: SOURCE,
-        subject: "Nachricht im Portal",
+        subject,
         kind: "portal",
         community_id: AW.id,
         matter_ids: [MATTER],
@@ -64,6 +72,13 @@ const seedOverview = async (day: string, dueOn: string) => {
 const root = () => browser.$(ROOT);
 const control = (name: string) => root().$(`[data-testid="overview-${name}"]`);
 const caseRow = () => root().$(`[data-testid=overview-matter][data-matter-id="${MATTER}"]`);
+const coverageOverflow = () =>
+  browser.execute((selector) => {
+    const coverage = document.querySelector<HTMLElement>(
+      `${selector} [data-testid=overview-coverage]`,
+    );
+    return coverage === null ? -1 : coverage.scrollWidth - coverage.clientWidth;
+  }, ROOT);
 
 describe("checking urgency between working days (PBI-24)", function () {
   it("shows recorded history and a linked portal gap, then saves a deliberate deferral and portal review", async function () {
@@ -72,7 +87,7 @@ describe("checking urgency between working days (PBI-24)", function () {
     await installConsoleSpy();
     await seedOverview(today, next);
     await openView();
-    await openFrameScreen("Lage", "overview-screen");
+    await openFrameScreen(de.overview.route, "overview-screen");
 
     await expect(control("no-handover")).toBeDisplayed();
     await control("next-week").waitForDisplayed();
@@ -116,6 +131,41 @@ describe("checking urgency between working days (PBI-24)", function () {
     await expect(root().$("[data-testid=week-screen]")).toHaveText(
       expect.stringContaining("Beleuchtung im Treppenhaus reparieren"),
     );
+    expect(await pluginProblems()).toEqual([]);
+  });
+});
+
+describe("checking the overview in a narrow Obsidian pane (PBI-33)", function () {
+  it("keeps long portal subjects and frequent actions within a phone-width overview", async function () {
+    const today = berlinToday();
+    await seedOverview(today, nextMonday(today), LONG_SUBJECT);
+    await installConsoleSpy();
+    await openView();
+    await openFrameScreen(de.overview.route, "overview-screen");
+    await control("portal-gap").waitForDisplayed();
+    await expect(control("portal-gap")).toHaveText(expect.stringContaining(LONG_SUBJECT));
+
+    for (const width of [390, 320]) {
+      await sizePluginPane(width);
+      expect(await root().getSize("width")).toBe(width);
+      expect(await coverageOverflow()).toBe(0);
+      for (const name of ["open-week", "urgency-open", "portal-review"]) {
+        expect((await control(name).getSize()).height).toBeGreaterThanOrEqual(44);
+      }
+      expect(
+        (await control("portal-gap").$("[data-testid=open-note]").getSize()).height,
+      ).toBeGreaterThanOrEqual(44);
+    }
+
+    await control("portal-review").click();
+    await control("portal-preview").waitForDisplayed();
+    await expect(control("portal-preview")).toHaveText(
+      expect.stringContaining("Die Unterlagen liegen im Portal bereit."),
+    );
+    expect(await coverageOverflow()).toBe(0);
+    expect((await control("portal-confirm").getSize()).height).toBeGreaterThanOrEqual(44);
+    await control("portal-confirm").click();
+    await expect(control("portal-gap")).not.toExist();
     expect(await pluginProblems()).toEqual([]);
   });
 });

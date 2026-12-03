@@ -47,22 +47,22 @@ const originals = () =>
 
 const ownerControl = (name: string) => browser.$(ROOT).$(`[data-testid="outbox-owner-${name}"]`);
 
-const reviewOwnerLanguage = async (language: "de" | "en") => {
-  const review = ownerControl(`review-${language}`);
+const reviewOwnerLanguage = async (control: typeof ownerControl, language: "de" | "en") => {
+  const review = control(`review-${language}`);
   await review.waitForDisplayed();
   await expect(review).not.toHaveAttribute("aria-disabled", "true");
   await review.waitForStable();
   await review.click();
-  await expect(ownerControl(`review-status-${language}`)).toHaveText(de.outbox.owner.reviewed);
+  await expect(control(`review-status-${language}`)).toHaveText(de.outbox.owner.reviewed);
 };
 
-const reviewOwnerBoth = async (first: "de" | "en") => {
+const reviewOwnerBoth = async (first: "de" | "en", control = ownerControl) => {
   const second = first === "de" ? "en" : "de";
-  await expect(ownerControl(`copy-${first}`)).toHaveAttribute("aria-disabled", "true");
-  await reviewOwnerLanguage(first);
-  await expect(ownerControl(`copy-${second}`)).toHaveAttribute("aria-disabled", "true");
-  await reviewOwnerLanguage(second);
-  await expect(ownerControl(`copy-${first}`)).not.toHaveAttribute("aria-disabled", "true");
+  await expect(control(`copy-${first}`)).toHaveAttribute("aria-disabled", "true");
+  await reviewOwnerLanguage(control, first);
+  await expect(control(`copy-${second}`)).toHaveAttribute("aria-disabled", "true");
+  await reviewOwnerLanguage(control, second);
+  await expect(control(`copy-${first}`)).not.toHaveAttribute("aria-disabled", "true");
 };
 
 const fixtures = (n: number, title: string, body: string) => {
@@ -349,13 +349,32 @@ describe("outbox", function () {
     await copyCapture();
     const root = browser.$(ROOT);
     const dispatch = (name: string) => root.$(`[data-testid="outbox-dispatch-${name}"]`);
+    const ownerId = id("owner-information", 3);
+    const card = root.$(`[data-testid="outbox-owner-draft"][data-card-key="id:${ownerId}"]`);
+    const owner = (name: string) => card.$(`[data-testid="outbox-owner-${name}"]`);
+    await writeNote(
+      "WEG Manager/Eigentümerinformationen/Versandhinweis.md",
+      note("owner-information", {
+        id: ownerId,
+        title: "Versandhinweis",
+        community_id: AW.id,
+        matter_ids: [id("matter", 1)],
+        facts: "Die Arbeiten sind beauftragt.",
+        text_de: "Die Arbeiten beginnen am Montag.",
+        text_en: "Work starts on Monday.",
+      }),
+    );
     const matterPath = "WEG Manager/Vorgänge/Dach.md";
     const matterBefore = await fileText(matterPath);
     expect(matterBefore).toContain("weg-manager.matter/v1");
     expect(await filesIn(DISPATCH_FOLDER)).toEqual([]);
 
-    await reviewOwnerBoth("de");
-    await ownerControl("draft").$("[data-testid=outbox-dispatch]").click();
+    const open = owner("open");
+    await open.waitForDisplayed();
+    await open.click();
+    await owner("copy-de").waitForDisplayed();
+    await reviewOwnerBoth("de", owner);
+    await card.$("[data-testid=outbox-dispatch]").click();
     const sentOn = await dispatch("date").getValue();
     expect(sentOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await dispatch("channel").selectByAttribute("value", "mail");

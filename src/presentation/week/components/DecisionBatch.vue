@@ -34,7 +34,7 @@ watch(
         :key="entry.id"
         class="wm:flex wm:flex-wrap wm:items-center wm:justify-between wm:gap-2 wm:text-sm"
       >
-        <span class="wm:wrap-break-word">{{ entry.title }} · {{ entry.label }}</span>
+        <span class="wm:min-w-0 wm:wrap-anywhere">{{ entry.title }} · {{ entry.label }}</span>
         <UButton
           type="button"
           size="xs"

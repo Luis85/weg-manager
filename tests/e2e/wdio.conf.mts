@@ -18,12 +18,13 @@ const versions = await parseObsidianVersions(env["OBSIDIAN_VERSIONS"] ?? "latest
 // CI keys its download cache on this line (.github/workflows/ci.yml).
 if (env["CI"]) process.stdout.write(`obsidian-cache-key: ${JSON.stringify(versions)}\n`);
 
-export const config: WebdriverIO.Config = {
+export const config = {
   rootDir,
   runner: "local",
   framework: "mocha",
   specs: ["./tests/e2e/specs/**/*.e2e.ts"],
-  maxInstances: Number(env["WDIO_MAX_INSTANCES"] ?? 2),
+  // A native focus transfer needs the display to belong to one Obsidian session.
+  maxInstances: Number(env["WDIO_MAX_INSTANCES"] ?? 1),
   capabilities: versions.map(([appVersion, installerVersion]) => ({
     browserName: "obsidian",
     "wdio:obsidianOptions": {
@@ -46,4 +47,4 @@ export const config: WebdriverIO.Config = {
   outputDir: resolve(rootDir, "reports/e2e"),
   cacheDir,
   injectGlobals: false,
-};
+} satisfies WebdriverIO.Config;

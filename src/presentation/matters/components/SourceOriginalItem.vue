@@ -39,7 +39,7 @@ const openOriginal = () => {
       data-testid="source-image"
     />
     <div class="wm:flex wm:flex-wrap wm:items-center wm:gap-2">
-      <span class="wm:font-mono wm:text-xs wm:break-all">{{ file.path }}</span>
+      <span class="wm:min-w-0 wm:font-mono wm:text-xs wm:wrap-anywhere">{{ file.path }}</span>
       <span
         v-if="file.missing"
         class="wm:text-xs wm:font-semibold wm:text-warning"

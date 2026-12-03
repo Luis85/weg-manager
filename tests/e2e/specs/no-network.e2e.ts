@@ -20,6 +20,9 @@ describe("no network at runtime", function () {
     await browser.keys("Escape");
     await expect(root.$("[data-testid=community-form]")).not.toExist();
     await openFrameScreen(de.week.route, "week-screen", root);
+    const areaHint = root.$("[data-testid=area-hint-week]");
+    await expect(areaHint).toBeDisplayed();
+    await areaHint.$("[data-testid=area-hint-dismiss]").click();
     await expect(root.$("[data-testid=week-hint-decisions]")).toBeDisplayed();
     await openFrameScreen(de.shell.frame.settings, "settings-sections", root);
     await openSection(de.shell.help.title);

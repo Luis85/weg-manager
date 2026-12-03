@@ -150,6 +150,7 @@ export const useRecordCreateRequest = (
 export type ViewHistory = {
   readonly canGoBack: Readonly<Ref<boolean>>;
   readonly canGoForward: Readonly<Ref<boolean>>;
+  readonly forwardRoute: Readonly<Ref<Route | undefined>>;
   back(this: void): void;
   forward(this: void): void;
 };
@@ -160,6 +161,7 @@ export const useHistory = (): ViewHistory => {
   return {
     canGoBack: computed(() => history.value.back.length > 0),
     canGoForward: computed(() => history.value.forward.length > 0),
+    forwardRoute: computed(() => history.value.forward[0] as Route | undefined),
     back,
     forward,
   };

@@ -20,7 +20,10 @@ const { current, list, scope, loading, message } = week.handover;
 </script>
 
 <template>
-  <div class="wm:flex wm:flex-col wm:gap-4" data-testid="week-screen">
+  <div
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-4 wm:wrap-anywhere wm:@max-[480px]:[&_button]:min-h-[44px] wm:@max-[480px]:[&_button]:min-w-[44px]"
+    data-testid="week-screen"
+  >
     <header class="wm:flex wm:flex-col wm:gap-1">
       <h2 class="wm:text-lg wm:font-semibold" data-testid="week-title">
         {{ t.screen.title(briefing.coverage.weekOf) }}

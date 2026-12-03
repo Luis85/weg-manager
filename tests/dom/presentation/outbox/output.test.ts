@@ -10,21 +10,25 @@ import { NoteStore } from "../../../../src/application/notes";
 import { openRoute } from "../../../support/communities/screen";
 import { AW, MANAGER, contactNote, matterId, matterNote } from "../../../support/matters/fixture";
 import { TG, choose, closeAll, vault } from "../../../support/matters/screen";
+import { preloadSurface } from "../../../support/preload";
 
 const ROOT = "WEG Manager/Quellen";
 const FIRST = `${ROOT}/Dach.pdf`;
 const SECOND = `${ROOT}/Beilage.pdf`;
 const ANCHOR = matterId(1);
 const MANAGER_PATH = "WEG Manager/Kontakte/Verwaltung.md";
+const OUTCOME = "Dach klären";
+
+await preloadSurface({ name: "matters" }, { name: "output", matterId: ANCHOR });
 
 afterEach(closeAll);
 
-const openOutput = () =>
-  openRoute({ name: "output", matterId: ANCHOR }, "output-screen", {
+const openOutput = async () => {
+  const screen = await openRoute({ name: "matters" }, "matters-screen", {
     today: "2026-12-01",
     seed: (notes) => {
       vault(
-        ["Dach.md", matterNote(1, { outcome: "Dach klären", next_step: "Termin anfragen." })],
+        ["Dach.md", matterNote(1, { outcome: OUTCOME, next_step: "Termin anfragen." })],
         ["Fassade.md", matterNote(2, { outcome: "Fassade klären" })],
         ["Garage.md", matterNote(3, { outcome: "Garage klären", community_id: TG })],
       )(notes);
@@ -52,6 +56,21 @@ const openOutput = () =>
       );
     },
   });
+  const history = () =>
+    screen
+      .all("matter")
+      .find(
+        (card) => card.querySelector("[data-testid=matter-name]")?.textContent?.trim() === OUTCOME,
+      )
+      ?.querySelector("[data-testid=matter-history-toggle]") ?? undefined;
+  // Enter through the visible matter, after its indexed identity can be used by OutputScreen.
+  await screen.until(() => expect(history()).toBeDefined());
+  await screen.click(history());
+  await screen.until(() => expect(screen.q("matter-output-open")).toBeDefined());
+  await screen.click(screen.q("matter-output-open"));
+  await screen.until(() => expect(screen.q("output-recipient")).toBeDefined());
+  return screen;
+};
 
 type Screen = Awaited<ReturnType<typeof openOutput>>;
 

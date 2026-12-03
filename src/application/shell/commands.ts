@@ -1,4 +1,5 @@
 import type { Effect } from "effect";
+import { resetHints } from "./area-hints";
 import type { ShellCatalog } from "./i18n/catalog";
 import type { ShellServices } from "./services";
 import { copyDiagnostics } from "./use-cases";
@@ -24,11 +25,11 @@ export type PluginCommand<Messages, Route, R> = {
   readonly action: CommandAction<Route, R>;
 };
 
-/** The shell's commands: open the view, copy the diagnostics report. */
+/** The shell's commands: open the view, copy diagnostics and reset hints. */
 export const shellCommands: readonly PluginCommand<
   { readonly shell: ShellCatalog },
   never,
-  ShellServices
+  ShellServices | Effect.Services<typeof resetHints>
 >[] = [
   {
     id: "open-view",
@@ -39,5 +40,10 @@ export const shellCommands: readonly PluginCommand<
     id: "copy-diagnostics",
     name: (messages) => messages.shell.commands.copyDiagnostics,
     action: { _tag: "run", effect: copyDiagnostics },
+  },
+  {
+    id: "reset-hints",
+    name: (messages) => messages.shell.commands.resetHints,
+    action: { _tag: "run", effect: resetHints },
   },
 ];

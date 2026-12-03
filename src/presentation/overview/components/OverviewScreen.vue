@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { useTemplateRef } from "vue";
+import { useTemplateRef, watch } from "vue";
 import { PERIOD_ANALYSIS } from "../../../application/overview";
 import { WEEK } from "../../../application/week";
-import { ErrorNotice, useNavigate } from "../../shell";
+import { ErrorNotice, useHistory, useNavigate } from "../../shell";
 import { HandoverPanel } from "../../week";
 import { useFirstSteps } from "../use-first-steps";
 import { useOverview } from "../use-overview";
@@ -13,6 +13,13 @@ import OverviewCases from "./OverviewCases.vue";
 import OverviewCoverage from "./OverviewCoverage.vue";
 
 const navigate = useNavigate();
+const nextRoute = useHistory().forwardRoute.value;
+let returningTo = nextRoute?.name === "matters" ? nextRoute.matterId : undefined;
+const takeReturnTarget = () => {
+  const id = returningTo;
+  returningTo = undefined;
+  return id;
+};
 const {
   t,
   data,
@@ -25,6 +32,13 @@ const {
   communities,
   matters,
 } = useOverview();
+watch(
+  scope,
+  () => {
+    returningTo = undefined;
+  },
+  { flush: "sync" },
+);
 const { progress, hidden, hide, openMatter, openManager } = useFirstSteps(
   () => communities.value,
   () => matters.value,
@@ -38,7 +52,10 @@ const dismiss = () => {
 </script>
 
 <template>
-  <div class="wm:flex wm:flex-col wm:gap-5" data-testid="overview-screen">
+  <div
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-5 wm:wrap-anywhere wm:@max-[480px]:[&_button]:min-h-[44px] wm:@max-[480px]:[&_button]:min-w-[44px]"
+    data-testid="overview-screen"
+  >
     <header class="wm:flex wm:flex-wrap wm:items-start wm:justify-between wm:gap-2">
       <div class="wm:flex wm:flex-col wm:gap-1">
         <h2 ref="heading" tabindex="-1" class="wm:text-lg wm:font-semibold">{{ t.route }}</h2>
@@ -90,6 +107,7 @@ const dismiss = () => {
         :data="data"
         :community-name="communityName"
         :refreshing="refreshing"
+        :take-return-target="takeReturnTarget"
         @create="openMatter(false)"
       />
       <HandoverPanel

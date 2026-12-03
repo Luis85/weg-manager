@@ -2,9 +2,10 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import UFormField from "@nuxt/ui/components/FormField.vue";
 import UTextarea from "@nuxt/ui/components/Textarea.vue";
+import { useTemplateRef } from "vue";
 import type { WeekNote } from "../../../application/week";
 import type { Sentence } from "../../../domain/week";
-import { ErrorNotice, useMessages } from "../../shell";
+import { AreaHint, ErrorNotice, useMessages, type AreaHintHandle } from "../../shell";
 import { useBriefingForm } from "../use-week";
 
 /**
@@ -28,12 +29,25 @@ const { form, command, open, start } = useBriefingForm({
   loaded: () => props.savedText ?? "",
   done: () => emit("saved"),
 });
+const heading = useTemplateRef<HTMLElement>("heading");
+const areaHint = useTemplateRef<AreaHintHandle>("areaHint");
+const edit = () => {
+  areaHint.value?.markUsed();
+  start(props.savedText ?? props.computedText);
+};
 </script>
 
 <template>
   <section class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.title" data-testid="week-briefing">
-    <div class="wm:flex wm:items-center wm:justify-between wm:gap-2">
-      <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
+    <div class="wm:flex wm:flex-wrap wm:items-center wm:justify-between wm:gap-2">
+      <h3
+        ref="heading"
+        tabindex="-1"
+        class="wm:text-base wm:font-semibold"
+        data-testid="week-hint-anchor"
+      >
+        {{ t.title }}
+      </h3>
       <UButton
         v-if="!open"
         type="button"
@@ -43,16 +57,17 @@ const { form, command, open, start } = useBriefingForm({
         icon="i-lucide-pencil"
         :label="t.edit"
         data-testid="briefing-edit"
-        @click="start(savedText ?? computedText)"
+        @click="edit"
       />
     </div>
+    <AreaHint ref="areaHint" area="week" :focus-after-dismiss="heading" />
     <div
       v-if="savedText !== undefined"
       class="wm:flex wm:flex-col wm:gap-1"
       data-testid="briefing-saved"
     >
       <p class="wm:text-xs wm:text-muted">{{ t.savedTitle }}</p>
-      <p class="wm:text-sm wm:whitespace-pre-wrap wm:wrap-break-word">{{ savedText }}</p>
+      <p class="wm:text-sm wm:whitespace-pre-wrap wm:wrap-anywhere">{{ savedText }}</p>
     </div>
     <p class="wm:text-xs wm:text-muted">{{ t.computedTitle }}</p>
     <ol
@@ -77,6 +92,7 @@ const { form, command, open, start } = useBriefingForm({
               :model-value="field.state.value"
               :rows="8"
               class="wm:w-full"
+              :ui="{ base: 'wm:@max-[480px]:text-[16px]' }"
               data-testid="briefing-text"
               @update:model-value="(next: string) => field.handleChange(next)"
             />
@@ -84,7 +100,7 @@ const { form, command, open, start } = useBriefingForm({
         </template>
       </form.Field>
       <ErrorNotice v-if="command.message.value" :message="command.message.value" />
-      <div class="wm:flex wm:justify-end wm:gap-2">
+      <div class="wm:flex wm:flex-wrap wm:justify-end wm:gap-2">
         <UButton
           type="button"
           color="neutral"

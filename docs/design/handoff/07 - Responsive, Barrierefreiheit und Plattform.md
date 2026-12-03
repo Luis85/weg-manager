@@ -17,13 +17,16 @@ date: 2026-11-22
 | --- | --- |
 | ≥ 1200 | Sidebar + Inhalt + Kontextpanel (Woche, Akte) |
 | 860–1199 | Sidebar + Inhalt; Kontextpanel umbrechend unter den Inhalt |
-| < 860 | Gebaut: die Navigation steht als umbrechende Reihe über dem Inhalt, in ihr zuerst Zurück und Vorwärts, die Gemeinschaftsauswahl und dann die Einträge. Entwurf für den mobilen Ausbau: Titel, Gemeinschafts-Pill, Segmentnavigation oben, schwebendes „Erfassen“, Panels als Tabs oder darunter |
+| 480–859 | Die Navigation steht als umbrechende Reihe über dem Inhalt, zuerst Zurück und Vorwärts, dann Gemeinschaftsauswahl und Einträge. |
+| < 480 | Mobiler Prüfbau (PBI-33). Der Rahmen scrollt vertikal mit dem Inhalt. Die Navigationseinträge stehen in zwei Spalten. Navigation, Gemeinschaftsauswahl, Lage und Quellenprüfung bieten mindestens 44 × 44 CSS-Pixel große Ziele für die geprüften Aktionen. |
 
 Gebaut: Die Breite des Containers der View (Container Query) entscheidet, nicht der Gerätetyp: Obsidian-Desktop mit schmaler Seitenleiste zeigt das mobile Layout.
 
 ## Obsidian Mobil
 
 Stand 21.11.2026: Dieser Abschnitt beschreibt den mobilen Ausbau nach dem MVP, nicht den MVP-Umfang. Das Plugin bleibt bis dahin `isDesktopOnly: true` ([[K-09 - Vollständige mobile Wochenarbeit unterstützen]]). Die Breakpoints oben gelten weiter, weil auch Desktop-Panes schmal sein können.
+
+Stand 03.12.2026: Der separate mobile Prüfbau deckt Lage, Quellen und Navigation ab. Die Prüfung der vollständigen Kernreise und der folgenden Entwurfspunkte auf dem Referenz-Handy gehört zur mobilen Abnahme ([[09 - Offene Punkte vor Implementierung#O-02 · Mobile Abnahme]]).
 
 - Keine eigene Tabbar unten: Die Obsidian-Navigation schwebt dort und blendet sich aus.
 - Aktionsleisten und FAB mit Abstand `bottom ≥ 80px + env(safe-area-inset-bottom)`; Inhalte mit `padding-bottom` ≥ 140 px, damit nichts dauerhaft verdeckt ist.

@@ -6,6 +6,9 @@ import { LocalFileRemoveError, LocalFiles } from "../../../../src/application/no
 import { AW, matterId, matterNote } from "../../../support/matters/fixture";
 import { choose, closeAll, openMatters, vault } from "../../../support/matters/screen";
 import type { Memory } from "../../../support/communities/screen";
+import { preloadSurface } from "../../../support/preload";
+
+await preloadSurface({ name: "matters" });
 
 afterEach(closeAll);
 
@@ -145,8 +148,14 @@ describe("a matter's sources (PBI-11)", () => {
     const screen = await withHistory();
     expect(screen.text("matter-sources")).toContain(t.none);
     await screen.click(screen.q("source-add"));
-    await screen.type("source-subject", "Angebot Beleuchtung");
-    await screen.type("source-received_on", "2026-11-20");
+    for (const [fieldId, value] of [
+      ["source-subject", "Angebot Beleuchtung"],
+      ["source-received_on", "2026-11-20"],
+    ] as const) {
+      const field = screen.input(fieldId);
+      field.value = value;
+      field.dispatchEvent(new Event("input"));
+    }
     await screen.type("source-origin", "Mail der Verwaltung");
     typeSourceText(screen, "Anbei das Angebot.");
     await pickFiles(screen, [

@@ -35,10 +35,12 @@
     "verify:full": "node scripts/verify.mjs --full",
     "version": "node scripts/version-bump.mjs && git add manifest.json versions.json",
     "release:package": "node scripts/package-release.mjs",
+    "build:mobile-pilot": "npm run build && node scripts/package-release.mjs --mobile-pilot",
     "prepare": "node scripts/install-hooks.mjs",
     "build:probe": "vite build --config configs/vite.probe.config.ts",
     "vault:reference": "node scripts/reference-vault.mjs tests/e2e/vaults/reference",
-    "test:e2e": "npm run build && npm run build:probe && npm run vault:reference && wdio run tests/e2e/wdio.conf.mts"
+    "test:e2e": "npm run build && npm run build:probe && npm run vault:reference && wdio run tests/e2e/wdio.conf.mts",
+    "test:e2e:mobile-pilot": "npm run build:mobile-pilot && wdio run tests/e2e/wdio.mobile-pilot.conf.mts"
   },
   "dependencies": {
     "@iconify/vue": "5.0.5",

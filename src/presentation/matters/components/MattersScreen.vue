@@ -17,11 +17,18 @@ import { matterList, matterListChanges } from "../../../application/matters";
 import { today, todayChanges } from "../../../application/shell";
 import { matchesFilter, matterType, shownNumber, type MatterFilter } from "../../../domain/matters";
 import { RecordSheet, cardKey, useRecordScreen } from "../../notes";
-import { ErrorNotice, useMessages, useRecordCreateRequest, useStream } from "../../shell";
+import {
+  ErrorNotice,
+  NotFoundState,
+  useMessages,
+  useRecordCreateRequest,
+  useRoute,
+  useStream,
+} from "../../shell";
 import MatterCard from "./MatterCard.vue";
 import MatterFilters from "./MatterFilters.vue";
 import MatterForm from "./MatterForm.vue";
-import SegmentSwitch from "./SegmentSwitch.vue";
+import MattersListHeader from "./MattersListHeader.vue";
 import TodosPanel from "./TodosPanel.vue";
 
 /**
@@ -31,6 +38,10 @@ import TodosPanel from "./TodosPanel.vue";
  * focus after it are the notes module's record screen (`useRecordScreen`); this is the layout.
  */
 const t = useMessages().matters;
+const route = useRoute();
+const matterId = computed(() =>
+  route.value.name === "matters" ? route.value.matterId : undefined,
+);
 const list = useStream(matterList, matterListChanges);
 const communities = useStream(communityList, communityListChanges);
 const contacts = useStream(contactList, contactListChanges);
@@ -73,14 +84,13 @@ useRecordCreateRequest(
 
 /** Which part of the screen shows (VIEW-03): the matters or the to-dos. */
 const segment = shallowRef<"matters" | "todos">("matters");
-const segments = [
-  { value: "matters", label: t.todos.segments.matters },
-  { value: "todos", label: t.todos.segments.todos },
-] as const;
 const filter = shallowRef<MatterFilter>({});
-const shown = computed(() =>
-  list.value.records.filter((matter) => matchesFilter(matter.values, filter.value)),
-);
+const shown = computed(() => {
+  const id = matterId.value;
+  return id === undefined
+    ? list.value.records.filter((matter) => matchesFilter(matter.values, filter.value))
+    : list.value.records.filter((matter) => cardKey(matter) === `id:${id}`);
+});
 const pairs = <R extends { readonly id: string | undefined }>(
   records: readonly R[],
   label: (record: R) => string,
@@ -118,8 +128,18 @@ const numbers = computed(
     ),
 );
 const addShown = computed(() => !empty.value && segment.value === "matters");
-const loadingVisible = computed(() => loading.value && loadingShown.value);
-const hasRecords = computed(() => list.value.records.length > 0);
+const showMatters = computed(() => segment.value === "matters");
+const listFailure = computed(() => (showMatters.value ? failure.value : undefined));
+const loadingVisible = computed(() => showMatters.value && loading.value && loadingShown.value);
+const hasRecords = computed(
+  () => (matterId.value === undefined ? list.value.records : shown.value).length > 0,
+);
+const missingMatter = computed(
+  () => matterId.value !== undefined && list.value.ready && !failure.value && !hasRecords.value,
+);
+const showEmpty = computed(() => showMatters.value && matterId.value === undefined && empty.value);
+const showCards = computed(() => showMatters.value && hasRecords.value);
+const showFilters = computed(() => showCards.value && matterId.value === undefined);
 const shownText = computed(() =>
   shown.value.length === 0
     ? t.screen.noMatch
@@ -132,32 +152,17 @@ const sheetTitle = computed(() =>
 
 <template>
   <div ref="root" class="wm:flex wm:flex-col wm:gap-4" data-testid="matters-screen">
-    <header class="wm:flex wm:flex-wrap wm:items-start wm:justify-between wm:gap-2">
-      <div class="wm:flex wm:flex-col wm:gap-1">
-        <h2 class="wm:text-lg wm:font-semibold">{{ t.screen.title }}</h2>
-        <p class="wm:text-sm wm:text-muted wm:wrap-break-word" data-testid="matters-intro">
-          {{ t.screen.intro(folder) }}
-        </p>
-      </div>
-      <UButton
-        v-if="addShown"
-        type="button"
-        icon="i-lucide-plus"
-        :label="t.screen.add"
-        :disabled="!list.ready"
-        data-focus="add"
-        data-testid="matter-add"
-        @click="begin"
-      />
-    </header>
-    <SegmentSwitch
-      :segments="segments"
-      :current="segment"
-      :label="t.todos.segments.label"
+    <MattersListHeader
+      :visible="matterId === undefined"
+      :show-add="addShown"
+      :add-enabled="list.ready"
+      :folder="folder"
+      :segment="segment"
+      @add="begin"
       @change="(next) => (segment = next)"
     />
     <TodosPanel
-      v-if="segment === 'todos'"
+      v-if="!showMatters"
       :matters="list.records"
       :communities="communityChoices"
       :contacts="contacts.records"
@@ -166,60 +171,65 @@ const sheetTitle = computed(() =>
       :community="selection.id"
       :today="day"
     />
-    <template v-else>
-      <ErrorNotice
-        v-if="failure"
-        :message="failure"
-        :handlers="{ retry: retry }"
-        data-testid="matters-failure"
+    <ErrorNotice
+      v-if="listFailure"
+      :message="listFailure"
+      :handlers="{ retry: retry }"
+      data-testid="matters-failure"
+    />
+    <div v-if="loadingVisible" role="status" aria-busy="true" data-testid="matters-loading">
+      <USkeleton class="wm:h-16 wm:w-full" aria-hidden="true" />
+      <span class="wm:sr-only">{{ t.screen.loading }}</span>
+    </div>
+    <NotFoundState v-if="missingMatter" />
+    <div
+      v-if="showEmpty"
+      class="wm:flex wm:flex-col wm:items-start wm:gap-2"
+      data-testid="matters-empty"
+    >
+      <p class="wm:text-sm">{{ t.screen.empty }}</p>
+      <UButton
+        type="button"
+        icon="i-lucide-plus"
+        :label="t.screen.add"
+        data-focus="add"
+        data-testid="matter-add"
+        @click="begin"
       />
-      <div v-if="loadingVisible" role="status" aria-busy="true" data-testid="matters-loading">
-        <USkeleton class="wm:h-16 wm:w-full" aria-hidden="true" />
-        <span class="wm:sr-only">{{ t.screen.loading }}</span>
-      </div>
-      <div
-        v-if="empty"
-        class="wm:flex wm:flex-col wm:items-start wm:gap-2"
-        data-testid="matters-empty"
-      >
-        <p class="wm:text-sm">{{ t.screen.empty }}</p>
-        <UButton
-          type="button"
-          icon="i-lucide-plus"
-          :label="t.screen.add"
-          data-focus="add"
-          data-testid="matter-add"
-          @click="begin"
-        />
-      </div>
-      <template v-else-if="hasRecords">
-        <MatterFilters
-          :filter="filter"
-          :topics="topics"
-          :communities="communityChoices"
-          :responsible="contactChoices"
-          @change="(next) => (filter = next)"
-        />
-        <p class="wm:text-xs wm:text-muted" role="status" data-testid="matters-shown">
-          {{ shownText }}
-        </p>
-        <ul class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.screen.title" data-testid="matters">
-          <MatterCard
-            v-for="matter in shown"
-            :key="cardKey(matter)"
-            :matter="matter"
-            :today="day"
-            :short-codes="shortCodes"
-            :contact-names="contactNames"
-            :contacts="contactChoices"
-            :matters="list.records"
-            :numbers="numbers"
-            :data-card-key="cardKey(matter)"
-            @edit="edit(matter)"
-          />
-        </ul>
-      </template>
+    </div>
+    <template v-if="showFilters">
+      <MatterFilters
+        :filter="filter"
+        :topics="topics"
+        :communities="communityChoices"
+        :responsible="contactChoices"
+        @change="(next) => (filter = next)"
+      />
+      <p class="wm:text-xs wm:text-muted" role="status" data-testid="matters-shown">
+        {{ shownText }}
+      </p>
     </template>
+    <ul
+      v-if="showCards"
+      class="wm:flex wm:flex-col wm:gap-2"
+      :aria-label="t.screen.title"
+      data-testid="matters"
+    >
+      <MatterCard
+        v-for="matter in shown"
+        :key="cardKey(matter)"
+        :matter="matter"
+        :today="day"
+        :short-codes="shortCodes"
+        :contact-names="contactNames"
+        :contacts="contactChoices"
+        :matters="list.records"
+        :numbers="numbers"
+        :expand-on-open="matterId !== undefined"
+        :data-card-key="cardKey(matter)"
+        @edit="edit(matter)"
+      />
+    </ul>
     <RecordSheet :title="sheetTitle" :state="screen">
       <template #body>
         <MatterForm

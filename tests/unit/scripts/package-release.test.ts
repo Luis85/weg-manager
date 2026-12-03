@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { packageRelease } from "../../../scripts/package-release.mjs";
+import { packageRelease, stageMobilePilot } from "../../../scripts/package-release.mjs";
 import { NOTICES_FILE } from "../../../scripts/third-party-notices.mjs";
 
 const dirs: string[] = [];
@@ -31,6 +31,7 @@ const dist = (files = Object.keys(CONTENT), overrides: Record<string, string> = 
 };
 
 const NOTICES = "Third-party notices\n";
+const readManifest = (dir: string) => JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 
 /** The repository root's `manifest.json`, `versions.json` and notices file. */
 const root = (
@@ -154,5 +155,20 @@ describe("packageRelease", () => {
         'versions.json maps 0.2.0 to "1.0.0", but manifest.json has minAppVersion "1.15.1"',
       );
     });
+  });
+});
+
+describe("stageMobilePilot", () => {
+  it("stages the same plugin files with mobile enabled only in the pilot folder", () => {
+    const manifest = { ...MANIFEST, isDesktopOnly: true };
+    const distDir = dist(Object.keys(CONTENT), { "manifest.json": JSON.stringify(manifest) });
+    const rootDir = root(manifest);
+    const pilot = stageMobilePilot({ distDir, outDir: temp(), rootDir });
+    expect(readManifest(pilot.folder)).toEqual({ ...manifest, isDesktopOnly: false });
+    expect(readManifest(distDir)).toEqual(manifest);
+    expect(readManifest(rootDir)).toEqual(manifest);
+    expect(readFileSync(join(pilot.folder, "main.js"), "utf8")).toBe(VALID_JS);
+    expect(readFileSync(join(pilot.folder, "styles.css"), "utf8")).toBe(VALID_CSS);
+    expect(readFileSync(pilot.notices, "utf8")).toBe(NOTICES);
   });
 });

@@ -128,3 +128,33 @@ describe("the urgency overview (PBI-24)", () => {
     expect(screen.q("overview-activity")).toBeUndefined();
   });
 });
+
+it("opens the selected matter's sources from the overview and restores its action on Back (PBI-33)", async () => {
+  const screen = await enterOverview();
+  const action = () => row(screen, 5)?.querySelector('[data-testid="overview-open-matter"]');
+  expect(action()?.getAttribute("aria-label")).toContain("Beleuchtung prüfen");
+  await screen.click(action() ?? undefined);
+
+  await screen.until(() => {
+    expect(screen.all("matter-name").map(({ textContent }) => textContent)).toEqual([
+      "Beleuchtung prüfen",
+    ]);
+    expect(screen.text("matter-sources")).toContain("Portalrückmeldung");
+    expect(document.activeElement).toBe(screen.q("matter-name"));
+  });
+
+  await screen.click(screen.button(de.shell.frame.back));
+  await screen.until(() => {
+    expect(action()).toBeDefined();
+    expect(document.activeElement).toBe(action());
+  });
+
+  const garage = screen.all("community-option").find((button) => button.dataset["optionId"] === TG);
+  garage?.focus();
+  await screen.click(garage);
+  await screen.until(() => {
+    expect(screen.text("overview-scope")).toBe("Tiefgarage");
+    expect(row(screen, 7)).toBeDefined();
+    expect(document.activeElement).toBe(garage);
+  });
+});

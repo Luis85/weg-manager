@@ -30,6 +30,8 @@ export const overviewDe: OverviewCatalog = {
     title: "Dringlichkeit und Termine",
     empty:
       "Hier ist noch nichts fällig. Vorgänge erscheinen hier mit Termin oder wenn du sie als dringend markierst.",
+    open: "Vorgangsakte öffnen",
+    openFor: (matter) => `Vorgangsakte öffnen: ${matter}`,
     other: (count) => `Weitere offene Vorgänge (${count})`,
     due: "Termin",
     follow_up: "Wiedervorlage",

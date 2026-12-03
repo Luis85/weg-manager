@@ -16,13 +16,21 @@ date: 2026-11-22
 | ID | Thema | Auswirkung auf UI |
 | --- | --- | --- |
 | O-01 | Scopefreigabe Beiratsfokus | gesamte IA |
-| O-02 | Obsidian-Version, Desktop-Messziele; Referenz-Handy und mobile Messziele erst für den Ausbau nach dem MVP | Breakpoints; später Sheets, Dateiauswahl, Tastatur-Overlay |
+| O-02 | Mobiler Prüfbau am 03.12.2026 entschieden. Referenz-Handy und mobile Messgrenzen offen. | [[#O-02 · Mobile Abnahme]] |
 | O-03 | anonymisierter Export für Tests | Testdaten für AT-B01–12 |
 | O-04 | Vorbereitungsaufwand ohne KI | Vorschlag in [[Konzept - Vorbereitung ohne KI]], im Pilottest prüfen |
 | O-05 | Gemeinschaftsangaben (Organisationsform TG) | Einstellungen, Kürzel. Die Gemeinschaftsnotiz führt die Art als freien Text ohne Rechtsform ([[DV-01 - Gemeinschaft v1]]) |
 | O-06 | Umfang Vertretung | Ausgabe für Vertretung |
 | O-07 | Entschieden am 02.12.2026. Eigentümerberichte enthalten geprüfte Sachinformationen der jeweiligen Gemeinschaft. Die Versammlungsvorlage ist ein interner Arbeitsentwurf. | [[K-07 - Sachstand gezielt teilen und Bewertungen intern halten]], [[PBI-34 - Quartalsüberblick zusammenstellen]], [[PBI-35 - Versammlungsvorlage vorbereiten]] |
 | O-08 | Releaseangaben | Erststart, Hilfe |
+
+## O-02 · Mobile Abnahme
+
+**Entscheidungen des Produktverantwortlichen vom 03.12.2026.** Ein vorhandenes Pilot-Handy ist das Referenzgerät. Modell, Betriebssystemversion und Obsidian-Version werden nachgereicht. Der erste Prüfbau umfasst Lagecheck, Quellenprüfung und Navigation. Entscheidung, Notiz, Entwurfsprüfung und Übergabe folgen vor der mobilen Freigabe.
+
+Bestätigte Eingaben bleiben nach Neustart erhalten. Ein kurzer App-Wechsel hält offene Eingaben verfügbar. Ein Gerätewechsel setzt voraus, dass die bestehende Vault-Synchronisierung abgeschlossen ist, bevor der Bearbeiter den Vault auf dem anderen Gerät öffnet.
+
+Start bis zur sichtbaren Lage, Öffnen eines Vorgangs oder einer Quelle und Speichern eines Formulars werden auf dem Referenzgerät mit einem synthetischen Test-Vault gemessen. Testdaten, Messaufbau und Messwerte werden dokumentiert. Die mobilen Abnahmegrenzen folgen aus diesen Messungen. Für Desktop gelten weiterhin die Vorgaben in [[F-21 - Nichtfunktionale Anforderungen]]. Siehe [[K-09 - Vollständige mobile Wochenarbeit unterstützen]] und [[PBI-33 - Wochenarbeit auf dem Handy abschließen]].
 
 ## Designentscheidungen (O-D)
 

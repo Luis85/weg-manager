@@ -190,6 +190,23 @@ export const openFrameScreen = async (label: string, screen: string, root = brow
   await root.$(`[data-testid="${screen}"]`).waitForDisplayed();
 };
 
+/** Limits the plugin pane in real Obsidian. A height limits the frame inside the host padding. */
+export const sizePluginPane = (width: number, height?: number) =>
+  browser.execute(
+    (selector, paneWidth, paneHeight) => {
+      const root = document.querySelector<HTMLElement>(selector);
+      root?.style.setProperty("max-width", `${paneWidth}px`);
+      if (paneHeight !== null) {
+        root
+          ?.querySelector<HTMLElement>("[data-testid=app-frame]")
+          ?.style.setProperty("height", `${paneHeight}px`);
+      }
+    },
+    ROOT,
+    width,
+    height ?? null,
+  );
+
 export const leafCount = () =>
   browser.executeObsidian(({ app }, type) => app.workspace.getLeavesOfType(type).length, VIEW_TYPE);
 

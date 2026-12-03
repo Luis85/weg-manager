@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { computed, shallowRef, useTemplateRef } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { Matter } from "../../../application/matters";
 import type { OverviewData } from "../../../application/overview";
 import { effectiveMatterUrgency, matterType } from "../../../domain/matters";
@@ -13,11 +13,13 @@ const props = defineProps<{
   data: OverviewData;
   communityName: (id: string | undefined) => string;
   refreshing: boolean;
+  takeReturnTarget: () => string | undefined;
 }>();
 const emit = defineEmits<{ create: [] }>();
 const t = useMessages().overview;
 const root = useTemplateRef<HTMLElement>("root");
 const heading = useTemplateRef<HTMLElement>("heading");
+const returningTo = props.takeReturnTarget();
 const success = shallowRef("");
 const dirty = shallowRef(false);
 const busy = shallowRef(false);
@@ -87,6 +89,20 @@ const other = computed(() => {
   return props.data.activeMatters.filter(({ path }) => !listed.has(path));
 });
 const empty = computed(() => !props.refreshing && priorities.value.length === 0);
+const reopenOther = computed(
+  () => returningTo !== undefined && other.value.some(({ id }) => id === returningTo),
+);
+watch(
+  root,
+  (section) => {
+    if (section === null || returningTo === undefined) return;
+    const action = section.querySelector<HTMLElement>(
+      `[data-matter-id="${returningTo}"] [data-testid=overview-open-matter]`,
+    );
+    (action ?? heading.value)?.focus();
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>
@@ -120,7 +136,11 @@ const empty = computed(() => !props.refreshing && priorities.value.length === 0)
         @edit="edit(matter, $event)"
       />
     </ul>
-    <details v-if="other.length > 0" class="wm:rounded-md wm:border wm:border-default wm:p-3">
+    <details
+      v-if="other.length > 0"
+      :open="reopenOther"
+      class="wm:rounded-md wm:border wm:border-default wm:p-3"
+    >
       <summary class="wm:cursor-pointer wm:text-sm wm:font-medium" data-testid="overview-other">
         {{ t.matters.other(other.length) }}
       </summary>

@@ -107,25 +107,25 @@ const originals = computed(
 
 <template>
   <li
-    class="wm:flex wm:flex-col wm:gap-1 wm:border-l-2 wm:border-default wm:pl-2 wm:text-sm"
+    class="wm:flex wm:min-w-0 wm:flex-col wm:gap-1 wm:border-l-2 wm:border-default wm:pl-2 wm:text-sm"
     data-testid="source"
   >
-    <p class="wm:font-medium wm:wrap-break-word" data-testid="source-title">
+    <p class="wm:font-medium wm:wrap-anywhere" data-testid="source-title">
       {{ values.subject ?? source.fileName }}
     </p>
-    <p class="wm:text-xs wm:text-muted">{{ head }}</p>
+    <p class="wm:text-xs wm:wrap-anywhere wm:text-muted">{{ head }}</p>
     <a
       v-if="web"
       :href="link"
       target="_blank"
       rel="noopener noreferrer"
-      class="wm:text-xs wm:break-all"
+      class="wm:text-xs wm:wrap-anywhere wm:@max-[480px]:flex wm:@max-[480px]:min-h-[44px] wm:@max-[480px]:items-center"
       data-testid="source-link"
     >
       {{ link }}
     </a>
-    <p v-else-if="link" class="wm:font-mono wm:text-xs wm:break-all">{{ link }}</p>
-    <p class="wm:whitespace-pre-wrap wm:wrap-break-word" data-testid="source-body">
+    <p v-else-if="link" class="wm:font-mono wm:text-xs wm:wrap-anywhere">{{ link }}</p>
+    <p class="wm:whitespace-pre-wrap wm:wrap-anywhere" data-testid="source-body">
       {{ body === "" ? t.noText : body }}
     </p>
     <div v-if="mayReviewText" class="wm:flex">

@@ -84,7 +84,7 @@ watch(
         variant="ghost"
         active-color="primary"
         active-variant="soft"
-        class="wm:w-full wm:min-w-0"
+        class="wm:w-full wm:min-w-0 wm:@max-[480px]:min-h-[44px] wm:@max-[480px]:min-w-[44px]"
         :title="shownName(option)"
         :active="selected === option.id"
         :aria-checked="selected === option.id ? 'true' : 'false'"

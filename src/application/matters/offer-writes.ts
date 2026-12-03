@@ -1,7 +1,6 @@
 import { Context, Effect, Layer, Semaphore } from "effect";
 import { offerType } from "../../domain/matters";
-import { defineRecords, type Note, type NoteSnapshot } from "../notes";
-import { currentOfferRecord } from "./offer-scope";
+import { defineRecords, readOptionalRecord, type Note, type NoteSnapshot } from "../notes";
 
 type PendingOffer = { readonly id: string; readonly path: string; readonly matterId: string };
 type PendingOffers = Map<string, PendingOffer>;
@@ -43,7 +42,7 @@ const current = (
     readonly path: string;
   },
 ) =>
-  Effect.map(currentOfferRecord(offerType, ref), (note) => {
+  Effect.map(readOptionalRecord(offerType, ref), (note) => {
     if (note?.values.matter_id !== scope.matterId || note.values.community_id !== scope.communityId)
       return undefined;
     return note;

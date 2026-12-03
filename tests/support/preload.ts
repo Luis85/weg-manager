@@ -1,4 +1,5 @@
 import { appSurface } from "../../src/presentation/app-surface";
+import type { Route } from "../../src/application/routes";
 
 /**
  * Loads what a view imports the first time it opens: the surface (Vue, Nuxt UI) and the screens,
@@ -8,11 +9,12 @@ import { appSurface } from "../../src/presentation/app-surface";
  * timeout. (`lazy-presentation.test.ts` must not: it proves nothing of this loads before a view
  * opens.)
  */
-export const preloadSurface = (): Promise<unknown> =>
+export const preloadSurface = (...routes: readonly Route[]): Promise<unknown> =>
   Promise.all([
     import("../../src/presentation/shell/mount"),
     appSurface.screen(appSurface.start)?.(),
     appSurface.context?.(),
+    ...routes.map((route) => appSurface.screen(route)?.()),
     ...Object.values(appSurface.sections ?? {}).flatMap((part) => [
       part.component(),
       part.badge?.(),

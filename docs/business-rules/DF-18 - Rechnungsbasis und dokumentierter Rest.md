@@ -13,6 +13,8 @@ Dokumentgesamtbetrag und laut Rechnung noch zu zahlender Betrag zum Dokumentstan
 
 ## Synthetischer Abnahmeanker
 
+Für PBI-39 gilt seit dem 03.12.2026: Die Kostenbuchung führt den im Dokument ausgewiesenen Zahlbetrag als eigene optionale Angabe. Allein aus Dokumentgesamtbetrag und Abschlägen wird kein Rest hergeleitet. Siehe [[DV-21 - Kostenbuchung v1]] und [[DV-22 - Kontobewegung v1]].
+
 Rechnung mit 300 EUR Zahlbetrag und zusätzlicher als erfolgt gemeldeter Zahlung von 120 EUR zeigt 180 EUR Rest. Nach weiteren 200 EUR zeigt sie 20 EUR Überzahlung. Ein bloß hochgeladener Beleg vermindert den Rest nicht.
 
 ## Geltung und Herkunft

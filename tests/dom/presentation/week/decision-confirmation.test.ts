@@ -3,6 +3,9 @@ import { NoteStore } from "../../../../src/application/notes";
 import { openRoute } from "../../../support/communities/screen";
 import { AW, matterId, matterNote } from "../../../support/matters/fixture";
 import { choose, closeAll, vault } from "../../../support/matters/screen";
+import { preloadSurface } from "../../../support/preload";
+
+await preloadSurface({ name: "week" });
 
 afterEach(closeAll);
 
@@ -66,10 +69,10 @@ const savedRows = (screen: Screen) =>
 const saved = async (screen: Screen, title: string) =>
   (await savedRows(screen)).find((record) => record.path === path(title))?.frontmatter;
 
-const stage = async (screen: Screen, title: string, choice: string, note = "") => {
+const stage = async (screen: Screen, title: string, choice: string, note?: string) => {
   await review(screen, title);
   await choose(screen.q("decision-choice"), choice);
-  await screen.type("decision-context-note", note);
+  if (note !== undefined) await screen.type("decision-context-note", note);
   await screen.click(screen.q("decision-stage"));
   await screen.until(() => expect(screen.q("decision-action-panel") !== undefined).toBe(false));
 };
@@ -80,7 +83,7 @@ const confirm = async (screen: Screen) => {
 };
 
 describe("confirming decision cards in the week (PBI-16)", () => {
-  it("requires an explicit choice, stages without writes and confirms both cards together", async () => {
+  it("requires an explicit choice before staging", async () => {
     const screen = await openWeek();
     await review(screen, TITLE[0]);
     expect(screen.input("decision-choice").value).toBe("");
@@ -88,9 +91,14 @@ describe("confirming decision cards in the week (PBI-16)", () => {
     expect(screen.q("decision-choice")?.getAttribute("aria-invalid")).toBe("true");
 
     await choose(screen.q("decision-choice"), "option_2");
-    await screen.type("decision-context-note", "Bis Montag warten.");
     await screen.click(screen.q("decision-stage"));
     await screen.until(() => expect(screen.q("decision-action-panel") !== undefined).toBe(false));
+    expect(await saved(screen, TITLE[0])).not.toHaveProperty("choice");
+  });
+
+  it("stages both cards without writes and confirms their choices together", async () => {
+    const screen = await openWeek();
+    await stage(screen, TITLE[0], "option_2", "Bis Montag warten.");
     await stage(screen, TITLE[1], CHOICE);
     expect(await saved(screen, TITLE[0])).not.toHaveProperty("choice");
     expect(await saved(screen, TITLE[1])).not.toHaveProperty("choice");
@@ -113,12 +121,7 @@ describe("confirming decision cards in the week (PBI-16)", () => {
 
     await review(screen, TITLE[0]);
     expect(screen.q("decision-choice")).toBeUndefined();
-    await screen.click(screen.q("decision-reopen"));
-    await screen.until(() => expect(screen.q("decision-action-panel") !== undefined).toBe(false));
-    await review(screen, TITLE[0]);
-    expect(screen.input("decision-choice").value).toBe("");
-    expect((screen.q("decision-card-option_2_label") as HTMLTextAreaElement).readOnly).toBe(true);
-    expect((screen.q("decision-card-option_1_label") as HTMLTextAreaElement).readOnly).toBe(false);
+    expect(screen.q("decision-reopen")).toBeDefined();
   });
 
   it("keeps a deferred matter open and reachable with its default next-week date", async () => {
@@ -159,15 +162,17 @@ describe("confirming decision cards in the week (PBI-16)", () => {
 
   it("keeps a reopened choice reachable when its matter moves into a full week's backlog", async () => {
     const screen = await openWeek(
-      { status: "decided", choice: CHOICE, decided_at: "2026-11-24T10:00:00.000Z" },
+      { status: "decided", choice: "option_2", decided_at: "2026-11-24T10:00:00.000Z" },
       true,
     );
     await review(screen, TITLE[1]);
     await screen.click(screen.q("decision-reopen"));
     await screen.until(() => expect(screen.q("decision-action-panel") !== undefined).toBe(false));
-    expect(await saved(screen, TITLE[1])).toMatchObject({ status: "open", choice: CHOICE });
+    expect(await saved(screen, TITLE[1])).toMatchObject({ status: "open", choice: "option_2" });
     await review(screen, TITLE[1]);
     expect(screen.input("decision-choice").value).toBe("");
+    expect((screen.q("decision-card-option_2_label") as HTMLTextAreaElement).readOnly).toBe(true);
+    expect((screen.q("decision-card-option_1_label") as HTMLTextAreaElement).readOnly).toBe(false);
     await screen.click(screen.button("Abbrechen"));
     await screen.until(() => expect(screen.text("decision-history")).toContain(TITLE[1]));
   });

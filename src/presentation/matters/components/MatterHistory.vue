@@ -43,7 +43,8 @@ const props = defineProps<{
   numbers: ReadonlyMap<string, string>;
 }>();
 
-const catalog = useMessages().matters;
+const messages = useMessages();
+const catalog = messages.matters;
 const navigate = useNavigate();
 const t = catalog.history;
 const sources = catalog.sources;
@@ -149,9 +150,9 @@ const done = () => {
 const sourceDone = () => {
   if (open.value === "source") done();
 };
-const openOffers = () => {
+const openMatterView = (name: "offer-comparison" | "invoice-balance") => {
   const { id } = props.matter;
-  if (id !== undefined) navigate({ name: "offer-comparison", matterId: id });
+  if (id !== undefined) navigate({ name, matterId: id });
 };
 const recorded = (kind: ReactionKind) => {
   notice.value = {
@@ -206,7 +207,16 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
         variant="outline"
         :label="catalog.offers.open"
         data-testid="matter-offers-open"
-        @click="openOffers"
+        @click="openMatterView('offer-comparison')"
+      />
+      <UButton
+        type="button"
+        size="sm"
+        color="neutral"
+        variant="outline"
+        :label="messages.finance.open"
+        data-testid="matter-invoice-balance-open"
+        @click="openMatterView('invoice-balance')"
       />
       <UButton
         v-for="action in actions"

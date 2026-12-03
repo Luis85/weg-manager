@@ -453,7 +453,7 @@ The Help settings section describes the local workflow and links to the Data Iss
 
 The notes module contributes the file contract action to Help. It bundles the canonical Markdown contracts and the guide into a ZIP only when requested. It writes the ZIP through `VaultFiles` under the configured workspace folder. The file contracts describe the original note files and remain readable after extraction with a normal editor.
 
-The installable plugin stores the canonical Markdown imports in compressed form inside `main.js`. The lazy Help action expands them in memory. The ZIP entries reproduce the source bytes.
+The installable plugin stores the canonical Markdown imports together in one compressed payload inside `main.js`. The lazy Help action expands them in memory. The ZIP entries reproduce the source bytes.
 
 The external editing E2E uses the WDIO worker's Node filesystem API on a synthetic test vault. It verifies the plugin's normal note loading, conflict reconciliation and current sharing evidence against files written by that separate process.
 
@@ -619,6 +619,12 @@ PBI-36 adds the lazy `period-analysis` route from Overview. It reads the live hi
 PBI-37 adds the `feedback` module. Its Help contribution opens the lazy `product-feedback` route. The record kit stores a local `weg-manager.product-feedback/v1` note without a community reference. The application appends a versioned reassessment against the current note. See [DV-19](../contracts/DV-19%20-%20Produktfeedback%20v1.md).
 
 The board starts the external copy from an empty draft. The preview and explicit approval bind the exact current text to its feedback record. The Clipboard port handles the confirmed copy action. The note can link to the independently submitted external report.
+
+## Documented invoice balance
+
+The `finance` module opens the `invoice-balance` route from a matter. It uses the same live matter, supplier and source checks as offer comparison. A cost posting records one invoice basis in integer EUR cents. A corrected version references its predecessor and retains the earlier review note. See [DV-21](../contracts/DV-21%20-%20Kostenbuchung%20v1.md).
+
+Manual bank movements record payment status, evidence status and explicit assignments separately. Each assignment identifies a posting revision and the reviewed basis. The view calculates the balance on demand. A missing payable, an unresolved collective payment or a payment awaiting review on a new basis leaves the balance unknown. Correction and cancellation preserve the earlier movement. See [DV-22](../contracts/DV-22%20-%20Kontobewegung%20v1.md).
 
 ## Repository layout
 

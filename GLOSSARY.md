@@ -407,6 +407,15 @@ The identified version of the requested work that an offer covers.
 **Offer preference** (German: Angebotspräferenz):
 The board's reasoned internal preference for a specific offer revision in one matter.
 
+**Cost posting** (German: Kostenbuchung):
+A documented community expense. Each invoice revision records the total, credits already included and the payable amount stated on its source document.
+
+**Bank transaction** (German: Kontobewegung):
+A community account movement. A manual payment records the reported status, evidence and its assignment to a specific invoice basis.
+
+**Documented balance** (German: Dokumentierter Rechnungsrest):
+The stated payable amount less payments explicitly confirmed as additional and reported paid. An unresolved assignment leaves the balance unknown.
+
 ## Not yet named
 
 The domain model follows the WCS data dictionary (K-20); its German terms and fields are in `docs/entities/00 - Fachliches Domänenmodell.md`. Verlaufseintrag, Eskalation, Entscheidungskarte, Übergabe, Prüfvermerk, Person und Rolle, Thema, Termin and the other entities in `docs/entities/` get their English term here when their slice is planned. The keys in the entity notes are proposals until then. Host and vault events keep the name event; they are not the domain's Verlaufseintrag.

@@ -81,12 +81,18 @@ describe("resuming a submitted source capture (PBI-31)", function () {
       expect(note.trimEnd().endsWith("Die ausgewählte Datei bleibt erhalten.")).toBe(true);
       expect(await sourcePaths()).toEqual([COPY, NOTE]);
 
+      const resume = control("source-capture-resume");
+      await expect(resume).not.toHaveAttribute("aria-disabled", "true");
+      await history.scrollIntoView({ block: "center" });
+      await history.waitForStable();
       await history.click();
+      await expect(history).toHaveAttribute("aria-expanded", "false");
       await expect(control("source-capture-recovery")).not.toExist();
       await history.click();
       await expect(control("source-capture-remaining")).toBeDisplayed();
       writeFileSync(path, reviewed);
-      await control("source-capture-resume").click();
+      await expect(resume).not.toHaveAttribute("aria-disabled", "true");
+      await resume.click();
       await expect(control("source-capture-recovery")).not.toExist();
       expect(existsSync(path)).toBe(false);
       expect(await sourcePaths()).toEqual([COPY, NOTE]);

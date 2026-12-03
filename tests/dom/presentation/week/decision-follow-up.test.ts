@@ -11,6 +11,10 @@ import {
   todoNote,
 } from "../../../support/matters/fixture";
 import { TG, choose, closeAll, vault } from "../../../support/matters/screen";
+import { preloadSurface } from "../../../support/preload";
+
+// Load the real Week components before timing the two-card interaction on a cold test worker.
+await preloadSurface({ name: "week" });
 
 afterEach(closeAll);
 

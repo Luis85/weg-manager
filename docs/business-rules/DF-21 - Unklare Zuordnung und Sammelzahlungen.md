@@ -13,6 +13,8 @@ scope: spaeter
 
 ## Synthetischer Abnahmeanker
 
+Für PBI-39 gilt seit dem 03.12.2026: Nach einer berichtigten Rechnungsfassung prüft der Beirat bisherige Zuordnungen einzeln. Eine Sammelzahlung bleibt ein einzelner Klärungsfall mit Bezug auf alle betroffenen Rechnungen. Die manuelle Aufteilung ist einem späteren Schritt vorbehalten.
+
 Ein Beleg über eine Sammelüberweisung von 300 EUR betrifft Rechnungen A und B. Er wird als Klärungsbeleg referenziert, vermindert aber nicht automatisch beide Rechnungsreste. Eine Änderung der Rechnungsbasis macht alte Zuordnungen prüfbedürftig.
 
 ## Geltung und Herkunft

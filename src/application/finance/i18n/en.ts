@@ -1,0 +1,100 @@
+import { euroText } from "../../../domain/finance";
+import type { FinanceCatalog } from "./catalog";
+
+const euro = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR" });
+
+export const financeEn: FinanceCatalog = {
+  open: "Review invoice balance",
+  title: "Invoices and payments",
+  add: "Add cost posting",
+  needChoices:
+    "Link an invoice source to this matter and register a supplier as a third party in this community.",
+  empty: "This matter has no recorded invoices yet.",
+  loading: "Loading invoices …",
+  retry: "Reload",
+  revise: "Record corrected revision",
+  previous: "Earlier revision",
+  addPayment: "Record bank transaction",
+  correct: "Correct entry",
+  cancelPayment: "Cancel entry",
+  cancelQuestion: "Confirm cancellation of the local entry",
+  review: "Review payment for this revision",
+  saveReview: "Confirm assignment",
+  cancelled: "Cancelled",
+  superseded: "Superseded by correction",
+  needsReview: "Review the assignment for this invoice revision",
+  duplicate: "Possible duplicate. Check the amount, date and reference.",
+  shared: "Combined payment awaiting clarification",
+  resolve: "Assign full amount to this invoice",
+  resolveHint: "Confirm only when the evidence assigns the full amount to this invoice.",
+  collectiveTargets: "Select other invoices affected by a combined payment",
+  collectiveHint:
+    "One movement covers all selected invoices. Balances await clarification until the assignment is documented.",
+  manualBalance: "Documented balance based on manual entries",
+  movements: "Bank transactions",
+  unknown: "Unknown",
+  choose: "Choose an option",
+  save: "Save",
+  cancel: "Cancel",
+  invalid: "Check this field.",
+  amountHint: "Use a minus sign for outgoing funds and a positive amount for incoming funds.",
+  payableHint:
+    "Enter the amount payable only when the invoice explicitly states it. Otherwise the balance awaits clarification.",
+  fields: {
+    supplier_id: "Supplier",
+    source_id: "Evidence",
+    invoice_number: "Invoice number",
+    posted_on: "Invoice date",
+    version: "Invoice revision",
+    invoice_kind: "Invoice kind",
+    amount_cents: "Amount in EUR",
+    total: "Total in EUR",
+    credited_cents: "Advances already credited in EUR",
+    payable_cents: "Stated payable in EUR",
+    due_on: "Due date",
+    review_note: "Review note",
+    value_date: "Payment date",
+    payment_status: "Payment status",
+    receipt_state: "Evidence status",
+    payment_ref: "Payment reference",
+    assignment: "Assignment to the invoice basis",
+  },
+  states: {
+    open: "Remaining",
+    settled: "Settled",
+    overpaid: "Overpayment",
+    unclear: "Needs clarification",
+  },
+  kinds: { single: "Single invoice", instalment: "Instalment invoice", final: "Final invoice" },
+  statuses: {
+    prepared: "Prepared",
+    reported_initiated: "Reported initiated",
+    reported_paid: "Reported paid",
+    cancelled: "Entry cancelled",
+  },
+  receipts: { missing: "Evidence missing", available: "Evidence available" },
+  assignments: { additional: "Additional", included: "Already included", unclear: "Unclear" },
+  amount: (cents) => euro.format(euroText(cents)),
+  errors: {
+    field: {
+      title: "Check the details",
+      detail: "Complete the marked invoice or payment details.",
+    },
+    scope: {
+      title: "Check the assignment",
+      detail: "Reopen the matter and check its community, supplier and evidence.",
+    },
+    stale: {
+      title: "Basis changed",
+      detail: "Reopen the current record and review the changed details.",
+    },
+    revision: {
+      title: "Invoice revision changed",
+      detail: "Open the current revision and check its predecessor.",
+    },
+    assignment: {
+      title: "Unclear assignment",
+      detail: "Check the movement and its assignment to the displayed invoice basis.",
+    },
+  },
+};

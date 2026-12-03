@@ -31,6 +31,8 @@ Eine Kontobewegung ist eine Zeile aus dem Konto der Gemeinschaft, importiert aus
 
 ## Wertelisten
 
+**Umsetzung PBI-39 vom 03.12.2026.** Eine manuell gemeldete Zahlung erhält eine eigene Bewegungsnotiz. Zahlungsstatus, Belegstatus und Zuordnung zur geprüften Rechnungsfassung bleiben getrennt. Storno und Korrektur erhalten den Vorgänger. Bei einem Sammelbeleg referenziert dieselbe Bewegung mehrere Kostenbuchungen der Gemeinschaft und macht die betroffenen Reste klärungsbedürftig. Die Tabellenangaben zum späteren Kontoauszugimport bleiben konzeptionell. Der Dateivertrag für manuelle Bewegungen ist [[DV-22 - Kontobewegung v1]].
+
 Konto (geschlossen, aus dem WCS):
 
 | Code | Anzeige |
@@ -42,7 +44,7 @@ Konto (geschlossen, aus dem WCS):
 
 Gehört genau einer [[ENT-01 - Gemeinschaft]]. Zuordnung zu höchstens einer [[ENT-36 - Kostenbuchung]], einem [[ENT-26 - Budget]] oder einer Planposition. Die Importdatei ist ein [[ENT-08 - Dokument]]. Kann die Abgleiche eines [[ENT-34 - Prüfvorgang]] speisen.
 
-**Abgrenzung zu [[ENT-20 - Zahlungseintrag]]:** Der Zahlungseintrag ist eine manuell dokumentierte Zahlung zu genau einer [[ENT-19 - Rechnung]]. Die Kontobewegung ist eine importierte Bankzeile ohne Rechnungsbezug. Ob eine Kontobewegung einen Zahlungseintrag belegen darf, ist offen (O-ENT37-2).
+Die manuelle Meldung aus [[ENT-20 - Zahlungseintrag]] wird als Kontobewegung erfasst. Eine spätere erneute Prüfung ordnet sie der jeweiligen Rechnungsfassung zu.
 
 ## Regeln und Lebenszyklus
 

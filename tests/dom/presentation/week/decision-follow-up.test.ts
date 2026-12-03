@@ -140,7 +140,7 @@ const outputs = (screen: Screen) =>
     );
 
 describe("preparing follow-up work in the week (PBI-17)", () => {
-  it("queues two confirmed choices and writes a message only for the opt-in recipient", async () => {
+  it("previews the confirmed choice and requires an eligible recipient for its message", async () => {
     const screen = await openWeek();
     await preview(screen, TITLES[0]);
     expect(screen.text("decision-follow-up-todo")).toContain(CHOSEN);
@@ -158,6 +158,15 @@ describe("preparing follow-up work in the week (PBI-17)", () => {
     expect(recipients.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(recipients);
     await choose(recipients, MANAGER);
+    await stage(screen);
+    expect(await outputs(screen)).toHaveLength(0);
+  });
+
+  it("queues two confirmed choices and writes a message only for the opt-in recipient", async () => {
+    const screen = await openWeek();
+    await preview(screen, TITLES[0]);
+    await screen.click(screen.q("decision-follow-up-message"));
+    await choose(screen.q("decision-follow-up-recipient"), MANAGER);
     await screen.type("decision-follow-up-message-body", OUTGOING_DRAFT);
     await stage(screen);
 
@@ -170,6 +179,7 @@ describe("preparing follow-up work in the week (PBI-17)", () => {
 
     await prepare(screen, 2);
     const notes = await outputs(screen);
+    expect(notes).toHaveLength(3);
     const todos = notes.filter((entry) => entry.frontmatter?.["schema"] === "weg-manager.todo/v1");
     expect(todos).toHaveLength(2);
     const message = notes.find(

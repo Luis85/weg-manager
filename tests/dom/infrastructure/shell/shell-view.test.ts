@@ -170,10 +170,22 @@ describe("ShellView", () => {
     const { runtime } = testRuntime();
     const seen: boolean[] = [];
     const focused = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    const unregisterMigration = vi.fn<() => void>();
+    const migration: { notify?: (owner: Window) => void } = {};
+    const popup = new EventTarget() as unknown as Window;
+    const popupDocument = document.implementation.createHTMLDocument();
+    Object.defineProperty(popupDocument, "defaultView", { value: popup });
+    vi.spyOn(popupDocument, "hasFocus").mockReturnValue(true);
     const view = new ShellView(asObsidianLeaf(leaf), runtime, new Set(), appSurface, async () => ({
       mountSurface: (_root, _runtime, { activity }) =>
         activity?.((active) => seen.push(active)) ?? noop,
     }));
+    Object.defineProperty(view.contentEl, "onWindowMigrated", {
+      value: (listener: (owner: Window) => void) => {
+        migration.notify = listener;
+        return unregisterMigration;
+      },
+    });
     leaf.view = asDoubleView(view);
     view.load();
     await view.onOpen();
@@ -190,10 +202,21 @@ describe("ShellView", () => {
     focused.mockReturnValue(true);
     window.dispatchEvent(new Event("focus"));
     expect(seen).toEqual([true, false, true, false, true]);
-    await view.onClose();
-    expect(app.workspace.listenerCount("active-leaf-change")).toBe(0);
+
+    popupDocument.adoptNode(view.contentEl);
+    expect(migration.notify).toBeDefined();
+    migration.notify?.(popup);
     window.dispatchEvent(new Event("blur"));
     expect(seen).toEqual([true, false, true, false, true]);
+    popup.dispatchEvent(new Event("blur"));
+    popup.dispatchEvent(new Event("focus"));
+    expect(seen).toEqual([true, false, true, false, true, false, true]);
+
+    await view.onClose();
+    expect(app.workspace.listenerCount("active-leaf-change")).toBe(0);
+    expect(unregisterMigration).toHaveBeenCalledOnce();
+    popup.dispatchEvent(new Event("blur"));
+    expect(seen).toEqual([true, false, true, false, true, false, true]);
     view.unload();
     await runtime.dispose();
   });

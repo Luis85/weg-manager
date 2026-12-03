@@ -33,6 +33,16 @@ const contactsIn = async (screen: ContactsScreen) => {
   return notes.filter((note) => note.path.startsWith(FOLDER));
 };
 
+const clickEnabled = async (screen: ContactsScreen, id: "contact-add" | "role-add") => {
+  await screen.until(() => expect(screen.q(id)).toHaveProperty("disabled", false));
+  await screen.click(screen.q(id));
+};
+
+const openContactForm = async (screen: ContactsScreen) => {
+  await clickEnabled(screen, "contact-add");
+  await screen.until(() => expect(screen.q("field-name")).toBeInstanceOf(HTMLInputElement));
+};
+
 describe("the contacts screen", () => {
   it("lists contacts with kind, company, roles by short code and the private mark", async () => {
     const screen = await openContacts({
@@ -101,12 +111,12 @@ describe("the contacts screen", () => {
     const screen = await openContacts({
       seed: vault(["Max.md", contactNote(1, AW, { name: "Max Muster" })]),
     });
-    await screen.click(screen.q("contact-add"));
+    await openContactForm(screen);
     await screen.type("field-name", "max muster");
     expect(screen.text("same-name")).toBe(t.form.sameName("Max Muster"));
     await screen.type("field-name", "Erika Beispiel");
     expect(screen.q("same-name")).toBeUndefined();
-    await screen.click(screen.q("role-add"));
+    await clickEnabled(screen, "role-add");
     await screen.choose(screen.q("role-role"), "deputy");
     await screen.type("field-email", "erika@example.org");
     await screen.click(screen.q("contact-save"));
@@ -125,7 +135,7 @@ describe("the contacts screen", () => {
 
   it("refuses a contact without a role, at the field", async () => {
     const screen = await openContacts({ seed: vault() });
-    await screen.click(screen.q("contact-add"));
+    await openContactForm(screen);
     await screen.type("field-name", "Ohne Rolle");
     await screen.click(screen.q("contact-save"));
     expect(screen.text("roles-error")).toBe(t.missing.roles);
@@ -135,9 +145,9 @@ describe("the contacts screen", () => {
 
   it("sets the private mark with an owner role and keeps it (criterion 8)", async () => {
     const screen = await openContacts({ seed: vault() });
-    await screen.click(screen.q("contact-add"));
+    await openContactForm(screen);
     await screen.type("field-name", "Eigentümerin");
-    await screen.click(screen.q("role-add"));
+    await clickEnabled(screen, "role-add");
     await screen.choose(screen.q("role-role"), "owner");
     const mark = screen.q("field-private") as HTMLInputElement;
     expect([mark.checked, mark.getAttribute("aria-disabled")]).toEqual([true, "true"]);
@@ -154,11 +164,11 @@ describe("the contacts screen", () => {
 
   it("creates a new company with the person and links them (criterion 4)", async () => {
     const screen = await openContacts({ seed: vault() });
-    await screen.click(screen.q("contact-add"));
+    await openContactForm(screen);
     await screen.type("field-name", "Erika");
     await screen.choose(screen.q("field-organization_id"), "new");
     await screen.type("field-new-company", "Hausverwaltung Beispiel");
-    await screen.click(screen.q("role-add"));
+    await clickEnabled(screen, "role-add");
     await screen.choose(screen.q("role-role"), "manager");
     await screen.click(screen.q("contact-save"));
     await screen.until(() => expect(screen.names()).toEqual(["Erika", "Hausverwaltung Beispiel"]));
@@ -174,9 +184,9 @@ describe("the contacts screen", () => {
 
   it("offers a community only once in the roles, and nothing to add without communities", async () => {
     const screen = await openContacts({ seed: vault() });
-    await screen.click(screen.q("contact-add"));
-    await screen.click(screen.q("role-add"));
-    await screen.click(screen.q("role-add"));
+    await openContactForm(screen);
+    await clickEnabled(screen, "role-add");
+    await clickEnabled(screen, "role-add");
     const [first, second] = screen.all("role-community") as HTMLSelectElement[];
     expect([first?.value, second?.value]).toEqual([AW, TG]);
     expect([...(second?.options ?? [])].map((option) => option.value)).toEqual([TG]);

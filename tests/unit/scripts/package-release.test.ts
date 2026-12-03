@@ -31,7 +31,8 @@ const dist = (files = Object.keys(CONTENT), overrides: Record<string, string> = 
 };
 
 const NOTICES = "Third-party notices\n";
-const readManifest = (dir: string) => JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+const readManifest = (dir: string): unknown =>
+  JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 
 /** The repository root's `manifest.json`, `versions.json` and notices file. */
 const root = (

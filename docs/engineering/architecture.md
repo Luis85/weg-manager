@@ -449,6 +449,8 @@ WCAG 2.2 AA 2.4.3, 3.3.1 and 4.1.3, as the UX review in Obsidian 1.15.1 (22.11.2
 
 The shell keeps weekly contextual hint dismissals in the same device store. A shared runtime service updates open surfaces when a step is dismissed or Help resets the preference. The hints appear beside intake, follow-up, decisions, sending and handover controls.
 
+PBI-77 adds area hints beside the weekly overview, the source form and the matter history. Each mounted surface registers its available anchors with the shell runtime. The Obsidian view reports activation and window focus, and a restored surface waits for interaction before showing its first hint. The active surface supplies at most one contextual hint. The source form takes precedence over the history while it is open. Step hints pause while an area hint is shown. Help and the palette command reset both device-local preferences for the current vault.
+
 The Help settings section describes the local workflow and links to the Data Issues and Backup sections. The diagnostics preview captures the sanitized report on request. The copy action writes that exact preview to the clipboard.
 
 The notes module contributes the file contract action to Help. It bundles the canonical Markdown contracts and the guide into a ZIP only when requested. It writes the ZIP through `VaultFiles` under the configured workspace folder. The file contracts describe the original note files and remain readable after extraction with a normal editor.
@@ -471,7 +473,7 @@ The overview keeps the First Steps card's visibility per device and vault. Progr
 
 ### CSS ownership
 
-- `dist/styles.css` is scoped under `.weg-manager-root` by `scripts/scope-css.mjs`. It has no Tailwind preflight, no surviving `@layer`, and prefixed `@keyframes` and `@property` names. `check:dist` verifies all of this, and the size budgets (`main.js` 1.5 MB, `styles.css` 250 KB).
+- `dist/styles.css` is scoped under `.weg-manager-root` by `scripts/scope-css.mjs`. It has no Tailwind preflight, no surviving `@layer`, and prefixed `@keyframes` and `@property` names. `check:dist` verifies all of this, and the size budgets (`main.js` 1,650,000 bytes, `styles.css` 250 KiB). See [ADR 0011](../adr/0011-contextual-area-hints-bundle-budget.md).
 - Mounting adds nothing to `document.head`. Nuxt UI's runtime `colors` and `head` plugins are replaced by sha256-pinned no-ops (`scripts/no-head-plugins.mjs`); the colour roles live in `src/styles/bridge.css`.
 - Tailwind scans only `src/presentation` and an explicit list of Nuxt UI component themes, `NUXT_UI_THEMES` and `NUXT_UI_COMPONENTS` in `configs/tailwind-entry.ts`. A newly used Nuxt UI component has to be added there. The file writes the Tailwind entry (`@source`, `@theme`) into `node_modules/.weg-manager/tailwind.css` when the Vite config loads, as Nuxt UI writes `node_modules/.nuxt-ui/ui.css`, and `src/styles/app.css` imports it; so no checked-in stylesheet holds a Tailwind at-rule, which Obsidian's plugin review reports as unknown (`tests/unit/scripts/tailwind-entry.test.ts`).
 - **Base reset** (`src/styles/bridge.css`). Obsidian's element rules reach every element on the page. Inside the root, `ol`/`ul`, headings, `p`, `fieldset` and `legend` start from zero and buttons drop Obsidian's chrome (`button:not(svg)`, which weighs (0,1,2) once scoped: above Obsidian's button rules, below every utility). Do not raise these selectors: a utility has to keep winning.

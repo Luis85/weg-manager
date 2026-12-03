@@ -6,6 +6,8 @@ import {
   hiddenWeekHintsChanges,
   hideAllWeekHints,
   hideWeekHint,
+  visibleAreaHint,
+  visibleAreaHintChanges,
   type WeekHintStep,
 } from "../../../application/shell";
 import { useCommand, useMessages } from "../runtime/use-runtime";
@@ -17,6 +19,7 @@ const props = defineProps<{
 }>();
 const t = useMessages().shell.weekHints;
 const hidden = useStream(hiddenWeekHints, hiddenWeekHintsChanges);
+const areaHint = useStream(visibleAreaHint, visibleAreaHintChanges);
 const dismiss = useCommand(hideWeekHint);
 const dismissAll = useCommand(hideAllWeekHints);
 const label = useId();
@@ -38,7 +41,7 @@ const acknowledge = async (all: boolean) => {
 
 <template>
   <div
-    v-if="!hidden.includes(step)"
+    v-if="areaHint === undefined && !hidden.includes(step)"
     ref="group"
     role="group"
     :aria-labelledby="label"

@@ -107,9 +107,18 @@ describe("resuming work after a handover (PBI-25)", function () {
   it("confirms a distinct handover and scopes the focus and context of the readback", async function () {
     const old = await fileText(PREVIOUS_PATH);
     const matterBefore = await fileText(MATTER_PATH);
+    const awOption = root().$('[data-testid=community-option][data-option-id="' + AW.id + '"]');
+    await expect(awOption).toHaveText(expect.stringContaining(AW.name));
+    await awOption.click();
+    await expect(awOption).toHaveAttribute("aria-checked", "true");
     await openFrameScreen(de.week.route, "week-screen");
-    await part("handover-open").waitForDisplayed();
-    await part("handover-open").click();
+    const open = part("handover-open");
+    // The trigger only exists once the handover index and community choices are ready.
+    await open.waitForDisplayed();
+    await open.scrollIntoView({ block: "center" });
+    await open.waitForStable();
+    await open.waitForClickable();
+    await open.click();
     await part("handover-form").waitForDisplayed();
 
     await part("handover-add-focus").click();
@@ -124,6 +133,9 @@ describe("resuming work after a handover (PBI-25)", function () {
     await expect(part("handover-form")).not.toExist();
 
     const panel = part("last-handover");
+    const overall = part("handover-show-overall");
+    await overall.waitForClickable();
+    await overall.click();
     await expect(panel).toHaveText(expect.stringContaining(LINKED_FOCUS));
     await expect(panel).toHaveText(expect.stringContaining(NEW_FOCUS));
     await expect(panel).toHaveText(expect.stringContaining(CONTEXT));
@@ -139,10 +151,6 @@ describe("resuming work after a handover (PBI-25)", function () {
     expect(await fileText(PREVIOUS_PATH)).toBe(old);
     expect(await fileText(MATTER_PATH)).toBe(matterBefore);
 
-    const awOption = root().$(`[data-testid=community-option][data-option-id="${AW.id}"]`);
-    await expect(awOption).toHaveText(expect.stringContaining(AW.name));
-    await awOption.click();
-    await expect(awOption).toHaveAttribute("aria-checked", "true");
     await openFrameScreen(de.overview.route, "overview-screen");
     await panel.waitForDisplayed();
     await expect(panel).toHaveText(expect.stringContaining(LINKED_FOCUS));

@@ -1,4 +1,5 @@
 import type { LogLevel, SettingsIssue, Weekday } from "../../../domain/shell";
+import type { AreaHintKind } from "../area-hints";
 import type { ReadOnlySettingsError } from "../errors";
 import type { UserMessageAction } from "../user-messages";
 import type { WeekHintStep } from "../week-hints";
@@ -31,6 +32,7 @@ type IssueTexts = {
  * language fails typecheck. Texts with parameters are functions.
  */
 export type ShellCatalog = {
+  readonly areaHints: Readonly<Record<AreaHintKind, Text>>;
   readonly weekHints: {
     readonly dismiss: string;
     readonly dismissAll: string;
@@ -65,7 +67,7 @@ export type ShellCatalog = {
     readonly send: Text;
     readonly gaps: Text & { readonly open: string };
     readonly backup: Text & { readonly restore: string; readonly open: string };
-    readonly hints: Text & { readonly reset: string; readonly restored: string };
+    readonly hints: Text & { readonly restored: string };
     readonly diagnostics: Text & {
       readonly preview: string;
       readonly previewLabel: string;
@@ -77,6 +79,7 @@ export type ShellCatalog = {
   readonly commands: {
     readonly openView: string;
     readonly copyDiagnostics: string;
+    readonly resetHints: string;
   };
   readonly settingsTab: {
     /** The weekly work (PBI-13 criterion 5). */

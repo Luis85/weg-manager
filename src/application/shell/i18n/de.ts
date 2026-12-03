@@ -3,6 +3,21 @@ import { PRODUCT_NAME, type ShellCatalog } from "./catalog";
 /** German, du-form: first the cause, then the action (handoff HO-06). */
 export const shellDe: ShellCatalog = {
   language: "de",
+  areaHints: {
+    week: {
+      title: "Wochenübersicht",
+      detail: "Hier siehst du die Fristen, To-dos und offenen Entscheidungen für die Woche.",
+    },
+    capture: {
+      title: "Text und Originale",
+      detail: "Halte den Inhalt der Quelle fest und füge bei Bedarf die Originaldateien hinzu.",
+    },
+    matter: {
+      title: "Verlauf der Vorgangsakte",
+      detail:
+        "Hier findest du frühere Einträge und kannst einen neuen Schritt zum Vorgang festhalten.",
+    },
+  },
   weekHints: {
     dismiss: "Verstanden",
     dismissAll: "Keine Wochenhinweise",
@@ -106,10 +121,9 @@ export const shellDe: ShellCatalog = {
       open: "Sicherung öffnen",
     },
     hints: {
-      title: "Hinweise zur Wochenarbeit",
-      detail: "Blende ausgeblendete Hinweise auf diesem Gerät wieder ein.",
-      reset: "Hinweise wieder anzeigen",
-      restored: "Hinweise werden wieder angezeigt.",
+      title: "Kontexthinweise",
+      detail: "Setze Bereichs- und Wochenhinweise für diesen Vault auf diesem Gerät zurück.",
+      restored: "Die Hinweise sind zurückgesetzt.",
     },
     diagnostics: {
       title: "Diagnose",
@@ -129,6 +143,7 @@ export const shellDe: ShellCatalog = {
   commands: {
     openView: "Ansicht öffnen",
     copyDiagnostics: "Diagnose kopieren",
+    resetHints: "Hinweise erneut zeigen",
   },
   settingsTab: {
     logLevel: {

@@ -23,7 +23,8 @@ export const config: WebdriverIO.Config = {
   runner: "local",
   framework: "mocha",
   specs: ["./tests/e2e/specs/**/*.e2e.ts"],
-  maxInstances: Number(env["WDIO_MAX_INSTANCES"] ?? 2),
+  // A native focus transfer needs the display to belong to one Obsidian session.
+  maxInstances: Number(env["WDIO_MAX_INSTANCES"] ?? 1),
   capabilities: versions.map(([appVersion, installerVersion]) => ({
     browserName: "obsidian",
     "wdio:obsidianOptions": {

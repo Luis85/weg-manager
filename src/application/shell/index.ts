@@ -1,5 +1,16 @@
 // The public face of the shell's application layer (ADR 0006): other modules, other layers and the
 // composition files import only this.
+export {
+  addAreaHint,
+  dismissAreaHint,
+  removeAreaHint,
+  resetHints,
+  setAreaHintSurfaceActive,
+  visibleAreaHint,
+  visibleAreaHintChanges,
+  type AreaHintKind,
+  type AreaHintTarget,
+} from "./area-hints";
 export type { CommandAction, PluginCommand } from "./commands";
 export { reportDefect, reportUnexpected } from "./defects";
 export { buildDiagnostics } from "./diagnostics";
@@ -45,7 +56,6 @@ export {
   hiddenWeekHintsChanges,
   hideAllWeekHints,
   hideWeekHint,
-  resetWeekHints,
   type WeekHintStep,
 } from "./week-hints";
 export { SettingsService, SettingsServiceLive, type SettingsStatus } from "./settings-service";

@@ -117,6 +117,7 @@ describe("surface texts", () => {
       {
         openView: "Ansicht öffnen",
         copyDiagnostics: "Diagnose kopieren",
+        resetHints: "Hinweise erneut zeigen",
       },
       {
         retry: "Erneut versuchen",
@@ -125,7 +126,11 @@ describe("surface texts", () => {
       },
     ]);
     expect([en.shell.commands, en.shell.actions]).toEqual([
-      { openView: "Open view", copyDiagnostics: "Copy diagnostics" },
+      {
+        openView: "Open view",
+        copyDiagnostics: "Copy diagnostics",
+        resetHints: "Show hints again",
+      },
       {
         retry: "Try again",
         "open-settings": "Open settings",

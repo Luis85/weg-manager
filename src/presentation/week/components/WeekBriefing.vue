@@ -2,9 +2,10 @@
 import UButton from "@nuxt/ui/components/Button.vue";
 import UFormField from "@nuxt/ui/components/FormField.vue";
 import UTextarea from "@nuxt/ui/components/Textarea.vue";
+import { useTemplateRef } from "vue";
 import type { WeekNote } from "../../../application/week";
 import type { Sentence } from "../../../domain/week";
-import { ErrorNotice, useMessages } from "../../shell";
+import { AreaHint, ErrorNotice, useMessages, type AreaHintHandle } from "../../shell";
 import { useBriefingForm } from "../use-week";
 
 /**
@@ -28,12 +29,25 @@ const { form, command, open, start } = useBriefingForm({
   loaded: () => props.savedText ?? "",
   done: () => emit("saved"),
 });
+const heading = useTemplateRef<HTMLElement>("heading");
+const areaHint = useTemplateRef<AreaHintHandle>("areaHint");
+const edit = () => {
+  areaHint.value?.markUsed();
+  start(props.savedText ?? props.computedText);
+};
 </script>
 
 <template>
   <section class="wm:flex wm:flex-col wm:gap-2" :aria-label="t.title" data-testid="week-briefing">
     <div class="wm:flex wm:items-center wm:justify-between wm:gap-2">
-      <h3 class="wm:text-base wm:font-semibold">{{ t.title }}</h3>
+      <h3
+        ref="heading"
+        tabindex="-1"
+        class="wm:text-base wm:font-semibold"
+        data-testid="week-hint-anchor"
+      >
+        {{ t.title }}
+      </h3>
       <UButton
         v-if="!open"
         type="button"
@@ -43,9 +57,10 @@ const { form, command, open, start } = useBriefingForm({
         icon="i-lucide-pencil"
         :label="t.edit"
         data-testid="briefing-edit"
-        @click="start(savedText ?? computedText)"
+        @click="edit"
       />
     </div>
+    <AreaHint ref="areaHint" area="week" :focus-after-dismiss="heading" />
     <div
       v-if="savedText !== undefined"
       class="wm:flex wm:flex-col wm:gap-1"

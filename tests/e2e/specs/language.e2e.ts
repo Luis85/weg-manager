@@ -83,6 +83,7 @@ describe("UI language in Obsidian", function () {
       "WEG Manager: Copy diagnostics",
       "WEG Manager: Open view",
       "WEG Manager: Show first steps again",
+      "WEG Manager: Show hints again",
     ]);
     expect((await settingsTabContent()).names).toEqual([
       "Log level",

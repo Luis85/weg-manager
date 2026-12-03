@@ -12,3 +12,4 @@ export {
   type ViewNavigation,
 } from "./routing";
 export { loadSurface, type SurfaceLoader } from "./surface";
+export type { SurfaceActivity } from "./surface-activity";

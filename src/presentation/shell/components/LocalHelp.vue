@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
 import { shallowRef } from "vue";
-import { SETTINGS, resetWeekHints } from "../../../application/shell";
+import { SETTINGS, resetHints } from "../../../application/shell";
 import { useNavigate, useRouting } from "../navigation";
 import { useCommand, useMessages } from "../runtime/use-runtime";
 import HelpDiagnostics from "./HelpDiagnostics.vue";
 
-const t = useMessages().shell.help;
+const { help: t, commands } = useMessages().shell;
 const navigate = useNavigate();
 const { help } = useRouting();
-const { run: reset, pending } = useCommand(resetWeekHints);
+const { run: reset, pending } = useCommand(() => resetHints);
 const resetDone = shallowRef(false);
 const showHints = async () => {
   if (pending.value) return;
@@ -71,7 +71,7 @@ const showHints = async () => {
         size="sm"
         color="neutral"
         variant="outline"
-        :label="t.hints.reset"
+        :label="commands.resetHints"
         :aria-disabled="pending ? 'true' : undefined"
         data-testid="help-reset-hints"
         @click="showHints"

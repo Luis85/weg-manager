@@ -33,15 +33,28 @@ const contactsIn = async (screen: ContactsScreen) => {
   return notes.filter((note) => note.path.startsWith(FOLDER));
 };
 
-const clickEnabled = async (screen: ContactsScreen, id: "contact-add" | "role-add") => {
-  await screen.until(() => expect(screen.q(id)).toHaveProperty("disabled", false));
-  await screen.click(screen.q(id));
+const clickEnabled = async (screen: ContactsScreen, selector: string) => {
+  const button = () => screen.root.querySelector<HTMLButtonElement>(selector);
+  await screen.until(() => {
+    const control = button();
+    expect(control).toHaveProperty("disabled", false);
+    expect(control?.getAttribute("aria-disabled")).not.toBe("true");
+  });
+  await screen.click(button() ?? undefined);
 };
 
-const openContactForm = async (screen: ContactsScreen) => {
-  await clickEnabled(screen, "contact-add");
+const openContactForm = async (
+  screen: ContactsScreen,
+  section: "contacts-empty" | "contacts" = "contacts-empty",
+) => {
+  // The disabled toolbar action is replaced once loading reveals an empty list.
+  await screen.until(() => expect(screen.q(section)).toBeDefined());
+  const container = section === "contacts-empty" ? "[data-testid=contacts-empty]" : "header";
+  await clickEnabled(screen, container + " [data-testid=contact-add]");
   await screen.until(() => expect(screen.q("field-name")).toBeInstanceOf(HTMLInputElement));
 };
+
+const addRole = (screen: ContactsScreen) => clickEnabled(screen, "[data-testid=role-add]");
 
 describe("the contacts screen", () => {
   it("lists contacts with kind, company, roles by short code and the private mark", async () => {
@@ -111,12 +124,12 @@ describe("the contacts screen", () => {
     const screen = await openContacts({
       seed: vault(["Max.md", contactNote(1, AW, { name: "Max Muster" })]),
     });
-    await openContactForm(screen);
+    await openContactForm(screen, "contacts");
     await screen.type("field-name", "max muster");
     expect(screen.text("same-name")).toBe(t.form.sameName("Max Muster"));
     await screen.type("field-name", "Erika Beispiel");
     expect(screen.q("same-name")).toBeUndefined();
-    await clickEnabled(screen, "role-add");
+    await addRole(screen);
     await screen.choose(screen.q("role-role"), "deputy");
     await screen.type("field-email", "erika@example.org");
     await screen.click(screen.q("contact-save"));
@@ -147,7 +160,7 @@ describe("the contacts screen", () => {
     const screen = await openContacts({ seed: vault() });
     await openContactForm(screen);
     await screen.type("field-name", "Eigentümerin");
-    await clickEnabled(screen, "role-add");
+    await addRole(screen);
     await screen.choose(screen.q("role-role"), "owner");
     const mark = screen.q("field-private") as HTMLInputElement;
     expect([mark.checked, mark.getAttribute("aria-disabled")]).toEqual([true, "true"]);
@@ -168,7 +181,7 @@ describe("the contacts screen", () => {
     await screen.type("field-name", "Erika");
     await screen.choose(screen.q("field-organization_id"), "new");
     await screen.type("field-new-company", "Hausverwaltung Beispiel");
-    await clickEnabled(screen, "role-add");
+    await addRole(screen);
     await screen.choose(screen.q("role-role"), "manager");
     await screen.click(screen.q("contact-save"));
     await screen.until(() => expect(screen.names()).toEqual(["Erika", "Hausverwaltung Beispiel"]));
@@ -185,8 +198,8 @@ describe("the contacts screen", () => {
   it("offers a community only once in the roles, and nothing to add without communities", async () => {
     const screen = await openContacts({ seed: vault() });
     await openContactForm(screen);
-    await clickEnabled(screen, "role-add");
-    await clickEnabled(screen, "role-add");
+    await addRole(screen);
+    await addRole(screen);
     const [first, second] = screen.all("role-community") as HTMLSelectElement[];
     expect([first?.value, second?.value]).toEqual([AW, TG]);
     expect([...(second?.options ?? [])].map((option) => option.value)).toEqual([TG]);

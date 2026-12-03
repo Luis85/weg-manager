@@ -52,7 +52,7 @@ describe("first steps (PBI-76)", () => {
     });
     await screen.until(() => expect(screen.q("first-steps-complete")).toBeDefined());
     await screen.click(screen.q("first-steps-dismiss"));
-    expect(screen.q("first-steps")).toBeUndefined();
+    await screen.until(() => expect(screen.q("first-steps")).toBeUndefined());
     const command = appCommands.find(({ id }) => id === "show-first-steps");
     if (command?.action._tag !== "run") throw new Error("Missing first steps command");
     await screen.runtime.runPromise(command.action.effect);

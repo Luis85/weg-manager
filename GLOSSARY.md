@@ -416,6 +416,9 @@ A community account movement. A manual payment records the reported status, evid
 **Documented balance** (German: Dokumentierter Rechnungsrest):
 The stated payable amount less payments explicitly confirmed as additional and reported paid. An unresolved assignment leaves the balance unknown.
 
+**Calendar snapshot** (German: Kalendermomentaufnahme):
+A local ICS export of one deliberately selected date from a matter or to-do. Its event identifier is stable for that record and date kind.
+
 ## Not yet named
 
 The domain model follows the WCS data dictionary (K-20); its German terms and fields are in `docs/entities/00 - Fachliches Domänenmodell.md`. Verlaufseintrag, Eskalation, Entscheidungskarte, Übergabe, Prüfvermerk, Person und Rolle, Thema, Termin and the other entities in `docs/entities/` get their English term here when their slice is planned. The keys in the entity notes are proposals until then. Host and vault events keep the name event; they are not the domain's Verlaufseintrag.

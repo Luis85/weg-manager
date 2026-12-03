@@ -111,7 +111,8 @@
           "domain/outbox",
           "domain/overview",
           "domain/feedback",
-          "domain/finance"
+          "domain/finance",
+          "domain/calendar"
         ]
       },
       {
@@ -128,6 +129,7 @@
           "application/overview",
           "application/feedback",
           "application/finance",
+          "application/calendar",
           "application-module",
           "application-composition"
         ]
@@ -179,6 +181,7 @@
           "presentation/overview",
           "presentation/feedback",
           "presentation/finance",
+          "presentation/calendar",
           "application",
           "application-composition",
           "application-describe-error",

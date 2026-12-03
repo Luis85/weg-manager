@@ -52,6 +52,7 @@ Gehört fachlich zum betroffenen Vorgang oder To-do. Ein Vorgang kann unterschie
 - Die Eskalationsprüfung zeigt den geltenden Vorgangstermin und den im zugeordneten Versand kommunizierten Antworttermin mit ihrer jeweiligen Herkunft. Der kommunizierte Termin steht in [[DV-13 - Eskalationszuordnung v1]].
 - Unbekannte Termine bleiben unbekannt; sie sind weder null noch erledigt ([[DF-04 - Fehlender Termin]]).
 - Ein Datum ohne Uhrzeit gilt intern bis Tagesende Europe/Berlin. Überfällig ist ein Vorgang ab dem Folgetag.
+- PBI-40 exportiert einen bewusst gewählten Tag als Ganztagstermin. Am Vorgang stehen Fälligkeit und Wiedervorlage zur Auswahl, am To-do dessen Fälligkeit. Die Datei enthält eine neutrale Kennung und gegebenenfalls den vom Beirat ausdrücklich ergänzten Titel. [[DV-23 - Kalendermomentaufnahme v1]]
 - Ein neuer akzeptierter Termin ersetzt `due_on`, erhält den bisherigen Verlauf und erledigt den Vorgang nicht ([[DF-06 - Reaktion und Pause]]).
 - PBI-23 hält die ausdrückliche Annahme mit Herkunft, vorherigem und neuem Termin im Verlauf fest. `reply_date_accepted_on` grenzt die nächste Eskalationsprüfung von früheren Versandfristen ab. Der bestätigte Termin gilt bis zum Tagesende.
 - Keine automatische rechtliche Fristprüfung. Eskalationsfristen sind Arbeitsdefaults ([[DF-05 - Eskalationsleiter und Fristen]]).

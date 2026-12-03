@@ -55,4 +55,11 @@ describe("appRoutes", () => {
       ).toBe(appRoutes.start);
     },
   );
+
+  it.each(["matter", "todo"])("restores a calendar export for a %s", (type) => {
+    const uuid = "00000000-0000-4000-8000-000000000001";
+    const route = { name: "calendar-export", recordId: `${type}-${uuid}` };
+    expect(appRoutes.decode(route)).toEqual(route);
+    expect(appRoutes.decode({ ...route, recordId: `contact-${uuid}` })).toBe(appRoutes.start);
+  });
 });

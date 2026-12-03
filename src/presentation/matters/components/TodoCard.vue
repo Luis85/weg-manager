@@ -6,6 +6,7 @@ import { BOARD_ACTOR } from "../../../domain/matters";
 import { OpenNoteButton } from "../../notes";
 import { useCommand, useMessages } from "../../shell";
 import type { TodoDecisionOrigin } from "../decision-todos";
+import CalendarExportAction from "./CalendarExportAction.vue";
 
 /**
  * One to-do in the list (PBI-10): its title, state, matter, next date, who and the reason; done in
@@ -31,6 +32,9 @@ const actionable = computed(
 );
 const canComplete = computed(
   () => open.value && actionable.value && props.todo.editable && props.todo.issues.length === 0,
+);
+const calendarId = computed(() =>
+  props.todo.editable && actionable.value && values.value.due_on ? props.todo.id : undefined,
 );
 /** `format` of `value`, or nothing while it is unset. */
 const optional = <V,>(value: V | undefined, format: (value: V) => string) =>
@@ -82,6 +86,7 @@ const issues = computed(() => props.todo.issues.map((issue) => describeTodoIssue
       </div>
       <p v-for="issue in issues" :key="issue" class="wm:text-sm wm:text-warning">{{ issue }}</p>
     </div>
+    <CalendarExportAction v-if="calendarId" :record-id="calendarId" test-id="todo-calendar-open" />
     <UButton
       v-if="canComplete"
       type="button"

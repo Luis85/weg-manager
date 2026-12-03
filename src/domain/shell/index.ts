@@ -5,7 +5,7 @@ export {
   untilNextLocalMidnight,
   type CalendarDay,
   type TimeZone,
-} from "./calendar";
+} from "./local-calendar";
 export {
   DEFAULT_SETTINGS,
   LOG_LEVELS,

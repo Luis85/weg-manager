@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { appCommands } from "../../../../src/application/commands";
+import { contactList } from "../../../../src/application/contacts";
 import { de } from "../../../../src/application/messages";
-import { closeAll, openRoute } from "../../../support/communities/screen";
+import { closeAll, openRoute, settle } from "../../../support/communities/screen";
 import {
   AW,
   FOLDER,
@@ -65,7 +66,11 @@ describe("first steps (PBI-76)", () => {
       device: { "first-steps-hidden": true },
     });
     const label = de.overview.firstSteps.createMatter;
-    await screen.until(() => expect(screen.button(label)).toBeDefined());
+    await screen.until(async () => {
+      expect((await screen.runtime.runPromise(contactList)).ready).toBe(true);
+      expect(screen.button(label)).toBeDefined();
+    });
+    await settle();
     await screen.click(screen.button(label));
     await screen.until(() => expect(screen.q("matter-form")).toBeDefined());
   });

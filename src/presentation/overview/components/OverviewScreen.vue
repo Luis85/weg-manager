@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
-import { useTemplateRef } from "vue";
+import { useTemplateRef, watch } from "vue";
 import { PERIOD_ANALYSIS } from "../../../application/overview";
 import { WEEK } from "../../../application/week";
 import { ErrorNotice, useHistory, useNavigate } from "../../shell";
@@ -32,6 +32,13 @@ const {
   communities,
   matters,
 } = useOverview();
+watch(
+  scope,
+  () => {
+    returningTo = undefined;
+  },
+  { flush: "sync" },
+);
 const { progress, hidden, hide, openMatter, openManager } = useFirstSteps(
   () => communities.value,
   () => matters.value,

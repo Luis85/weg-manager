@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import { de } from "../../../../src/application/messages";
 import { HISTORY_HEADING } from "../../../../src/domain/matters";
 import { openRoute } from "../../../support/communities/screen";
@@ -154,6 +155,26 @@ it("opens the selected matter's sources from the overview and restores its actio
   await screen.click(garage);
   await screen.until(() => {
     expect(screen.text("overview-scope")).toBe("Tiefgarage");
+    expect(row(screen, 7)).toBeDefined();
+    expect(document.activeElement).toBe(garage);
+  });
+});
+
+it("keeps focus on a community selected while the overview reloads after Back", async () => {
+  const screen = await enterOverview();
+  await screen.click(
+    row(screen, 5)?.querySelector('[data-testid="overview-open-matter"]') ?? undefined,
+  );
+  await screen.until(() => expect(screen.q("matter-name")).toBeDefined());
+
+  screen.button(de.shell.frame.back)?.click();
+  await nextTick();
+  expect(screen.q("overview-screen")).toBeDefined();
+  expect(screen.q("overview-next-week")).toBeUndefined();
+  const garage = screen.all("community-option").find((button) => button.dataset["optionId"] === TG);
+  garage?.focus();
+  await screen.click(garage);
+  await screen.until(() => {
     expect(row(screen, 7)).toBeDefined();
     expect(document.activeElement).toBe(garage);
   });

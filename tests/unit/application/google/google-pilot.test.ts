@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { Effect, Layer, Result } from "effect";
+import { Clock, Effect, Layer, Result } from "effect";
+import { TestClock } from "effect/testing";
 import { appServicesLayer } from "../../../../src/application/app-services-layer";
 import {
   connectGoogle,
@@ -65,8 +66,10 @@ const local = ({ changeDuringReservation = false, hideJournal = false } = {}) =>
   notes.seed(FOLDER + "/Vorgang.md", matterNote(5));
   let sent = 0;
   let uploaded = 0;
+  const revoked: string[] = [];
   let account = "pilot@example.test";
   let unknown = true;
+  let expiresAt = Number.MAX_SAFE_INTEGER;
   const requests: string[] = [];
   const driveRequests: string[] = [];
   const googleHost = Layer.succeed(GoogleHost, {
@@ -77,9 +80,12 @@ const local = ({ changeDuringReservation = false, hideJournal = false } = {}) =>
         email: account,
         services,
         accessToken: "fake bearer never persisted",
-        expiresAt: Number.MAX_SAFE_INTEGER,
+        expiresAt,
       }),
-    revoke: () => Effect.void,
+    revoke: (token) =>
+      Effect.sync(() => {
+        revoked.push(token);
+      }),
     send: (_token, input) =>
       Effect.sync(() => {
         sent += 1;
@@ -161,10 +167,14 @@ const local = ({ changeDuringReservation = false, hideJournal = false } = {}) =>
     sent: () => sent,
     requests,
     uploaded: () => uploaded,
+    revoked,
     driveRequests,
     clipboard,
     setAccount: (email: string) => {
       account = email;
+    },
+    expireOn: (instant: number) => {
+      expiresAt = instant;
     },
     succeed: () => {
       unknown = false;
@@ -369,6 +379,39 @@ describe("Google desktop pilot", () => {
       yield* connectGoogle(["gmail"]);
       assert.isTrue(Result.isFailure(yield* Effect.result(executeGoogle(preview))));
       assert.equal(state.sent(), 0);
+    }).pipe(Effect.provide(state.layer));
+  });
+
+  it.effect("removes an expired account from the active session before a reviewed write", () => {
+    const state = local();
+    return Effect.gen(function* () {
+      const source = yield* preparedOwner;
+      state.expireOn((yield* Clock.currentTimeMillis) + 60_000);
+      yield* connectGoogle(["gmail"]);
+      const preview = yield* previewGmail(source, mail);
+      yield* TestClock.adjust(61_000);
+      assert.deepInclude(yield* Effect.flip(executeGoogle(preview)), { reason: "permissions" });
+      assert.isUndefined((yield* googleConnection).account);
+      assert.equal(state.sent(), 0);
+    }).pipe(Effect.provide(state.layer));
+  });
+
+  it.effect("keeps an unclear Gmail attempt tied to the account that sent it", () => {
+    const state = local();
+    return Effect.gen(function* () {
+      const source = yield* preparedOwner;
+      yield* connectGoogle(["gmail"]);
+      const attempt = yield* executeGoogle(yield* previewGmail(source, mail));
+      state.setAccount("another@example.test");
+      yield* connectGoogle(["gmail"]);
+      assert.lengthOf(state.revoked, 1);
+      assert.deepInclude(yield* Effect.flip(resolveGoogleAttempt(attempt, "sent")), {
+        reason: "review",
+      });
+      state.setAccount("pilot@example.test");
+      yield* connectGoogle(["gmail"]);
+      assert.equal((yield* resolveGoogleAttempt(attempt, "sent")).status, "manually-sent");
+      assert.equal(state.sent(), 1);
     }).pipe(Effect.provide(state.layer));
   });
 });

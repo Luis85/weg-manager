@@ -79,6 +79,9 @@ describe("desktop Google authorization", () => {
         const duplicate = callback(url);
         duplicate.searchParams.append("state", "unrelated-browser-session");
         expect((await globalThis.fetch(duplicate)).status).toBe(400);
+        const contradictory = callback(url);
+        contradictory.searchParams.set("error", "access_denied");
+        expect((await globalThis.fetch(contradictory)).status).toBe(400);
         const unrelated = callback(url);
         unrelated.pathname = "/not-the-callback";
         expect((await globalThis.fetch(unrelated)).status).toBe(400);
@@ -136,11 +139,20 @@ describe("desktop Google authorization", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects an unverified identity", async () => {
+  it.each([
+    [
+      "unverified email",
+      { sub: "stable-provider-subject", email: "pilot@example.test", email_verified: false },
+    ],
+    ["missing subject", { email: "pilot@example.test", email_verified: true }],
+    ["missing email", { sub: "stable-provider-subject", email_verified: true }],
+    [
+      "invalid email",
+      { sub: "stable-provider-subject", email: "not-an-address", email_verified: true },
+    ],
+  ])("rejects an incomplete Google identity (%s)", async (_, identity) => {
     const request = fakeGoogle(`openid email ${GMAIL}`, {
-      sub: "stable-provider-subject",
-      email: "pilot@example.test",
-      email_verified: false,
+      ...identity,
     });
     await expect(authorizeGoogle({ ...defaults(), request })).rejects.toMatchObject({
       code: "identity",
@@ -158,6 +170,10 @@ describe("desktop Google authorization", () => {
     [
       "invalid expiry",
       () => Response.json({ access_token: ACCESS_TOKEN, token_type: "Bearer", expires_in: -1 }),
+    ],
+    [
+      "nonnumeric expiry",
+      () => Response.json({ access_token: ACCESS_TOKEN, token_type: "Bearer", expires_in: "3600" }),
     ],
     [
       "missing scope",

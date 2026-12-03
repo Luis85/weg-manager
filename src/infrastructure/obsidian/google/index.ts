@@ -16,6 +16,12 @@ const fail = (failure: unknown) =>
     reason: failure instanceof GoogleAuthorizationFailure ? failure.code : "unavailable",
   });
 
+const pilotCredentials = ({ secretStorage }: Plugin["app"]) => {
+  const clientId = secretStorage?.getSecret("weg-manager-google-client-id")?.trim();
+  const clientSecret = secretStorage?.getSecret("weg-manager-google-client-secret")?.trim();
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+};
+
 /** A total transfer timeout bounds even multi-file and multi-recipient operations. */
 const transportRequest = (signal: AbortSignal): typeof fetch => {
   const deadline = AbortSignal.timeout(60_000);
@@ -29,26 +35,18 @@ const transportRequest = (signal: AbortSignal): typeof fetch => {
 export const googleHostLayer = (plugin: Plugin) =>
   Layer.succeed(GoogleHost, {
     available: Effect.sync(
-      () =>
-        Platform.isDesktopApp &&
-        Boolean(
-          plugin.app.secretStorage?.getSecret("weg-manager-google-client-id") &&
-          plugin.app.secretStorage.getSecret("weg-manager-google-client-secret"),
-        ),
+      () => Platform.isDesktopApp && pilotCredentials(plugin.app) !== undefined,
     ),
     authorize: (services) =>
       Effect.tryPromise({
         try: async (signal) => {
           if (!Platform.isDesktopApp) throw new GoogleAuthorizationFailure("unavailable");
-          const { secretStorage } = plugin.app;
-          const clientId = secretStorage?.getSecret("weg-manager-google-client-id")?.trim();
-          const clientSecret = secretStorage?.getSecret("weg-manager-google-client-secret")?.trim();
+          const credentials = pilotCredentials(plugin.app);
+          if (credentials === undefined) throw new GoogleAuthorizationFailure("configuration");
           const load = (window as DesktopHost).require;
-          if (!clientId || !clientSecret) throw new GoogleAuthorizationFailure("configuration");
           if (load === undefined) throw new GoogleAuthorizationFailure("unavailable");
           return authorizeGoogle({
-            clientId,
-            clientSecret,
+            ...credentials,
             services,
             signal,
             openBrowser: (url) => load("electron").shell.openExternal(url),

@@ -76,6 +76,43 @@ describe("Google desktop HTTPS transport", () => {
     });
   });
 
+  it("preserves the approved Gmail JSON and exact UTF-8 byte length for a system HTTPS request", async () => {
+    const { request, end } = desktopHttps(200, '{"id":"synthetic-remote-id"}');
+    const url = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
+    const body = '{"raw":"Überprüfung"}';
+    const response = await desktopGoogleRequest(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer synthetic-access-token",
+      },
+      body,
+    });
+    expect(await response.json()).toEqual({ id: "synthetic-remote-id" });
+    expect(request.mock.calls[0]?.[1].headers).toMatchObject({
+      "content-length": String(new TextEncoder().encode(body).byteLength),
+      authorization: "Bearer synthetic-access-token",
+      "content-type": "application/json",
+    });
+    expect(new TextDecoder().decode(end.mock.calls[0]?.[0])).toBe(body);
+  });
+
+  it("represents an empty successful revocation response without synthesizing provider data", async () => {
+    desktopHttps(204);
+    const response = await desktopGoogleRequest("https://oauth2.googleapis.com/revoke", {
+      method: "POST",
+    });
+    expect(response.ok).toBe(true);
+    expect(await response.text()).toBe("");
+  });
+
+  it("fails safely before requesting an OAuth endpoint without the desktop HTTPS host", async () => {
+    vi.stubGlobal("window", {});
+    await expect(desktopGoogleRequest(TOKEN_URL, { method: "POST" })).rejects.toThrow(
+      "unavailable",
+    );
+  });
+
   it("allows creating an app-owned Drive folder and rejects browsing the personal root", async () => {
     const { request } = desktopHttps(200, '{"ownedByMe":true}');
     const url = "https://www.googleapis.com/drive/v3/files?fields=id,mimeType,ownedByMe,driveId";
@@ -108,6 +145,7 @@ describe("Google desktop HTTPS transport", () => {
     "http://oauth2.googleapis.com/token",
     "https://oauth2.googleapis.com:444/token",
     "https://local:password@oauth2.googleapis.com/token",
+    "https://oauth2.googleapis.com/token#credential-fragment",
     "https://oauth2.googleapis.com/wrong-path",
     "https://oauth2.googleapis.com/token?access_token=synthetic-private-diagnostic",
     "https://www.googleapis.com/drive/v3/files/my-file/permissions?fields=id&fields=emailAddress",

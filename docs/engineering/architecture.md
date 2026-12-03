@@ -475,7 +475,7 @@ The overview keeps the First Steps card's visibility per device and vault. Progr
 
 ### CSS ownership
 
-- `dist/styles.css` is scoped under `.weg-manager-root` by `scripts/scope-css.mjs`. It has no Tailwind preflight, no surviving `@layer`, and prefixed `@keyframes` and `@property` names. `check:dist` verifies all of this, and the size budgets (`main.js` 1,650,000 bytes, `styles.css` 250 KiB). See [ADR 0011](../adr/0011-contextual-area-hints-bundle-budget.md).
+- `dist/styles.css` is scoped under `.weg-manager-root` by `scripts/scope-css.mjs`. It has no Tailwind preflight, no surviving `@layer`, and prefixed `@keyframes` and `@property` names. `check:dist` verifies all of this, and the size budgets (`main.js` 1,650,000 bytes, `styles.css` 250 KiB). See [ADR 0010](../adr/0010-offline-chat-pilot.md) and [ADR 0011](../adr/0011-contextual-area-hints-bundle-budget.md).
 - Mounting adds nothing to `document.head`. Nuxt UI's runtime `colors` and `head` plugins are replaced by sha256-pinned no-ops (`scripts/no-head-plugins.mjs`); the colour roles live in `src/styles/bridge.css`.
 - Tailwind scans only `src/presentation` and an explicit list of Nuxt UI component themes, `NUXT_UI_THEMES` and `NUXT_UI_COMPONENTS` in `configs/tailwind-entry.ts`. A newly used Nuxt UI component has to be added there. The file writes the Tailwind entry (`@source`, `@theme`) into `node_modules/.weg-manager/tailwind.css` when the Vite config loads, as Nuxt UI writes `node_modules/.nuxt-ui/ui.css`, and `src/styles/app.css` imports it; so no checked-in stylesheet holds a Tailwind at-rule, which Obsidian's plugin review reports as unknown (`tests/unit/scripts/tailwind-entry.test.ts`).
 - **Base reset** (`src/styles/bridge.css`). Obsidian's element rules reach every element on the page. Inside the root, `ol`/`ul`, headings, `p`, `fieldset` and `legend` start from zero and buttons drop Obsidian's chrome (`button:not(svg)`, which weighs (0,1,2) once scoped: above Obsidian's button rules, below every utility). Do not raise these selectors: a utility has to keep winning.
@@ -617,6 +617,14 @@ Overview anchors its activity to the local day of the latest matching confirmati
 ### Period analysis
 
 PBI-36 adds the lazy `period-analysis` route from Overview. It reads the live history and scoped evidence of one community for an inclusive range of occurrence dates. The projection distinguishes acknowledgement, substantive reply, fulfilment and offer-to-resolution lead time. An unambiguous documented pair yields calendar days automatically. The board explicitly chooses an ambiguous pair or identifies documented offer and resolution milestones. The query checks both displayed events against the live dates, wording and sources. Completed pairs belong to the period of the end event. Open intervals are reported separately at the cutoff. The view derives its rows from [DV-03](../contracts/DV-03%20-%20Vorgang%20v1.md) and keeps choices in the current view.
+
+## Offline chat pilot
+
+The `chat` module opens a native chat screen from Help. It previews a prompt, the conversation history being carried forward and exact excerpts from selected notes of one community. The application rebuilds the preview from live notes before dispatch. One active turn per vault streams text through a runtime port. Stopping a turn preserves its partial text. The installable host reports the runtime as unavailable. Tests supply a synthetic stream through the same port.
+
+The chat's explicit desktop runtime check uses a separate read-only port. The Obsidian adapter finds a native executable on the process PATH outside the vault and invokes only `--version` and `auth status` in a temporary directory, with bounded output and execution time. The application returns the detected version and a categorical login status. A subscription login is diagnostic evidence. Billing eligibility and runtime dispatch are separate.
+
+An explicit save writes a Markdown snapshot through `NoteStore` under `<rootFolder>/KI-Gespräche/` ([DV-25](../contracts/DV-25%20-%20KI-Gespr%C3%A4ch%20v1.md)). Native inference, billing verification and the public integration path remain a separate proof. The chat proposes wording while factual edits use the existing record views.
 
 ## Product feedback
 

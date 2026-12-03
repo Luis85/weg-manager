@@ -60,7 +60,29 @@ Der erste technische Untersuchungsweg ist Desktop. Eine lokale Claude-Code-Proze
 5. Limit, Netzabbruch, Stop und Fortsetzung einschließlich bereits erfolgter Teiländerung prüfen.
 6. Aufbewahrten Gesprächsstand ohne Plugin/Obsidian lesen und Dateireferenzen nachvollziehen.
 
-Diese Schritte sind noch **nicht ausgeführt**. Anbieterbedingungen, Pläne und Runtimeverhalten werden vor der Umsetzung erneut geprüft. Keine technische oder wirtschaftliche Garantie wird aus der Dokumentensichtung abgeleitet.
+Der Vorabcheck zur Runtime und zum Anmeldestatus ist nachfolgend dokumentiert. Die Prüfung eines tatsächlichen Chatlaufs, seiner Kosten und seiner Einbettung bleibt offen.
+
+## Desktop-Vorabcheck am 03.12.2026
+
+Auf Windows war die vorhandene native CLI 2.1.332 über `PATH` erreichbar. Der Vorabcheck verwendete `claude --version`, `claude --help` und `claude auth status`. Die beobachteten Statuswerte wurden auf Anmeldeart, Provider und Exitcode begrenzt. Der Check hat keine Modellanfrage ausgeführt.
+
+| Versuch | Beobachtung |
+| --- | --- |
+| Bestehende Anmeldung, Arbeitsverzeichnis außerhalb des Vaults | Exitcode 0, `loggedIn: true`, `authMethod: claude.ai`, `apiProvider: firstParty`. Die Ausgabe nannte eine bekannte Aboart. Die geprüften Umgebungsvariablen für alternative Anmeldewege und Provider waren leer. |
+| Leeres temporäres Konfigurationsverzeichnis, alternative Anmeldevariablen im Kindprozess entfernt | Exitcode 1, `loggedIn: false`, `authMethod: none`. |
+| Gleichartig isolierter Kindprozess mit einem synthetischen Wert in `ANTHROPIC_API_KEY` | Exitcode 0, `loggedIn: true`, `authMethod: api_key`. Der Status zeigt den gewählten Anmeldeweg. Die Gültigkeit des Werts wurde nicht durch einen Modellaufruf geprüft. |
+
+`--help` weist die für die Untersuchung relevanten Schalter für Streaming, Werkzeugauswahl, Konfigurationsquellen, MCP und Sitzungsspeicherung aus. Das Verhalten im zusammengesetzten Chat-Aufruf ist noch zu prüfen. Siehe [CLI-Referenz](https://code.claude.com/docs/en/cli-reference) und [programmgesteuerter Betrieb](https://code.claude.com/docs/en/headless).
+
+### Abrechnung und erster Testlauf
+
+Der beobachtete JSON-Status meldet die Anmeldeart und den Provider. Er trägt kein Feld über aktivierte kostenpflichtige Zusatznutzung. Anthropic beschreibt, dass bei erreichten Abolimits aktivierte Usage Credits weitere Aufrufe kostenpflichtig machen können. Für den ersten Live-Nachweis über das Abo eignet sich daher ein Testkonto mit deaktivierten Usage Credits. Der Nutzungsnachweis erfolgt anschließend über die offizielle Nutzungsanzeige. [Dokumentation zu Usage Credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)
+
+Der empfohlene erste Testlauf verwendet einen synthetischen Textauszug aus einem leeren Arbeitsverzeichnis außerhalb von Vault und Repository. Er prüft Streaming, Abbruch, keine sichtbaren externen Werkzeuge und keine Sitzungspersistenz der Runtime. Mit `--bare` steht die Subscription-Anmeldung laut Anbieter für diesen Aufruf nicht zur Verfügung. Beim regulären Print-Modus bleiben wirksame Konfigurationsquellen, Hooks und verwaltete Werkzeuge Teil der Abnahme. Für den Produktbetrieb ist zusätzlich zu klären, wie die unveränderte CLI mit eigener Nutzeranmeldung im Plugin eingesetzt werden darf. [Programmgesteuerter Betrieb](https://code.claude.com/docs/en/headless) · [Integrationsbedingungen](https://code.claude.com/docs/en/legal-and-compliance)
+
+Der Offline-Schnitt trennt die Vorschau und den Gesprächsstand von der Laufzeit. Die erneute Prüfung der Quellen verwendet dieselbe Sperre wie die lokale Einstufung. Vor einer Live-Anbindung muss der Adapter den überprüften Kontext bis zum Start der Übertragung binden und den Abbruch bei bereits angelaufener Übertragung nachvollziehbar darstellen.
+
+Die Vorabprüfung ist im Desktop-Chat über **Laufzeitstatus prüfen** erreichbar. Der Adapter nutzt eine native Installation aus dem Suchpfad des Obsidian-Prozesses. Er startet ausschließlich `--version` und `auth status` in einem temporären Arbeitsordner außerhalb des Vaults. Er übernimmt nur die erkannte Version und einen Anmeldestatus, keine rohe Kommandoausgabe. Eine abweichende Anmeldekonfiguration, ein abgelaufener Login oder ein unbekanntes Antwortformat bleiben im Chat sichtbar. Die im Anbieterprofil gewählten Usage Credits und die Abrechnung eines echten Modellaufrufs bleiben gesondert zu prüfen. [CLI-Referenz](https://code.claude.com/docs/en/cli-reference) · [Anmeldepriorität](https://code.claude.com/docs/en/authentication#authentication-precedence)
 
 ## Bezüge
 

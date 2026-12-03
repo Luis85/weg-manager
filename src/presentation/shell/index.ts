@@ -2,6 +2,7 @@
 // that runs at plugin load imports `host.ts` instead.
 export { default as AreaHint } from "./components/AreaHint.vue";
 export { default as ErrorNotice } from "./components/ErrorNotice.vue";
+export { default as HelpRouteLink } from "./components/HelpRouteLink.vue";
 export { default as NotFoundState } from "./components/NotFoundState.vue";
 export { default as SettingsScreen } from "./components/SettingsScreen.vue";
 export { default as WeekHint } from "./components/WeekHint.vue";

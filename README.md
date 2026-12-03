@@ -18,6 +18,8 @@ Für ein Update die drei Dateien ersetzen und das Plugin neu laden. Später ist 
 
 ## Benutzung
 
+Im Offline-Pilot unter **Hilfe → KI-Chat** lässt sich der Laufzeitstatus auf Wunsch prüfen. Der Check startet die lokal installierte Claude-Code-CLI für Version und Anmeldestatus aus einem temporären Verzeichnis außerhalb des Vaults. Die Felder zeigen die Anmeldeart. Modellanfragen sind im Offline-Pilot inaktiv.
+
 - **Ansicht öffnen:** über das Symbol *WEG Manager* in der linken Seitenleiste oder den Befehl **WEG Manager: Ansicht öffnen** in der Befehlspalette.
 - **Gemeinschaften:** die Ansicht öffnet mit deinen Gemeinschaften; du legst sie an, bearbeitest sie und löschst sie (Löschen fragt nach und legt die Notiz in den Papierkorb, den du in Obsidian eingestellt hast). Jede ist eine Notiz unter `WEG Manager/Gemeinschaften/` mit Name, Kürzel, Farbe, Art und Einheitenbezeichnung; der Dateivertrag steht in [`docs/contracts/DV-01 - Gemeinschaft v1.md`](docs/contracts/DV-01%20-%20Gemeinschaft%20v1.md), nach ihm lassen sich die Notizen auch ohne das Plugin anlegen und ändern. Das Plugin zeigt Notizen mit Problemen an, statt sie still zu reparieren, und überschreibt keine Änderung, die du außerhalb des Formulars gemacht hast, ohne dass du wählst. Im Rahmen der Ansicht wählst du die Gemeinschaft, in der du arbeitest; die Wahl gilt für alle offenen Ansichten und bleibt auf diesem Gerät gespeichert.
 - **Einstellungen:** unter *Einstellungen → WEG Manager* (Abschnitt Community-Plugins) lässt sich die Protokollstufe für die Entwicklerkonsole einstellen.

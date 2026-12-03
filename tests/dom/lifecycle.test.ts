@@ -36,10 +36,11 @@ afterEach(() => {
 describe("plugin lifecycle", () => {
   it("registers the commands, one view, one settings tab and one ribbon icon", async () => {
     const { registry, plugin } = await loaded();
-    expect(counts(registry)).toEqual({ commands: 3, views: 1, settingTabs: 1, ribbonIcons: 1 });
+    expect(counts(registry)).toEqual({ commands: 4, views: 1, settingTabs: 1, ribbonIcons: 1 });
     expect([...registry.commands.keys()].toSorted()).toEqual([
       "copy-diagnostics",
       "open-view",
+      "reset-hints",
       "show-first-steps",
     ]);
     expect([...registry.views.keys()]).toEqual([SHELL_VIEW_TYPE]);
@@ -125,7 +126,7 @@ describe("plugin lifecycle", () => {
 
   it("loads read-only with one notice when data.json is unreadable", async () => {
     const { registry, plugin } = await loaded({ failLoadData: true });
-    expect(registry.commands.size).toBe(3);
+    expect(registry.commands.size).toBe(4);
     expect(noticeTexts()).toEqual([expect.stringContaining("schreibgeschützt")]);
     plugin.unload();
   });
@@ -158,6 +159,7 @@ describe("plugin lifecycle", () => {
     expect(remove.mock.calls.map(([id]) => id).toSorted()).toEqual([
       "copy-diagnostics",
       "open-view",
+      "reset-hints",
       "show-first-steps",
     ]);
     expect(counts(registry)).toEqual(EMPTY);
@@ -202,7 +204,7 @@ describe("bootstrap handle", () => {
     const first = await bootstrap(plugin);
     const second = await bootstrap(plugin);
     await first.dispose();
-    expect(registry.commands.size).toBe(3);
+    expect(registry.commands.size).toBe(4);
     expect(registry.ribbonIcons).toHaveLength(1);
     await second.dispose();
   });

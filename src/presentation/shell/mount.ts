@@ -7,8 +7,10 @@ import { keepIconsOffline } from "./icons-offline";
 import { provideRouting } from "./navigation";
 import { releaseAll } from "./release";
 import type { SurfaceDefinition, ViewNavigation } from "./routing";
+import { provideAreaHintActivity } from "./runtime/area-hint-activity";
 import { provideRuntime, reportVueError } from "./runtime/use-runtime";
 import { PORTAL_CLASS, SCOPE_CLASS } from "./scope";
+import type { SurfaceActivity } from "./surface-activity";
 import { bindHostTheme } from "./theme";
 
 /** Vue's `useId` prefix per app, so two surfaces in one document never share ids. */
@@ -19,6 +21,8 @@ export type MountOptions<R extends RouteLike> = {
   readonly surface: SurfaceDefinition<R>;
   /** The view's route: the surface shows it and navigates through it. */
   readonly navigation: ViewNavigation<R>;
+  /** The installed host follows the workspace and window. Standalone surfaces are active. */
+  readonly activity?: SurfaceActivity;
   /** Replaces the frame (tests mount single components). */
   readonly content?: Component;
   /**
@@ -62,6 +66,7 @@ export const mountSurface = <R extends RouteLike>(
     void reportVueError(runtime, error);
   };
   provideRuntime(app, runtime);
+  releases.push(provideAreaHintActivity(app, runtime, options.activity));
   releases.push(provideRouting(app, options.surface, options.navigation));
   keepIconsOffline();
   app.use(ui);

@@ -1,4 +1,6 @@
+import { Layer } from "effect";
 import { defineModule } from "../module";
+import { areaHintsLayer } from "./area-hints";
 import { shellCommands } from "./commands";
 import { shellDe } from "./i18n/de";
 import { shellEn } from "./i18n/en";
@@ -26,5 +28,5 @@ export const shellModule = defineModule({
   },
   commands: shellCommands,
   sections: [{ id: HELP_SECTION, order: 1000 }],
-  services: weekHintsLayer,
+  services: Layer.mergeAll(weekHintsLayer, areaHintsLayer),
 });

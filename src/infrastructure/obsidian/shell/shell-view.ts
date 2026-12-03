@@ -5,9 +5,11 @@ import {
   loadSurface as importSurface,
   memoryNavigation,
   type MemoryNavigation,
+  type SurfaceActivity,
   type SurfaceDefinition,
   type SurfaceLoader,
 } from "../../../presentation/shell/host";
+import { listenViewActivity } from "./view-activity";
 
 export const SHELL_VIEW_TYPE = "weg-manager-view";
 
@@ -92,10 +94,13 @@ export class ShellView<R extends RouteLike> extends ItemView {
     release = mountSurface(this.contentEl, this.runtime, {
       surface: this.definition,
       navigation: this.routes,
+      activity: this.activity,
       // Obsidian's own DOM helpers, in the view's document (a pop-out's included).
       elements: { host: this.contentEl.createDiv(), portal: this.contentEl.createDiv() },
     });
   }
+
+  private readonly activity: SurfaceActivity = (notify) => listenViewActivity(this, notify);
 
   override async onClose(): Promise<void> {
     const close = this.close;

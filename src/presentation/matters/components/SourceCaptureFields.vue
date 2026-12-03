@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import UFormField from "@nuxt/ui/components/FormField.vue";
 import UTextarea from "@nuxt/ui/components/Textarea.vue";
-import { useId } from "vue";
+import { useId, useTemplateRef } from "vue";
 import { ChoiceField, TextField } from "../../notes";
+import { AreaHint, type AreaHintHandle } from "../../shell";
 import type { useSourceForm } from "../use-source-form";
 import PanelFormFooter from "./PanelFormFooter.vue";
 
@@ -28,6 +29,17 @@ const {
   message,
 } = props.state;
 const pickId = useId();
+const originals = useTemplateRef<HTMLInputElement>("originals");
+const areaHint = useTemplateRef<AreaHintHandle>("areaHint");
+const changeText = (change: (text: string) => void, text: string) => {
+  areaHint.value?.markUsed();
+  change(text);
+};
+const pickOriginals = (event: Event) => {
+  const selected = (event.target as HTMLInputElement).files;
+  if (selected !== null && selected.length > 0) areaHint.value?.markUsed();
+  return pick(selected);
+};
 /** The text fields in file order: key, input type, help. */
 const texts = [
   { key: "subject", type: "text", help: undefined, required: true },
@@ -81,6 +93,7 @@ const texts = [
         />
       </template>
     </form.Field>
+    <AreaHint ref="areaHint" area="capture" :focus-after-dismiss="originals" />
     <form.Field name="text">
       <template #default="{ field }">
         <UFormField :label="t.form.text" :help="t.form.textHint">
@@ -89,7 +102,7 @@ const texts = [
             :rows="5"
             class="wm:w-full"
             data-testid="source-text"
-            @update:model-value="(next: string) => field.handleChange(next)"
+            @update:model-value="(next: string) => changeText(field.handleChange, next)"
           />
         </UFormField>
       </template>
@@ -98,12 +111,13 @@ const texts = [
       <label :for="pickId" class="wm:text-sm wm:font-medium">{{ t.form.pick }}</label>
       <input
         :id="pickId"
+        ref="originals"
         type="file"
         multiple
         :disabled="command.pending.value"
         class="wm:text-sm"
         data-testid="source-files"
-        @change="(event) => pick((event.target as HTMLInputElement).files)"
+        @change="pickOriginals"
       />
       <p class="wm:text-xs wm:text-muted">{{ t.form.pickHint }}</p>
       <p v-if="selecting" role="status" class="wm:text-xs wm:text-muted">{{ t.form.picking }}</p>

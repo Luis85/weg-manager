@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import UButton from "@nuxt/ui/components/Button.vue";
 import { computed } from "vue";
+import {
+  dismissAreaHint,
+  visibleAreaHint,
+  visibleAreaHintChanges,
+} from "../../../application/shell";
+import { useAreaHintSurface, useMarkAreaHintSurfaceUsed } from "../area-hint-surface";
 import type { FrameEntry, ViewHistory } from "../navigation";
-import { useMessages } from "../runtime/use-runtime";
+import { useCommand, useMessages } from "../runtime/use-runtime";
+import { useStream } from "../runtime/use-stream";
 
 /**
  * The app frame of one surface (ADR 0008): the view's back and forward controls, the context area
@@ -24,6 +31,21 @@ const props = defineProps<{
 }>();
 
 const { frame, language } = useMessages().shell;
+const areaSurface = useAreaHintSurface();
+const markUsed = useMarkAreaHintSurfaceUsed();
+const areaHint = useStream(visibleAreaHint, visibleAreaHintChanges);
+const dismiss = useCommand(dismissAreaHint);
+const dismissOnEscape = (event: KeyboardEvent) => {
+  const active = areaHint.value;
+  if (event.defaultPrevented || props.inert || active?.surface !== areaSurface) return;
+  event.preventDefault();
+  event.stopPropagation();
+  void dismiss.run(active);
+};
+const frameKeydown = (event: KeyboardEvent): void => {
+  if (event.key === "Escape") dismissOnEscape(event);
+  else markUsed();
+};
 const navigationDisplay = computed(() => (props.hideNavigation ? "wm:hidden" : "wm:flex"));
 const back = () => {
   if (props.history.canGoBack.value) props.history.back();
@@ -39,6 +61,9 @@ const forward = () => {
     :lang="language"
     :inert="inert || undefined"
     data-testid="app-frame"
+    @pointerdown.capture="markUsed"
+    @click.capture="markUsed"
+    @keydown="frameKeydown"
   >
     <div class="wm:flex wm:h-full wm:flex-col wm:@min-[860px]:flex-row">
       <nav

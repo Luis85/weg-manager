@@ -83,4 +83,6 @@ Der Produktverantwortliche hat am 22.11.2026 entschieden:
 
 ## Verknüpfungen
 
+[[PBI-77 - Beim ersten Benutzen eines Bereichs einen Hinweis erhalten]] beschreibt die Umsetzung des Bereichshinweises am aktiven Tab und das gemeinsame Zurücksetzen mit den Wochenhinweisen aus PBI-32.
+
 [[F-25 - Onboarding und Einführung]] · [[FLOW-09 - Erststart, Einrichtung und Einführung]] · [[VIEW-09 - Einrichtung]] · [[Onboarding-Research - Erststart, Einrichtung und Einführung]] · [[PBI-32 - Ohne KI selbstständig beginnen]] · [[K-11 - Lokalen Obsidian-Kern ohne Konto und KI-Pflicht anbieten]] · [[K-12 - Veröffentlichen vor dem Produktpilot]].

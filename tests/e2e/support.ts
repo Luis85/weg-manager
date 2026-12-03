@@ -151,16 +151,20 @@ export const cacheIdle = () =>
     });
   });
 
-/** Obsidian's command dispatcher returns when it invokes the callback, before the view opens. */
-export const openDefaultView = () =>
-  browser.executeObsidian(async ({ app }, id) => {
+/** Runs a registered Obsidian command by its complete id. */
+export const runObsidianCommand = (id: string) =>
+  browser.executeObsidian(async ({ app }, commandId) => {
     const { commands } = (
       app as unknown as { commands: { commands: Record<string, { callback?: () => unknown }> } }
     ).commands;
-    const command = commands[id];
-    if (command?.callback === undefined) throw new Error(`no callback for Obsidian command ${id}`);
+    const command = commands[commandId];
+    if (command?.callback === undefined)
+      throw new Error(`no callback for Obsidian command ${commandId}`);
     await command.callback();
-  }, `${PLUGIN_ID}:open-view`);
+  }, id);
+
+/** The command callback runs before the view has finished opening. */
+export const openDefaultView = () => runObsidianCommand(`${PLUGIN_ID}:open-view`);
 
 /** Opens the community settings for existing feature fixtures or reveals their current view. */
 export const openView = () =>

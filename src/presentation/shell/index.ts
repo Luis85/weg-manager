@@ -1,5 +1,6 @@
 // The entry of the shell's presentation for feature components (ADR 0006). It loads Vue, so code
 // that runs at plugin load imports `host.ts` instead.
+export { default as AreaHint } from "./components/AreaHint.vue";
 export { default as ErrorNotice } from "./components/ErrorNotice.vue";
 export { default as NotFoundState } from "./components/NotFoundState.vue";
 export { default as SettingsScreen } from "./components/SettingsScreen.vue";
@@ -17,3 +18,4 @@ export { useAppEvents, useSettings, useSettingsStatus, useStream } from "./runti
 export { useDelayed } from "./delay";
 export { useModal } from "./modal";
 export type { ModuleScreens } from "./routing";
+export type AreaHintHandle = { markUsed(): void };

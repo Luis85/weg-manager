@@ -5,7 +5,7 @@ import { SCOPE_CLASS } from "../../../../src/presentation/shell/scope";
 import { testRuntime } from "../../../support/runtime";
 import { eventually } from "../../../support/wait";
 import { preloadSurface } from "../../../support/preload";
-import { asObsidianLeaf, viewOf } from "../../../support/obsidian/real";
+import { asDoubleView, asObsidianLeaf, viewOf } from "../../../support/obsidian/real";
 
 vi.mock("obsidian", () => import("@test/obsidian"));
 
@@ -161,6 +161,40 @@ describe("ShellView", () => {
     expect(surface.mounted).toBe(1);
     await view.onClose();
     expect(surfaces.size).toBe(0);
+    await runtime.dispose();
+  });
+
+  it("reports the active tab and window to the surface and unsubscribes on close", async () => {
+    const app = new App();
+    const leaf = app.workspace.getLeaf(true);
+    const { runtime } = testRuntime();
+    const seen: boolean[] = [];
+    const focused = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    const view = new ShellView(asObsidianLeaf(leaf), runtime, new Set(), appSurface, async () => ({
+      mountSurface: (_root, _runtime, { activity }) =>
+        activity?.((active) => seen.push(active)) ?? noop,
+    }));
+    leaf.view = asDoubleView(view);
+    view.load();
+    await view.onOpen();
+    expect(seen).toEqual([true]);
+
+    const other = app.workspace.getLeaf("split");
+    app.workspace.trigger("active-leaf-change", other);
+    app.workspace.setActiveLeaf(leaf);
+    app.workspace.trigger("active-leaf-change", leaf);
+    expect(seen).toEqual([true, false, true]);
+
+    focused.mockReturnValue(false);
+    window.dispatchEvent(new Event("blur"));
+    focused.mockReturnValue(true);
+    window.dispatchEvent(new Event("focus"));
+    expect(seen).toEqual([true, false, true, false, true]);
+    await view.onClose();
+    expect(app.workspace.listenerCount("active-leaf-change")).toBe(0);
+    window.dispatchEvent(new Event("blur"));
+    expect(seen).toEqual([true, false, true, false, true]);
+    view.unload();
     await runtime.dispose();
   });
 

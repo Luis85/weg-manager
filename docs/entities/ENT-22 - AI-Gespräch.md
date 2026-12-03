@@ -33,6 +33,8 @@ Endgültige Schema- und Feldnamen bleiben offen; die Schlüssel sind Vorschläge
 
 ## Wertelisten
 
+Im Offline-Schnitt gilt [[DV-25 - KI-Gespräch v1]]. Das gespeicherte Gespräch gehört einer Gemeinschaft, hat einen Speicherzeitpunkt und verweist über `matter_ids` und `source_ids` auf ausgewählte Notizen. Zeitpunkt und Ausgang stehen je Runde im Markdown-Text. Die Laufzeitreferenz und Dateiaktionen bleiben spätere Erweiterungen.
+
 **Ausführungsstand (geschlossen, Vorschlag):** bereit (`ready`), laufend (`running`), wartet auf Berechtigung oder Bestätigung (`awaiting_approval`), abgeschlossen (`completed`), abgebrochen (`cancelled`), fehlgeschlagen (`failed`).
 
 **Grad der Vorbereitung (WCS, geschlossen):** nur anzeigen, vorschlagen. „Bei hoher Sicherheit selbst erledigen“ ist späterer Ausbau. Senden nie.

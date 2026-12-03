@@ -1,6 +1,7 @@
 // The entry of the shell's presentation for feature components (ADR 0006). It loads Vue, so code
 // that runs at plugin load imports `host.ts` instead.
 export { default as ErrorNotice } from "./components/ErrorNotice.vue";
+export { default as HelpRouteLink } from "./components/HelpRouteLink.vue";
 export { default as NotFoundState } from "./components/NotFoundState.vue";
 export { default as SettingsScreen } from "./components/SettingsScreen.vue";
 export { default as WeekHint } from "./components/WeekHint.vue";

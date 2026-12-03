@@ -80,6 +80,8 @@ Der beobachtete JSON-Status meldet die Anmeldeart und den Provider. Er trägt ke
 
 Der empfohlene erste Testlauf verwendet einen synthetischen Textauszug aus einem leeren Arbeitsverzeichnis außerhalb von Vault und Repository. Er prüft Streaming, Abbruch, keine sichtbaren externen Werkzeuge und keine Sitzungspersistenz der Runtime. Mit `--bare` steht die Subscription-Anmeldung laut Anbieter für diesen Aufruf nicht zur Verfügung. Beim regulären Print-Modus bleiben wirksame Konfigurationsquellen, Hooks und verwaltete Werkzeuge Teil der Abnahme. Für den Produktbetrieb ist zusätzlich zu klären, wie die unveränderte CLI mit eigener Nutzeranmeldung im Plugin eingesetzt werden darf. [Programmgesteuerter Betrieb](https://code.claude.com/docs/en/headless) · [Integrationsbedingungen](https://code.claude.com/docs/en/legal-and-compliance)
 
+Der Offline-Schnitt trennt die Vorschau und den Gesprächsstand von der Laufzeit. Die erneute Prüfung der Quellen verwendet dieselbe Sperre wie die lokale Einstufung. Vor einer Live-Anbindung muss der Adapter den überprüften Kontext bis zum Start der Übertragung binden und den Abbruch bei bereits angelaufener Übertragung nachvollziehbar darstellen.
+
 ## Bezüge
 
 [[F-23 - Nativer AI-Chat]], [[PBI-47 - AI-Chat über die eigene Claude-Subscription nutzen]], [[K-17 - Nativer AI-Chat über das Nutzerabo]], [[ACT-11 - Offizielle Claude-Code-Laufzeit]], [[DF-27 - Abo-Nutzung ohne stillen Abrechnungswechsel]], [[DF-28 - Chatantwort und ausgeführte Fachaktion unterscheiden]].

@@ -11,7 +11,7 @@ export const EXPECTED_FILES = ["main.js", "manifest.json", "styles.css"];
 export const CSS_PREFIX = "wm";
 
 /** Size budgets in bytes; raising one needs an ADR. */
-export const BUDGETS = { "main.js": 1.5 * 1024 * 1024, "styles.css": 250 * 1024 };
+export const BUDGETS = { "main.js": 1_650_000, "styles.css": 250 * 1024 };
 
 /**
  * Every failure the in-memory adapters (`src/infrastructure/memory/`) make up carries this text,

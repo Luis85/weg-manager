@@ -1,5 +1,6 @@
 import { Layer } from "effect";
 import type { AppServices } from "./app-services";
+import { offlineChatRuntime, type ChatRuntime } from "./chat";
 import { messagesLayer } from "./messages";
 import { servicesLayerOf } from "./module";
 import { APP_MODULES } from "./modules";
@@ -59,6 +60,8 @@ export type AppAdapters = {
   /** The vault's files that are no notes, and the picked files outside the vault (PBI-11). */
   readonly vaultFiles: Layer.Layer<VaultFiles>;
   readonly localFiles: Layer.Layer<LocalFiles>;
+  /** The installed host stays offline until an eligible runtime adapter is verified. */
+  readonly chatRuntime?: Layer.Layer<ChatRuntime>;
   /**
    * Publishes the host's events. Built last, so every service that subscribes to the event bus
    * while it is built (the note index) sees `LayoutReady` and `VaultReady`, which the adapter may
@@ -109,6 +112,7 @@ export const appServicesLayer = (
         adapters.noteOpener,
         adapters.vaultFiles,
         adapters.localFiles,
+        adapters.chatRuntime ?? offlineChatRuntime,
       ).pipe(Layer.provideMerge(shell)),
     ),
   );

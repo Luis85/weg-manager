@@ -31,6 +31,8 @@ export type TestAdaptersOptions = {
   readonly hostEvents?: AppAdapters["hostEvents"];
   /** The local day `Today` starts on; `TEST_TODAY` by default. */
   readonly today?: CalendarDay;
+  /** An explicit synthetic chat runtime for chat tests. */
+  readonly chatRuntime?: AppAdapters["chatRuntime"];
 };
 
 /**
@@ -63,6 +65,7 @@ export const testAdapters = (options: TestAdaptersOptions = {}) => {
     vaultFiles: files.layer,
     localFiles: localFiles.layer,
     hostEvents: options.hostEvents ?? Layer.empty,
+    ...(options.chatRuntime === undefined ? {} : { chatRuntime: options.chatRuntime }),
   };
   return { adapters, store, notifier, clipboard, logger, notes, files, localFiles, today };
 };

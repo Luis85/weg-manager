@@ -1,3 +1,4 @@
+import { calendarModule } from "./calendar";
 import { communitiesModule } from "./communities";
 import { contactsModule } from "./contacts";
 import { feedbackModule } from "./feedback";
@@ -29,6 +30,7 @@ export const APP_MODULES = [
   overviewModule,
   feedbackModule,
   financeModule,
+  calendarModule,
 ] as const;
 
 /** The manifest of any module of the plugin. */

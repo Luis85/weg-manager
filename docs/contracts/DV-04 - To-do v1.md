@@ -62,6 +62,8 @@ Reihenfolge beim Anlegen wie in der Tabelle.
 
 ## Ablage und Dateiname
 
+Die Fälligkeit (`due_on`) kann als Kalendermomentaufnahme nach [[DV-23 - Kalendermomentaufnahme v1]] exportiert werden.
+
 - Neue To-dos legt das Plugin in `<Wurzelordner>/To-dos/` an, gefunden wie bei [[DV-01 - Gemeinschaft v1]].
 - Der Dateiname ist der Titel, mit denselben Regeln wie bei [[DV-01 - Gemeinschaft v1]]; bleibt davon nichts übrig, heißt die Datei `To-do`.
 

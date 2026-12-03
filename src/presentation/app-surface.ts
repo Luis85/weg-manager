@@ -6,6 +6,7 @@ import {
   type Route,
   type SettingsSection,
 } from "../application/routes";
+import { calendarScreens } from "./calendar/screens";
 import { communitiesScreens } from "./communities/screens";
 import { contactsScreens } from "./contacts/screens";
 import { feedbackScreens } from "./feedback/screens";
@@ -41,6 +42,7 @@ export const MODULE_SCREENS: { readonly [Name in AppModuleName]: ModuleScreens<N
   overview: overviewScreens,
   feedback: feedbackScreens,
   finance: financeScreens,
+  calendar: calendarScreens,
 };
 
 /** The modules' screens in module order (`APP_MODULES`). */

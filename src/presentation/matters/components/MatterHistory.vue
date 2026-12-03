@@ -13,6 +13,7 @@ import { useMessages, useNavigate, useStream } from "../../shell";
 import type { ReactionKind } from "../../../domain/matters";
 import type { RetentionIntent, RetentionTarget } from "../private-content";
 import type { ReactionIntent } from "../reaction-intent";
+import CalendarExportAction from "./CalendarExportAction.vue";
 import DueChangeForm from "./DueChangeForm.vue";
 import HistoryEntryForm from "./HistoryEntryForm.vue";
 import HistoryList from "./HistoryList.vue";
@@ -89,6 +90,9 @@ const empty = computed(
 const open = shallowRef<Form | undefined>();
 const historyLoading = computed(() => history.pending.value && lines.value.length === 0);
 const actionsVisible = computed(() => open.value === undefined && props.matter.editable);
+const calendarId = computed(() =>
+  props.matter.values.due_on || props.matter.values.follow_up_on ? props.matter.id : undefined,
+);
 const sourceFormShown = computed(() => open.value === "source" || capture.value !== undefined);
 const reaction = shallowRef<ReactionIntent>();
 const retention = shallowRef<RetentionIntent>();
@@ -200,6 +204,11 @@ const savedRetention = (target: RetentionTarget, decision: "retain" | "remove") 
     <div v-if="actionsVisible" class="wm:flex wm:flex-wrap wm:gap-2">
       <ReactionAction :matter="matter" @open="reaction = $event" />
       <MatterOutputAction :matter-id="matter.id" />
+      <CalendarExportAction
+        v-if="calendarId"
+        :record-id="calendarId"
+        test-id="matter-calendar-open"
+      />
       <UButton
         type="button"
         size="sm"

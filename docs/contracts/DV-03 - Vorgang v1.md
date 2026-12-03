@@ -124,6 +124,8 @@ Pflicht sind `schema`, `id`, `number`, `community_id`, `kind`, `topic`, `outcome
 
 ## Ablage und Dateiname
 
+Fälligkeit (`due_on`) und Wiedervorlage (`follow_up_on`) können einzeln als Kalendermomentaufnahme nach [[DV-23 - Kalendermomentaufnahme v1]] exportiert werden.
+
 - Neue Vorgänge legt das Plugin in `<Wurzelordner>/Vorgänge/` an, gefunden wie bei [[DV-01 - Gemeinschaft v1]].
 - Der Dateiname ist das Ergebnis, `Die defekte Lampe im Treppenhaus ist ersetzt.md`, mit denselben Regeln wie bei [[DV-01 - Gemeinschaft v1]] (ersetzte Zeichen, ` (2)` bei Kollision, höchstens 255 Bytes); bleibt davon nichts übrig, heißt die Datei `Vorgang <Nummer>`. Ändert sich das Ergebnis im Plugin, folgt der Dateiname, solange die Datei noch den alten trägt.
 

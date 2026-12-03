@@ -626,6 +626,10 @@ The `finance` module opens the `invoice-balance` route from a matter. It uses th
 
 Manual bank movements record payment status, evidence status and explicit assignments separately. Each assignment identifies a posting revision and the reviewed basis. The view calculates the balance on demand. A missing payable, an unresolved collective payment or a payment awaiting review on a new basis leaves the balance unknown. Correction and cancellation preserve the earlier movement. See [DV-22](../contracts/DV-22%20-%20Kontobewegung%20v1.md).
 
+## Calendar snapshots
+
+PBI-40 opens a calendar preview from the matter history and the to-do card. The `calendar` module reads the selected date and its scope from the existing record. The preview uses a neutral label and an optional user-entered title addition. The export validates the reviewed fields against the live record and writes one local ICS file through `VaultFiles`. A stable opaque identifier binds the record and date kind. A previous local export for another day calls for a manual check in the destination calendar. See [DV-23](../contracts/DV-23%20-%20Kalendermomentaufnahme%20v1.md).
+
 ## Repository layout
 
 | Where | What |

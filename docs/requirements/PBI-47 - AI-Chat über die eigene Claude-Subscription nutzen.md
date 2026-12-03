@@ -75,3 +75,7 @@ Als Nutzer möchte ich direkt im Plugin einen AI-Chat mit der offiziellen Claude
 Direkte Nutzeranforderung, festgehalten in [[K-17 - Nativer AI-Chat über das Nutzerabo]]. Offizielle Quellen und Integrationsgrenzen in [[Integrationsresearch - Nativer AI-Chat mit Claude Code]]. Abhängigkeiten: [[PBI-41 - Vorgänge ohne Plugin und Obsidian nutzen]], [[PBI-42 - AI-Agent direkt mit den Notizen arbeiten lassen]], [[PBI-31 - Konflikte ohne Datenverlust klären]].
 
 `pages` und `user-flows` bleiben bis zum konkreten Entwurf der nativen Chatansicht leer. Die bestehende externe Agentennutzung ist kein bereits fertiges Chatdesign.
+
+## Kommentare
+
+- 03.12.2026 · Technischer Vorabcheck. Die installierte Windows-CLI meldet die offizielle Abo-Anmeldung. Isolierte Statusprüfungen unterscheiden eine fehlende Anmeldung und eine API-Key-Konfiguration. Der Status weist keine Einstellung für kostenpflichtige Usage Credits aus. Der Abrechnungsnachweis mit einer synthetischen Modellanfrage und die Freigabe des konkreten Einbettungswegs sind offen. Beobachtungen und Prüfgrenzen stehen in [[Integrationsresearch - Nativer AI-Chat mit Claude Code]].

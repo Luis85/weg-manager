@@ -15,10 +15,11 @@ afterEach(closeAll);
 
 const prompt = "Welche Angaben liegen vor?";
 const partial = "Synthetische Teilantwort";
+const casePath = FOLDER + "/Synthetischer Vorgang.md";
 const seed = (notes: Memory): void => {
   notes.seed("WEG Manager/Gemeinschaften/Test.md", communityNote(101));
   notes.seed(
-    FOLDER + "/Synthetischer Vorgang.md",
+    casePath,
     matterNote(1, {
       community_id: AW,
       outcome: "Synthetische Prüfung",
@@ -80,6 +81,12 @@ describe("native chat pilot (PBI-47)", () => {
     expect(screen.input("chat-prompt").value).toBe(prompt);
     expect(requests.map(({ prompt: question }) => question)).toEqual([prompt]);
     expect(screen.notes.isFolder("WEG Manager/KI-Gespräche")).toBe(false);
+    screen.notes.setFailWrites(true);
+    await screen.click(screen.q("chat-save"));
+    await screen.until(() => expect(screen.root.querySelector("[role=alert]")).not.toBeNull());
+    expect(screen.text("chat-history")).toContain(partial);
+    expect(screen.q("chat-saved")).toBeUndefined();
+    screen.notes.setFailWrites(false);
     await screen.click(screen.q("chat-save"));
     await screen.until(() => expect(screen.q("chat-saved")).toBeDefined());
     const notes = await screen.runtime.runPromise(NoteStore.use((store) => store.list));
@@ -129,6 +136,46 @@ describe("native chat pilot (PBI-47)", () => {
     expect(screen.notes.isFolder("WEG Manager/KI-Gespräche")).toBe(false);
   });
 
+  it("preserves the question and requires fresh review when a selected excerpt changes", async () => {
+    const requests: Request[] = [];
+    const screen = await openPilot((request) => {
+      requests.push(request);
+      return Stream.make("Synthetische Antwort zum neuen Auszug");
+    });
+    await screen.until(() => expect(screen.q("chat-context-choice")).toBeDefined());
+    await screen.click(screen.q("chat-context-choice"));
+    await reviewQuestion(screen);
+    expect(screen.text("chat-preview")).toContain("Messprotokoll prüfen");
+
+    const nextStep = "Protokoll anhand neuer Werte prüfen";
+    screen.notes.seed(
+      casePath,
+      matterNote(1, {
+        community_id: AW,
+        outcome: "Synthetische Prüfung",
+        next_step: nextStep,
+      }),
+    );
+    await screen.click(screen.q("chat-send"));
+    await screen.until(() =>
+      expect(screen.root.querySelector("[role=alert]")?.textContent).toContain(
+        "Die Notizen haben sich seit der Vorschau geändert",
+      ),
+    );
+    expect(requests).toEqual([]);
+    expect(screen.input("chat-prompt").value).toBe(prompt);
+    expect(screen.q("chat-preview")).toBeUndefined();
+
+    await screen.click(screen.q("chat-review"));
+    await screen.until(() => expect(screen.text("chat-preview")).toContain(nextStep));
+    expect(requests).toEqual([]);
+    await screen.click(screen.q("chat-send"));
+    await screen.until(() => expect(screen.text("chat-history")).toContain("zum neuen Auszug"));
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.context[0]?.text).toContain(nextStep);
+    expect(requests[0]?.context[0]?.text).not.toContain("Messprotokoll prüfen");
+  });
+
   it("keeps a local draft and drops vanished selections after changing community", async () => {
     const other = communityNote(102);
     const screen = await openRoute(CHAT, "chat-screen", {
@@ -151,7 +198,7 @@ describe("native chat pilot (PBI-47)", () => {
     await screen.runtime.runPromise(selectCommunity(other.id));
     await screen.until(() => expect(screen.input("chat-prompt").value).toBe(""));
     expect(screen.q("chat-preview")).toBeUndefined();
-    screen.notes.removeOutside(FOLDER + "/Synthetischer Vorgang.md");
+    screen.notes.removeOutside(casePath);
     await screen.runtime.runPromise(selectCommunity(AW));
     await screen.until(() => expect(screen.input("chat-prompt").value).toBe(prompt));
     await screen.until(() => expect(screen.all("chat-context-choice")).toHaveLength(1));

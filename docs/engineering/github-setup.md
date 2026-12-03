@@ -19,6 +19,8 @@ All logic lives in npm scripts. The YAML only installs Node from `.nvmrc` and ca
 
 ## The e2e display and the Obsidian cache
 
+The native suite runs one Obsidian session at a time on its shared display. This lets the pop-out test move window focus without interference from another session opening on the same display. `WDIO_MAX_INSTANCES` remains available for explicitly selected, focus-independent local tests.
+
 Both belong to the `e2e` job of `ci.yml` and to the e2e steps of `release.yml`'s `build` job, which are the same steps. Both changed on 2026-11-22 (PBI-64).
 
 - **Display.** The job runs `xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX -noreset" npm run test:e2e`. `ubuntu-latest` has `xvfb-run` on Ubuntu 24.04 and 26.04, so nothing is installed per run: the `apt-get install herbstluftwm` of before (about 21 s, and a network dependency) is gone.

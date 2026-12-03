@@ -137,8 +137,6 @@ jobs:
       # Obsidian cache", says what to watch for and how to put it back.
       - name: End-to-end tests under a virtual display
         run: xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX -noreset" npm run test:e2e
-        env:
-          WDIO_MAX_INSTANCES: 2
       # Obsidian is downloaded as app, installer and chromedriver, each into its own folder once
       # complete. Save only when all three are there, because an entry that lacks one would be
       # restored by every later run, and could not be replaced.

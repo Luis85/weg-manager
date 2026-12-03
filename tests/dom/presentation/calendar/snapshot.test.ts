@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { SettingsService } from "../../../../src/application/shell";
 import { openRoute } from "../../../support/communities/screen";
 import { FOLDER, matterId, matterNote } from "../../../support/matters/fixture";
 import { choose, closeAll, vault } from "../../../support/matters/screen";
@@ -107,5 +108,49 @@ describe("calendar snapshot (PBI-40)", () => {
     await screen.until(() => expect(document.activeElement).toBe(screen.q("calendar-title")));
     expect(screen.q("calendar-title")?.getAttribute("aria-invalid")).toBe("true");
     expect(screen.q("calendar-preview")).toBeUndefined();
+  });
+
+  it("offers no preview without a stored date and selects a date added later", async () => {
+    const undated = matterNote(1);
+    const screen = await openRoute(route, "calendar-export-screen", {
+      seed: vault(["Hof.md", undated]),
+    });
+
+    await screen.until(() => expect(screen.text("calendar-empty")).toContain("kein Datum"));
+    expect(screen.q("calendar-prepare")).toBeUndefined();
+    expect(screen.files.paths()).toEqual([]);
+
+    screen.notes.seed(path, { ...undated, due_on: due });
+    await screen.until(() => expect(screen.q("calendar-date")).toBeDefined());
+    expect(screen.input("calendar-date").value).toBe("due");
+    await preview(screen);
+    expect(screen.text("calendar-preview")).toContain(due);
+    expect(screen.files.paths()).toEqual([]);
+  });
+
+  it("requires a fresh preview if the calendar export folder changes before saving", async () => {
+    const screen = await enter();
+    await choose(screen.q("calendar-date"), "due");
+    await preview(screen);
+
+    const saveButton = screen.q("calendar-save");
+    expect(saveButton).toBeDefined();
+    saveButton?.focus();
+    await screen.runtime.runPromise(
+      SettingsService.use((settings) => settings.update({ rootFolder: "Arbeitsbereich" })),
+    );
+    await screen.click(saveButton);
+    await screen.until(() =>
+      expect(screen.root.querySelector("[role=alert]")?.textContent).toContain(
+        "Terminstand geändert",
+      ),
+    );
+    expect(screen.q("calendar-preview")).toBeUndefined();
+    expect(screen.files.paths()).toEqual([]);
+    await screen.until(() => expect(document.activeElement).toBe(screen.q("calendar-date")));
+
+    await preview(screen);
+    await save(screen);
+    expect(screen.text("calendar-saved")).toContain("Arbeitsbereich/Kalender/");
   });
 });

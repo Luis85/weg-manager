@@ -48,6 +48,7 @@ const fixture = () => {
   );
   return {
     files,
+    notes,
     layer: appServicesLayer(adapters, { language: "de", developmentMode: false }),
   };
 };
@@ -80,6 +81,65 @@ describe("calendar snapshot (PBI-40)", () => {
       }).pipe(Effect.provide(layer));
     },
   );
+
+  it.effect("exports a linked to-do's own due date only within its community", () => {
+    const { files, notes, layer } = fixture();
+    const linked = todoNote(4, "Private Aufgabe", { matter_id: ID, due_on: MOVED });
+    const undated = todoNote(5, "Offene Aufgabe", { matter_id: ID, follow_up_on: FOLLOW_UP });
+    const otherCommunity = todoNote(6, "Andere Aufgabe", {
+      matter_id: ID,
+      community_id: communityId(102),
+      due_on: DUE,
+    });
+    notes.seed(`${TODO_FOLDER}/Verbunden.md`, linked);
+    notes.seed(`${TODO_FOLDER}/Undatiert.md`, undated);
+    notes.seed(`${TODO_FOLDER}/Andere Gemeinschaft.md`, otherCommunity);
+    return Effect.gen(function* () {
+      yield* ready;
+      assert.deepEqual(yield* readCalendarDates(linked.id), [{ kind: "due", day: MOVED }]);
+      assert.deepEqual(yield* readCalendarDates(undated.id), []);
+      const preview = yield* previewCalendarEvent(linked.id, "due");
+      assert.include(preview.summary, "00000004");
+      assert.notMatch(preview.summary, /Private Aufgabe|Internes Ergebnis/u);
+      assert.deepInclude(yield* Effect.flip(previewCalendarEvent(otherCommunity.id, "due")), {
+        _tag: "InvalidCalendarExportError",
+        reason: "record",
+      });
+      assert.isEmpty(files.paths());
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("cannot offer dates for a removed or invalid current record", () => {
+    const { files, notes, layer } = fixture();
+    const missingNumber = matterNote(8, { number: "unbekannt", due_on: DUE });
+    const missingCommunity = matterNote(9, { community_id: "", due_on: DUE });
+    const unknownCommunity = matterNote(10, { community_id: communityId(999), due_on: DUE });
+    notes.seed(`${FOLDER}/Ohne Nummer.md`, missingNumber);
+    notes.seed(`${FOLDER}/Ohne Gemeinschaft.md`, missingCommunity);
+    notes.seed(`${FOLDER}/Fehlende Gemeinschaft.md`, unknownCommunity);
+    return Effect.gen(function* () {
+      yield* ready;
+      const preview = yield* previewCalendarEvent(ID, "due");
+      yield* NoteStore.use((store) => store.trash(MATTER_PATH));
+      for (const id of [
+        ID,
+        missingNumber.id,
+        missingCommunity.id,
+        unknownCommunity.id,
+        communityId(101),
+      ]) {
+        assert.deepInclude(yield* Effect.flip(readCalendarDates(id)), {
+          _tag: "InvalidCalendarExportError",
+          reason: "record",
+        });
+      }
+      assert.deepInclude(yield* Effect.flip(saveCalendarEvent(preview)), {
+        _tag: "InvalidCalendarExportError",
+        reason: "stale",
+      });
+      assert.isEmpty(files.paths());
+    }).pipe(Effect.provide(layer));
+  });
 
   it.effect(
     "saves the reviewed all-day event with a neutral summary and opaque event identifier",

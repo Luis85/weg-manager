@@ -46,9 +46,9 @@
   },
   "dependencies": {
     "@iconify/vue": "5.0.5",
-    "@nuxt/ui": "4.13.0",
-    "@tanstack/vue-form": "1.33.5",
-    "effect": "4.1.5",
+    "@nuxt/ui": "4.13.1",
+    "@tanstack/vue-form": "1.33.6",
+    "effect": "4.1.7",
     "fflate": "0.8.3",
     "tailwindcss": "4.3.5",
     "vue": "3.5.46"
